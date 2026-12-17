@@ -1,5 +1,5 @@
 type Inscription = {
-  kind: "题记" | "史事" | "原文";
+  kind: "文学" | "史事" | "原文";
   text: string;
   credit: string;
   url: string;
@@ -62,14 +62,13 @@ function albumTarget(name?: string) {
 // quotation marks. Reading a source is the sole network action in the reader.
 function inscription(name: string, links = true) {
   const { kind, text, credit, url } = archive.notes[name];
-  const line = kind === "原文" ? "“" + text + "”" : text;
-  const source = !credit
-    ? ""
-    : !links
-      ? credit
-      : `<a href="${url}" target="_blank" rel="noopener noreferrer" title="查阅出处（在新标签页打开）">${credit} ↗</a>`;
-  return `<figure class="inscription"><span class="seal" title="${kind === "题记" ? "游戏原创短篇" : kind === "史事" ? "史料简述" : "文献节选"}">${kind}</span>
-    <div>${line}${source ? `<small>${source}</small>` : ""}</div></figure>`;
+  const line = kind === "史事" ? text : "“" + text + "”";
+  const source = links
+    ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="查阅出处（在新标签页打开）">${credit} ↗</a>`
+    : credit;
+  const tip = { 文学: "诗文节选", 史事: "史料简述", 原文: "文献节选" }[kind];
+  return `<figure class="inscription"><span class="seal" title="${tip}">${kind}</span>
+    <div>${line}<small>${source}</small></div></figure>`;
 }
 
 function cardArt(name: string) {
@@ -116,10 +115,10 @@ function bindAlbum() {
     <div class="reading-room">
       <div class="catalogue">
         <div class="find-card">
-          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能或题句" placeholder="牌名、地标、技能、题句" autocomplete="off">
-          <select id="albumKind" aria-label="按牌类或题句筛选"><option value="">全部</option>
+          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能、背景或出处" placeholder="牌名、地标、技能、背景" autocomplete="off">
+          <select id="albumKind" aria-label="按牌类或背景筛选"><option value="">全部</option>
             <optgroup label="牌类">${kinds.map((k) => `<option value="${k}">${k === "地牌" ? "城市地牌" : k}</option>`).join("")}</optgroup>
-            <optgroup label="题句"><option>题记</option><option>史事</option><option>原文</option></optgroup>
+            <optgroup label="卡牌背景"><option>文学</option><option>史事</option><option>原文</option></optgroup>
           </select>
         </div>
         <div id="albumList" role="group" aria-label="卡牌目录"></div>
@@ -193,6 +192,9 @@ function bindAlbum() {
         ].some((s) => s.includes(term))
       );
     });
+    // A name may also occur in another card's rules or historical background.
+    const exact = matches.indexOf(term);
+    if (exact > 0) matches.unshift(...matches.splice(exact, 1));
     list.innerHTML = matches
       .map(
         (name, i) =>

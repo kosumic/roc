@@ -193,7 +193,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <div><strong id="reform"></strong><b>改组</b>　<small>派系行动</small><p>己方一张政策回手，获得一枚财富。</p></div>
 </div>
 <section aria-live="polite"><p id="advice"></p><div id="moves"></div><p id="log"></p></section>
-<details id="sunNotes"><summary>本局其他卡牌题句</summary></details>
+<details id="sunNotes"><summary>本局其他卡牌背景</summary></details>
 <details><summary>残局说明与资源支付</summary>
 <p>孙文已在场。支部每回合至多增长 2 点，本回合尚未增长。每张政策都能触发三民主义，即使你之前施放过它。改组每局限一次。</p>
 <p>本局地牌未横置，可以留到对手回合。每点有色费用优先使用对应的地，通用费用依次使用财富、蓝地和白地。财富可支付任意颜色。</p>
@@ -213,7 +213,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <div><b>严明军纪</b>　<small>1 白 · 即时</small><p>保护一支部队，使对方指定它的《撤军》失效。</p></div>
 </div>
 <section id="panel" aria-live="polite"></section>
-<details id="battleNotes"><summary>本局卡牌题句</summary><div class="compact-notes"></div></details>
+<details id="battleNotes"><summary>本局卡牌背景</summary><div class="compact-notes"></div></details>
 <details><summary>战斗规则与对手行动顺序</summary>
 <p>单位的两个数字是力量和防御。双方同时造成等于力量的伤害。上海商人可以挡住一支部队。没有突破时，被挡下的部队不会伤害原目标。</p>
 <p>本局商人优先挡进攻商会的部队，再考虑进攻政权的部队。同一目标优先挡力量最高者。对手按同样次序对另一支未被阻挡的进攻部队使用《撤军》，将其移回手牌。</p>
@@ -225,8 +225,8 @@ const el=id=>document.getElementById(id),targets=['待命','政权','商会'];
 const notes=@NOTES@;
 function caption(name,showName=false){
  const {kind,text,credit,url}=notes[name];
- const line=kind==='原文'?'“'+text+'”':text;
- const source=credit?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+credit+' ↗</a>':'';
+ const line=kind==='史事'?text:'“'+text+'”';
+ const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+credit+' ↗</a>';
  return '<div class="caption">'+(showName?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
 }
 el('sunLine').innerHTML=caption('孙文');
