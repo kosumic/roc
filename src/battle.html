@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>民国风云 · 逐鹿</title>
+<style>
+:root{--ink:#1e2c29;--red:#9d3021;--paper:#f8f3e5;--line:#b4ad97;--serif:"Noto Serif CJK SC","Songti SC","Source Han Serif SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background-color:#e7e2d2;background-image:linear-gradient(#8579580b 1px,transparent 1px),linear-gradient(90deg,#8579580b 1px,transparent 1px);background-size:23px 23px;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+h1,h2,h3,b,strong,.mark,button{font-family:var(--serif)}
+h1,h2,h3,p{margin:0}
+main{width:min(100% - 40px,990px);margin:20px auto}
+header,.row,.orders,.inventory,.verdict{display:flex;align-items:center;gap:14px}
+header{border-block:4px double;padding:8px 0}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.25;letter-spacing:.1em}
+.mark{font-size:20px;line-height:1;writing-mode:vertical-rl;color:var(--red);border:2px solid;padding:2px;font-weight:bold;transform:rotate(4deg)}
+header small{letter-spacing:.12em;margin-left:auto}
+nav{margin-left:auto;display:flex;gap:6px}
+#revolution .portrait{display:flex;align-items:center;gap:23px;padding:20px;background:var(--paper);border-block:1px solid var(--line)}
+.sun{width:104px;flex:none;color:#233e60}
+.titleline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.titleline h2{font-size:25px}
+.titleline em{margin-left:auto}
+#ledger{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
+#moves{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#log{font-size:14px;margin:10px 0 14px;min-height:22px}
+#revolution .inventory{margin:0 0 14px}
+#revolution .inventory p{margin:5px 0}
+#revolution .inventory strong{font-size:14px;color:var(--red);margin-right:10px}
+#revolution .enemy section{padding:12px 16px}
+button{background:none;border:1px solid var(--ink);cursor:pointer;font-size:16px;font-weight:bold;color:inherit;padding:8px 14px;transition:background-color .15s,color .15s}
+button:hover:enabled,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid #bd5d12;outline-offset:3px}
+button:disabled{cursor:default;opacity:.7}
+button.primary{background:var(--red);color:var(--paper);border-color:var(--red);min-width:152px}
+.enemy{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#59615a;color:var(--paper);margin-top:14px}
+.enemy section{background:var(--ink);padding:14px 22px;display:flex;gap:16px;align-items:center}
+.enemy strong{font-size:44px;line-height:1}
+.enemy small{display:block;color:#e3ddc9}
+.enemy b{font-size:19px}
+.warning{margin:8px 0 15px}
+em{font-weight:700;font-style:normal;color:var(--red)}
+h2{font-size:20px}
+.row{justify-content:space-between;margin-bottom:8px}
+.orders{gap:18px;align-items:stretch}
+article{background:var(--paper);box-shadow:0 2px 3px #382b161a;border:1px solid #867e68;padding:10px;flex:1;min-width:0;position:relative}
+article h3{font-size:21px;letter-spacing:.06em}
+article .row{margin:0 4px 8px}
+article b{font-size:21px}
+.art{display:block;width:100%;height:clamp(76px,13vh,145px);margin:auto;background:#e6dfca;border-block:1px solid var(--line);color:#303d34}
+.switch{display:flex;margin-top:10px}
+.switch button{flex:1;font-size:15px;padding:7px 1px;white-space:nowrap}
+.switch button+button{border-left:0}
+.switch button[data-go="2"][aria-pressed=true]{background:var(--red)}
+.switch button:disabled{opacity:1}
+.state{font-weight:bold;font-size:15px;min-height:25px;margin:8px 0 -2px;text-align:center}
+.inventory{border-block:1px solid var(--line);padding:12px 0;margin:16px 0;align-items:flex-start;justify-content:space-between}
+.inventory div{flex:1}
+.inventory b{font-size:18px}
+.inventory p{font-size:14px}
+.inventory small{color:var(--red);font-weight:bold}
+.inventory div+div{padding-left:16px;border-left:1px solid var(--line)}
+#choices{display:flex;gap:7px;flex-wrap:wrap}
+#choices button{font-size:15px;padding:8px}
+#panel{padding:0 0 12px}
+#prompt{font-size:17px;margin-bottom:10px}
+#panel .row{margin:0}
+#panel h2{font-size:26px;color:var(--red)}
+details{border-top:3px double var(--line);padding:8px 0;font-size:14px}
+summary{cursor:pointer;letter-spacing:.06em}
+details p{margin-top:8px}
+.caption{margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line);font:500 15px/1.58 var(--serif);color:#584630}
+.caption span{color:var(--red);font-size:12px;letter-spacing:.05em;margin-right:7px;white-space:nowrap}
+.caption a{color:var(--red);font:13px/1.5 var(--serif);text-underline-offset:3px}
+.caption a:before{content:"　"}
+article .caption{font-size:14px}
+.compact-notes{display:none}
+.reveal{animation:ink .28s ease-out}
+@keyframes ink{from{opacity:.2;transform:translateY(4px)}}
+@media(max-width:720px){
+article .caption{display:none}
+.compact-notes{display:block}
+header{flex-wrap:wrap}
+nav{order:1;width:100%}
+nav button{flex:1;font-size:14px;padding:8px 0}
+.sun{display:none}
+#revolution .portrait{padding:12px;font-size:14px}
+#revolution .inventory{display:block}
+#revolution .inventory div{padding:4px 0;border:0}
+#revolution .inventory small{display:inline}
+#revolution .inventory strong{float:right}
+#revolution .inventory p{margin:1px 0}
+#ledger{font-size:14px}
+#revolution .enemy section{padding:8px}
+main{width:calc(100% - 24px);margin:10px auto}
+header small{display:none}
+header button{margin-left:auto}
+header,.orders,.inventory,.row{gap:6px}
+h2{font-size:17px}
+.enemy section{padding:10px;gap:6px}
+.enemy strong{font-size:30px}
+.enemy b{font-size:15px}
+.enemy small{font-size:12px}
+.warning,.row small{font-size:13px}
+article{padding:5px}
+article .row{display:block;text-align:center;margin:0}
+article h3,article b{font-size:16px;letter-spacing:0}
+.switch{flex-direction:column;margin-top:5px}
+.switch button+button{border:1px solid;border-top:0}
+.art{height:62px}
+.inventory{flex-wrap:wrap;margin:10px 0}
+.inventory div+div{padding-left:9px}
+.inventory b,.inventory p{font-size:14px}
+.inventory small{display:block;font-size:12px}
+.state{font-size:13px}
+#panel .row{align-items:stretch;flex-direction:column}
+#prompt{font-size:15px}
+#choices button{flex-grow:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(27)"><path stroke="currentColor" stroke-width="1" d="M1 0V4"/></pattern>
+<g id="field">
+<circle cx="227" cy="35" r="24" fill="#a33728"/>
+<path d="M0 63L44 37 82 51 139 18 198 51 272 32 300 49V112H0" fill="url(#hatch)" opacity=".44"/>
+<path d="M0 77L66 54 146 75 218 53 300 72V91H0" fill="#b5b29a"/>
+<path d="M0 90Q74 74 145 88T300 83V110H0" fill="url(#hatch)"/>
+<path d="M0 99L78 89 125 96 206 90 300 98V110H0" fill="currentColor"/>
+</g>
+<g id="infantry" fill="currentColor">
+<path d="M-7-61l-4-5 4-4 9-1 6 4-6 1 1 6-4 4 7 5 3 18-6 6 2 9 7 14 5 4H6L-4-18-12-5-8 0H-19L-10-25-13-45-10-55Z"/>
+<path d="M-9-30L14-87M-13-50L9-41" stroke="currentColor" stroke-width="3"/>
+<path d="M-11-40L4-51M-11-31L3-33" stroke="#e6dfca" stroke-width="1.6"/>
+</g>
+<g id="wheel" stroke="currentColor" stroke-width="2"><circle r="22" fill="#d8d1ba" stroke-width="6"/><path d="M0-21V21M-21 0H21M-15-15L15 15M15-15L-15 15M-9-19L9 19M-19-9L19 9M9-19L-9 19M-19 9L19-9"/><circle r="5" fill="currentColor"/></g>
+<symbol id="unit0" viewBox="0 0 300 110">
+<use href="#field"/><g fill="currentColor">
+<path d="M83 99V8H86V99Z"/><path d="M86 7H151L142 22L151 37H86Z" fill="#f7f1d9" stroke="#303d34" stroke-width="2"/>
+<text x="116" y="31" text-anchor="middle" font-size="25" font-weight="bold" fill="#303d34">直</text>
+<use href="#infantry" transform="translate(42 97) scale(.72)"/><use href="#infantry" transform="translate(72 100) scale(.85)"/>
+<use href="#infantry" transform="translate(103 97) scale(.64)"/><use href="#infantry" transform="translate(131 99) scale(.66)"/>
+<use href="#infantry" transform="translate(167 100)"/><use href="#infantry" transform="translate(205 100) scale(.85)"/>
+<use href="#infantry" transform="translate(241 98) scale(.62)"/></g>
+</symbol>
+<symbol id="unit1" viewBox="0 0 300 110">
+<use href="#field"/><g fill="currentColor"><path d="M34 91L155 56 182 72 94 87 65 100 30 99ZM118 47L212 16 219 29 125 61ZM111 48L171 30 177 48 117 67Z"/>
+<path d="M175 27L178 65 190 65 186 24ZM126 70L126 44 110 50 115 72Z"/>
+<use href="#wheel" x="148" y="73"/>
+<use href="#infantry" transform="translate(82 92) scale(.7)"/></g>
+</symbol>
+<symbol id="unit2" viewBox="0 0 300 110">
+<use href="#field"/>
+<use href="#infantry" transform="translate(68 93) scale(.76)"/>
+<use href="#infantry" transform="translate(112 98) scale(1.08)"/>
+<use href="#infantry" transform="translate(165 97) scale(.93)"/>
+<use href="#infantry" transform="translate(209 91) scale(.68)"/>
+</symbol>
+</defs>
+</svg>
+<main>
+<header><h1>民国风云</h1><span class="mark">逐鹿</span>
+<nav aria-label="选择残局"><button id="first">一　商会危局</button><button id="second">二　革命再起</button></nav>
+<button id="reset">重来</button></header>
+<section id="revolution" hidden>
+<div class="enemy">
+<section><strong id="support"></strong><div><b>革命党支部</b><small>影响力 · 守住 8 点执政</small></div></section>
+<section><strong id="reserve"></strong><div><b>可用资源</b><small id="sources"></small></div></section>
+</div>
+<p class="warning"><em>你执掌革命派。</em> 在下一次执政检查前将支部推到 8 点。额外挑战是让孙文安全回手。</p>
+<div class="portrait">
+<svg class="sun" viewBox="-60 -60 120 120" aria-hidden="true">
+<defs><path id="ray" d="M-6-30L0-52L6-30Z" fill="currentColor"/></defs>
+<circle r="58" fill="none" stroke="currentColor" stroke-width="2"/>
+<circle r="26" fill="currentColor"/>
+<use href="#ray"/><use href="#ray" transform="rotate(30)"/><use href="#ray" transform="rotate(60)"/>
+<use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(120)"/><use href="#ray" transform="rotate(150)"/>
+<use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(210)"/><use href="#ray" transform="rotate(240)"/>
+<use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(300)"/><use href="#ray" transform="rotate(330)"/>
+</svg>
+<div style="flex:1">
+<div class="titleline"><h2>孙文</h2><small>革命派 · 传奇革命家　2 白 红 蓝　2/5</small><em id="sunStatus"></em></div>
+<p><b>三民主义</b>　每施放一张政策，己方一个组织影响力 +1。</p>
+<p><b>海外筹款</b>　每回合你施放的第一张外交牌带来两枚财富。</p>
+<p><b>屡败屡起</b>　孙文离场时，可付 2 点资源将他移回手牌。</p>
+<div id="sunLine"></div>
+</div></div>
+<div id="ledger"><h2 id="phase"></h2><span id="stability"></span></div>
+<div class="inventory">
+<div><strong id="diplomats"></strong><b>侨界联络</b>　<small>蓝 · 外交事件</small><p>恢复 1 点稳定度。</p></div>
+<div><strong id="law"></strong><b>临时约法</b>　<small>1 白 · 政策</small><p>己方第一主阶段开始时恢复 1 点稳定度。</p></div>
+<div><strong id="reform"></strong><b>改组</b>　<small>派系行动</small><p>己方一张政策回手，获得一枚财富。</p></div>
+</div>
+<section aria-live="polite"><p id="advice"></p><div id="moves"></div><p id="log"></p></section>
+<details id="sunNotes"><summary>本局其他卡牌题句</summary></details>
+<details><summary>残局说明与资源支付</summary>
+<p>孙文已在场。支部每回合至多增长 2 点，本回合尚未增长。每张政策都能触发三民主义，即使你之前施放过它。改组每局限一次。</p>
+<p>本局地牌未横置，可以留到对手回合。每点有色费用优先使用对应的地，通用费用依次使用财富、蓝地和白地。财富可支付任意颜色。</p>
+<p>对方在其第一主阶段只会用《政治暗杀》令孙文离场。随后轮到你进行执政检查。检查时影响力不足 8 点则挑战失败。</p>
+</details>
+</section>
+<section id="battle">
+<div class="enemy">
+<section><strong id="life">@STABILITY@</strong><div><b>江浙商帮</b><small>政权稳定度 · 归零即败</small></div></section>
+<section><strong id="influence">@INFLUENCE@</strong><div><b>上海总商会</b><small>影响力 · 下回合 8 点执政</small></div></section>
+</div>
+<p class="warning"><em>最后一次进攻机会。</em> 击溃政权，或打掉至少 1 点商会影响力来阻止执政。</p>
+<div class="row"><h2>直系　／　你的部队</h2><small>对方可用　上海商人 1/1　·　撤军 × 1</small></div>
+<div class="orders" id="troops"></div>
+<div class="inventory">
+<div><b>穿插突击</b>　<small>1 红 · 即时</small><p>一支进攻部队力量 +2，突破阻挡者的多余伤害打向原目标。</p></div>
+<div><b>严明军纪</b>　<small>1 白 · 即时</small><p>保护一支部队，使对方指定它的《撤军》失效。</p></div>
+</div>
+<section id="panel" aria-live="polite"></section>
+<details id="battleNotes"><summary>本局卡牌题句</summary><div class="compact-notes"></div></details>
+<details><summary>战斗规则与对手行动顺序</summary>
+<p>单位的两个数字是力量和防御。双方同时造成等于力量的伤害。上海商人可以挡住一支部队。没有突破时，被挡下的部队不会伤害原目标。</p>
+<p>本局商人优先挡进攻商会的部队，再考虑进攻政权的部队。同一目标优先挡力量最高者。对手按同样次序对另一支未被阻挡的进攻部队使用《撤军》，将其移回手牌。</p>
+<p>你有一白一红，只够支付一张即时牌。你后打出的牌先结算。受到《穿插突击》加成的部队仍有可能被撤回。若商会没有执政且政权仍在，本局演示到此为止。</p></details>
+</section></main>
+<script>
+const units=@UNITS@,power=@POWER@,cases=[@CASES@];
+const el=id=>document.getElementById(id),targets=['待命','政权','商会'];
+const notes=@NOTES@;
+function caption(name,showName=false){
+ const {kind,text,credit,url}=notes[name];
+ const line=kind==='原文'?'“'+text+'”':text;
+ const source=credit?'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+credit+' ↗</a>':'';
+ return '<div class="caption">'+(showName?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
+}
+el('sunLine').innerHTML=caption('孙文');
+el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,true)).join('');
+el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,true)).join(''));
+el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,true)).join(''));
+let orders=[1,1,1];
+const panel=el('panel');
+function button(label,fn,primary=false){
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=fn;if(primary)b.className='primary';return b;
+}
+function battle(){return cases[orders[0]+3*orders[1]+9*orders[2]]}
+function stage(content){
+ panel.innerHTML=content;
+ panel.classList.remove('reveal');void panel.offsetWidth;panel.classList.add('reveal');
+}
+function setup(){
+ el('life').textContent=@STABILITY@;el('influence').textContent=@INFLUENCE@;
+ el('troops').replaceChildren();
+ units.forEach((name,i)=>{
+  const card=document.createElement('article');
+  card.innerHTML='<div class="row"><h3>'+name+'</h3><b>'+power[i]+'/'+power[i]+'</b></div><svg class="art" viewBox="0 0 300 110" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#unit'+i+'"/></svg><div class="switch" role="group" aria-label="'+name+'的命令"></div><div class="state"></div>';
+  targets.forEach((target,t)=>{
+   const b=button(target,()=>{orders[i]=t;select()});b.dataset.go=t;card.querySelector('.switch').append(b);
+  });
+  card.insertAdjacentHTML('beforeend',caption(name));
+  el('troops').append(card);
+ });
+ stage('<div class="row"><div><h2>一　分配攻击目标</h2><p>每支部队可单独指定目标。宣攻后，你还能出一张即时牌。</p></div></div>');
+ panel.firstChild.append(button('宣告进攻 →',respond,true));
+ select();
+}
+function cards(fn){document.querySelectorAll('article').forEach((card,i)=>fn(card,i,card.querySelector('.state')))}
+function select(){
+ cards((card,i,state)=>{
+  card.querySelectorAll('button').forEach((b,t)=>b.setAttribute('aria-pressed',String(t===orders[i])));
+  state.textContent=orders[i]?'进攻'+targets[orders[i]]:'原地待命';
+ });
+ panel.querySelector('button').textContent=orders.some(Boolean)?'宣告进攻 →':'放弃进攻 →';
+}
+function respond(){
+ const fight=battle();
+ cards((card,i,state)=>{
+  card.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(i===fight.block)state.innerHTML='<em>商人阻挡</em>';
+  if(i===fight.recall)state.innerHTML='<em>遭遇撤军</em>';
+ });
+ const msg=fight.recall>=0?'商人挡住'+units[fight.block]+'，对手要将'+units[fight.recall]+'撤回你的手牌。':fight.block>=0?'商人挡住'+units[fight.block]+'，对手保留《撤军》。':'你没有派兵，对手没有行动。';
+ stage('<h2>二　即时回应</h2><p id="prompt">'+msg+' 剩余一白一红。</p><div id="choices"></div>');
+ fight.options.forEach(out=>el('choices').append(button(out.label,()=>finish(out))));
+ el('choices').append(button('重新部署',setup));
+ el('choices').firstChild.focus({preventScroll:true});
+}
+function finish(out){
+ el('life').textContent=out.stability;el('influence').textContent=out.influence;
+ cards((card,i,state)=>{
+  state.textContent=i===out.returned?'撤回手牌':orders[i]===0?'待命':targets[orders[i]]+' −'+out.damage[i]+(i===battle().block?' · 商人离场':'');
+ });
+ const note=out.stability===0?'政权稳定度归零，商会来不及执政。':out.influence===8?'商会守住 8 点影响力。下回合开始，江浙商帮获胜。':'商会失去执政资格，双方仍能继续作战。试玩到此结束。';
+ stage('<div class="row"><div><h2>'+out.result+'</h2><p>'+out.label+'　／　'+note+'</p></div></div>');
+ panel.firstChild.append(button('换一种打法',setup,true));
+ panel.querySelector('button').focus({preventScroll:true});
+}
+const positions=[@REVOLUTION@];
+let path=[],historyOfMoves=[];
+function drawRevolution(){
+ const s=positions[path.at(-1)??0];
+ el('support').textContent=s.influence;
+ el('reserve').textContent=s.white+s.blue+s.wealth;
+ el('sources').textContent='白 '+s.white+'　蓝 '+s.blue+'　财富 '+s.wealth;
+ el('sunStatus').textContent=s.status;
+ el('phase').textContent=s.heading;
+ el('stability').textContent='稳定度 '+s.stability+'　·　'+(s.diplomacy===2?'未筹款':'已筹款');
+ el('diplomats').textContent='手牌 × '+s.diplomacy;
+ el('law').textContent=s.policy?'在场':'手牌 × 1';
+ el('reform').textContent=s.reformed?'已用':'可用一次';
+ const actions=el('moves');
+ actions.replaceChildren();
+ for(const [label,next] of s.moves){
+  actions.append(button(label,()=>{path.push(next);historyOfMoves.push(label);drawRevolution()},label==='结束回合'||label==='支付 2 点回手'));
+ }
+ if(path.length)actions.append(button('撤销',()=>{path.pop();historyOfMoves.pop();drawRevolution()}));
+ let message='下回合对方将用《政治暗杀》令孙文离场。留意你能留下多少资源。';
+ if(s.status==='离场')message=s.moves.length===1?'资源不足，无法发动屡败屡起。':'现在可以发动屡败屡起。孙文离场不会移除支部的影响力。';
+ if(!s.moves.length)message=s.influence<8?'挑战未完成。试试让同一张政策触发两次三民主义。':
+   s.status==='回到手牌'?'双目标达成！支部守住 8 点影响力，孙文也已回手。':'支部守住了 8 点影响力。再试一次，看能否同时保住孙文。';
+ el('advice').textContent=message;
+ el('log').textContent=historyOfMoves.join(' → ');
+}
+function showPuzzle(){
+ const second=location.hash==='#sun';
+ el('battle').hidden=second;el('revolution').hidden=!second;
+ el('first').setAttribute('aria-pressed',String(!second));
+ el('second').setAttribute('aria-pressed',String(second));
+}
+el('first').onclick=()=>location.hash='battle1';
+el('second').onclick=()=>location.hash='sun';
+window.addEventListener('hashchange',showPuzzle);
+el('reset').onclick=()=>{
+ if(el('battle').hidden){path=[];historyOfMoves=[];drawRevolution()}
+ else {orders=[1,1,1];setup()}
+};
+setup();drawRevolution();showPuzzle();
+</script>
+</html>

@@ -1,0 +1,220 @@
+//! Generate both offline puzzles or validate a custom deck.
+mod deck;
+mod flavor;
+mod revolution;
+use std::fmt::Write;
+use std::{env, fs, process::ExitCode};
+
+const UNITS: [&str; 3] = ["直系混成旅", "野战炮队", "北洋步兵"];
+const POWER: [u8; 3] = [4, 3, 2];
+const STABILITY: u8 = 7;
+const INFLUENCE: u8 = 8;
+const MERCHANT_DEFENSE: u8 = 1;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Target {
+    Hold,
+    Government,
+    Chamber,
+}
+use Target::*;
+
+#[derive(Clone, Copy)]
+enum Response {
+    Pass,
+    Breakthrough(usize),
+    Protect(usize),
+}
+use Response::*;
+
+struct Combat {
+    orders: [Target; 3],
+    blocked: Option<usize>,
+    recalled: Option<usize>,
+}
+
+struct Outcome {
+    stability: u8,
+    influence: u8,
+    damage: [u8; 3],
+    returned: Option<usize>,
+}
+
+impl Outcome {
+    fn verdict(&self) -> &'static str {
+        if self.stability == 0 {
+            "直系获胜"
+        } else if self.influence >= 8 {
+            "商帮执政"
+        } else {
+            "阻止执政"
+        }
+    }
+}
+
+impl Combat {
+    fn new(orders: [Target; 3]) -> Self {
+        // The scenario's defender always protects the Chamber first.
+        let priority = |skip: Option<usize>| {
+            (0..3)
+                .filter(|&i| orders[i] != Hold && Some(i) != skip)
+                .max_by_key(|&i| (orders[i] == Chamber, POWER[i]))
+        };
+        let blocked = priority(None);
+        let recalled = priority(blocked);
+        Self {
+            orders,
+            blocked,
+            recalled,
+        }
+    }
+
+    fn resolve(&self, response: Response) -> Outcome {
+        // Our order resolves before Recall, which resolves before combat damage.
+        let returned = self
+            .recalled
+            .filter(|&i| !matches!(response, Protect(j) if i == j));
+        let mut stability = STABILITY;
+        let mut influence = INFLUENCE;
+        let mut damage = [0; 3];
+        for (i, &target) in self.orders.iter().enumerate() {
+            if target == Hold || Some(i) == returned {
+                continue;
+            }
+            let breaks = matches!(response, Breakthrough(j) if i == j);
+            let power = POWER[i] + if breaks { 2 } else { 0 };
+            damage[i] = match (self.blocked == Some(i), breaks) {
+                (true, true) => power.saturating_sub(MERCHANT_DEFENSE),
+                (true, false) => 0,
+                (false, _) => power,
+            };
+            let pool = if target == Chamber {
+                &mut influence
+            } else {
+                &mut stability
+            };
+            *pool = pool.saturating_sub(damage[i]);
+        }
+        Outcome {
+            stability,
+            influence,
+            damage,
+            returned,
+        }
+    }
+}
+
+fn index(i: Option<usize>) -> i32 {
+    i.map_or(-1, |v| v as i32)
+}
+
+fn main() -> ExitCode {
+    let args: Vec<_> = env::args().skip(1).collect();
+    match args.as_slice() {
+        [] => render(),
+        [command, name] if command == "story" => {
+            let Some(story) = flavor::read(name) else {
+                eprintln!("找不到《{name}》");
+                return ExitCode::FAILURE;
+            };
+            println!("{story}");
+        }
+        [command, file] if command == "check" => {
+            match fs::read_to_string(file)
+                .map_err(|err| err.to_string())
+                .and_then(|text| deck::check(&text))
+            {
+                Ok(report) => println!("{report}"),
+                Err(err) => {
+                    eprintln!("{file}：{err}");
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
+        _ => {
+            eprintln!("用法：roc > demo.html、roc check <牌表文件> 或 roc story <牌名>");
+            return ExitCode::FAILURE;
+        }
+    }
+    ExitCode::SUCCESS
+}
+
+fn render() {
+    let mut data = String::new();
+    // A ternary digit per unit, in display order. The UI uses matching button values.
+    for n in 0..27 {
+        let orders =
+            std::array::from_fn(|i| [Hold, Government, Chamber][n / 3usize.pow(i as u32) % 3]);
+        let battle = Combat::new(orders);
+        write!(
+            data,
+            "{{block:{},recall:{},options:[",
+            index(battle.blocked),
+            index(battle.recalled)
+        )
+        .unwrap();
+        let mut replies = vec![("不出牌".to_owned(), Pass)];
+        for (i, unit) in UNITS.iter().enumerate() {
+            if orders[i] != Hold {
+                replies.push((format!("穿插突击 · {unit}"), Breakthrough(i)));
+            }
+        }
+        if let Some(i) = battle.recalled {
+            replies.push((format!("严明军纪 · {}", UNITS[i]), Protect(i)));
+        }
+        for (label, response) in replies {
+            let out = battle.resolve(response);
+            write!(data, "{{label:{label:?},result:{:?},stability:{},influence:{},damage:{:?},returned:{}}},",
+                out.verdict(), out.stability, out.influence, out.damage, index(out.returned)).unwrap();
+        }
+        data.push_str("]},\n");
+    }
+    let template = include_str!("battle.html");
+    let page = template
+        .replace(
+            "@NOTES@",
+            &flavor::catalog(|name| UNITS.contains(&name) || template.contains(name)),
+        )
+        .replace("@REVOLUTION@", &revolution::positions())
+        .replace("@UNITS@", &format!("{UNITS:?}"))
+        .replace("@POWER@", &format!("{POWER:?}"))
+        .replace("@STABILITY@", &STABILITY.to_string())
+        .replace("@INFLUENCE@", &INFLUENCE.to_string())
+        .replace("@CASES@", &data);
+    print!("{page}");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overflow_damages_government_after_merchant_blocks() {
+        let fight = Combat::new([Government; 3]);
+        let out = fight.resolve(Breakthrough(0));
+        assert_eq!(out.damage, [5, 0, 2]);
+        assert_eq!(out.verdict(), "直系获胜");
+    }
+
+    #[test]
+    fn a_recalled_attacker_deals_no_damage_even_if_buffed() {
+        let out = Combat::new([Government; 3]).resolve(Breakthrough(1));
+        assert_eq!(out.damage, [0, 0, 2]);
+        assert_eq!(out.verdict(), "商帮执政");
+    }
+
+    #[test]
+    fn protection_foils_recall_but_does_not_grant_breakthrough() {
+        let out = Combat::new([Chamber, Chamber, Government]).resolve(Protect(1));
+        assert_eq!(out.damage, [0, 3, 2]);
+        assert_eq!((out.stability, out.influence), (5, 5));
+        assert_eq!(out.verdict(), "阻止执政");
+    }
+
+    #[test]
+    fn lone_attacker_can_break_through_without_a_recall() {
+        let fight = Combat::new([Hold, Hold, Chamber]);
+        assert_eq!(fight.resolve(Pass).verdict(), "商帮执政");
+        assert_eq!(fight.resolve(Breakthrough(2)).influence, 5);
+    }
+}

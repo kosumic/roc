@@ -1,0 +1,345 @@
+type Inscription = {
+  kind: "题记" | "史事" | "原文";
+  text: string;
+  credit: string;
+  url: string;
+};
+type Archive = {
+  notes: Record<string, Inscription>;
+  tokens: Record<string, { atk: number; hp: number }>;
+};
+
+// A place name can locate a city in the album. It is never a second
+// card, a legal deck name or a separate resource.
+const landmarks: Record<string, string> = {
+  北京: "京师 北平 正阳门 琉璃厂 东交民巷 大栅栏 长辛店站 北大红楼 清华园",
+  奉天: "沈阳 奉天兵工厂",
+  天津: "大沽炮台 老龙头站 天津鼓楼",
+  上海: "上海外滩 十六铺 吴淞口 苏州河 江南制造局 外白渡桥",
+  广州: "广州长堤 广州东较场 广州沙面 黄埔古港 广州十三行",
+  武汉: "武昌 武昌阅马场 武昌汉阳门 汉口 汉口江滩 汉阳 汉阳铁厂",
+  南京: "南京下关 南京明城墙 金陵",
+  昆明: "昆明讲武堂 滇池海埂",
+  保定: "保定钟楼",
+  桂林: "桂林象鼻山 靖江王府 阳朔西街",
+  曲阜: "曲阜孔庙",
+  杭州: "杭州孤山 龙井村",
+  秦皇岛: "山海关",
+  唐山: "唐山机厂",
+  东莞: "虎门炮台",
+  宁波: "宁波江北岸",
+  青岛: "青岛栈桥",
+  厦门: "鼓浪屿",
+  湖州: "南浔百间楼",
+  苏州: "苏州虎丘",
+  无锡: "无锡惠山",
+  嘉兴: "嘉兴南湖 海宁盐官",
+  绍兴: "绍兴东湖",
+  梧州: "梧州白云山",
+  大理: "大理三塔",
+  芜湖: "芜湖米市",
+  安庆: "安庆迎江寺",
+  合肥: "合肥逍遥津",
+  蚌埠: "蚌埠站",
+  抚顺: "抚顺煤矿",
+  鞍山: "鞍山铁厂",
+  济南: "济南泺口桥",
+  大连: "大连港",
+  满洲里: "满洲里站",
+  蒙自: "碧色寨 滇越铁路",
+  南宁: "南宁邕江",
+};
+function albumTarget(name?: string) {
+  if (!name || cards.has(name)) return name;
+  return (
+    Object.keys(landmarks).find((n) =>
+      landmarks[n].split(" ").includes(name),
+    ) ?? name
+  );
+}
+
+// These are printed separately from effects. Only a verbatim extract receives
+// quotation marks. Reading a source is the sole network action in the reader.
+function inscription(name: string, links = true) {
+  const { kind, text, credit, url } = archive.notes[name];
+  const line = kind === "原文" ? "“" + text + "”" : text;
+  const source = !credit
+    ? ""
+    : !links
+      ? credit
+      : `<a href="${url}" target="_blank" rel="noopener noreferrer" title="查阅出处（在新标签页打开）">${credit} ↗</a>`;
+  return `<figure class="inscription"><span class="seal" title="${kind === "题记" ? "游戏原创短篇" : kind === "史事" ? "史料简述" : "文献节选"}">${kind}</span>
+    <div>${line}${source ? `<small>${source}</small>` : ""}</div></figure>`;
+}
+
+function cardArt(name: string) {
+  const f = decks.findIndex((d) => d.name === name);
+  return f < 0 ? art(name) : portrait(f, "faction-art");
+}
+
+function printCard(name: string, links = true) {
+  const f = decks.findIndex((d) => d.name === name);
+  const c = cards.get(name);
+  const kind = category(name);
+  const heading = c?.land
+    ? "地牌 · 城市"
+    : f < 0
+      ? kind + (c?.affiliation ? " · " + c.affiliation : "")
+      : kind + " · " + skills[f];
+  const rule = f < 0 ? description(name) : "每局一次。" + skillText[f];
+  return `<article class="print-card">
+    <div class="print-name"><h3>${name}</h3>${c ? cost(c.cost) : ""}</div>
+    <div class="print-art">${cardArt(name)}</div>
+    <div class="print-copy">
+      <div class="row"><b>${heading}</b><strong>${shown(name)}</strong></div>
+      <div class="print-effect">${rule}</div>
+      ${inscription(name, links)}
+    </div>
+  </article>`;
+}
+
+// A separate dialog preserves the editor's scroll position, selections and
+// unsaved changes when opened over another dialog.
+function bindAlbum() {
+  const book = $("album") as HTMLDialogElement;
+  const entries = Object.keys(archive.notes).filter(
+    (name) =>
+      cards.has(name) ||
+      name in archive.tokens ||
+      decks.some((d) => d.name === name),
+  );
+  const kinds = [...new Set(entries.map(category))];
+  book.innerHTML = `
+    <div class="top"><h2 id="albumTitle">卡牌图鉴</h2>
+      <button type="button" class="ghost" id="albumClose">关闭</button>
+    </div>
+    <div class="reading-room">
+      <div class="catalogue">
+        <div class="find-card">
+          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能或题句" placeholder="牌名、地标、技能、题句" autocomplete="off">
+          <select id="albumKind" aria-label="按牌类或题句筛选"><option value="">全部</option>
+            <optgroup label="牌类">${kinds.map((k) => `<option value="${k}">${k === "地牌" ? "城市地牌" : k}</option>`).join("")}</optgroup>
+            <optgroup label="题句"><option>题记</option><option>史事</option><option>原文</option></optgroup>
+          </select>
+        </div>
+        <div id="albumList" role="group" aria-label="卡牌目录"></div>
+      </div>
+      <div class="leaf">
+        <div id="plate" aria-live="polite" aria-atomic="true"></div>
+        <div class="pages">
+          <button id="prevPage" aria-label="上一张">${icon("arrow")}</button>
+          <span id="pageNumber"></span>
+          <select id="jumpPage" aria-label="跳到指定卡牌"></select>
+          <button id="nextPage" aria-label="下一张">${icon("arrow")}</button>
+        </div>
+      </div>
+    </div>`;
+  const query = $("albumSearch") as HTMLInputElement;
+  const kind = $("albumKind") as HTMLSelectElement;
+  const list = $("albumList");
+  const page = $("plate");
+  const jump = $("jumpPage") as HTMLSelectElement;
+  const back = $("prevPage") as HTMLButtonElement;
+  const next = $("nextPage") as HTMLButtonElement;
+  let matches: string[] = [];
+  let index = 0;
+
+  function turn(i: number, animate = true) {
+    if (!matches.length) return;
+    index = (i + matches.length) % matches.length;
+    const name = matches[index];
+    page.innerHTML = printCard(name);
+    page.scrollTop = 0;
+    $("pageNumber").textContent = `${index + 1} / ${matches.length}`;
+    jump.selectedIndex = index;
+    const previous = list.querySelector<HTMLElement>("[aria-current]");
+    previous?.removeAttribute("aria-current");
+    if (previous) previous.tabIndex = -1;
+    const item = list.children[index] as HTMLElement;
+    item.setAttribute("aria-current", "true");
+    item.tabIndex = 0;
+    if (
+      item.offsetTop < list.scrollTop ||
+      item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight
+    )
+      list.scrollTop =
+        item.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+    if (animate && motionOn())
+      page.firstElementChild!.animate(
+        [
+          { opacity: 0.5, transform: "scale(.992)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 150 },
+      );
+  }
+
+  function search(start?: string) {
+    const term = query.value.trim();
+    matches = entries.filter((name) => {
+      const note = archive.notes[name];
+      return (
+        (!kind.value ||
+          category(name) === kind.value ||
+          note.kind === kind.value) &&
+        [
+          name,
+          landmarks[name] ?? "",
+          note.text,
+          note.credit,
+          note.kind,
+          cards.get(name)?.affiliation ?? "",
+          description(name),
+        ].some((s) => s.includes(term))
+      );
+    });
+    list.innerHTML = matches
+      .map(
+        (name, i) =>
+          `<button type="button" tabindex="-1" data-page="${i}">${cardArt(name)}<b>${name}</b><small>${category(name)}</small></button>`,
+      )
+      .join("");
+    jump.innerHTML = matches
+      .map(
+        (name, i) => `<option>${i + 1} / ${matches.length}　${name}</option>`,
+      )
+      .join("");
+    back.disabled = next.disabled = matches.length < 2;
+    jump.disabled = !matches.length;
+    list.scrollTop = 0;
+    if (!matches.length) {
+      page.innerHTML = "<p>没有匹配的牌。试试其他牌名或类别。</p>";
+      $("pageNumber").textContent = "0 / 0";
+      return;
+    }
+    turn(start ? Math.max(matches.indexOf(start), 0) : 0, false);
+  }
+  list.onclick = (e) => {
+    const item = (e.target as Element).closest<HTMLButtonElement>(
+      "button[data-page]",
+    );
+    if (item) turn(Number(item.dataset.page));
+  };
+  query.oninput = kind.onchange = () => search();
+  jump.onchange = () => turn(jump.selectedIndex);
+  next.onclick = () => turn(index + 1);
+  back.onclick = () => turn(index - 1);
+  $("albumClose").onclick = () => book.close();
+  book.addEventListener("keydown", (e) => {
+    if (
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLSelectElement ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      !matches.length
+    )
+      return;
+    const inList = list.contains(e.target as Node);
+    const shift =
+      e.key === "ArrowLeft" || (inList && e.key === "ArrowUp")
+        ? -1
+        : e.key === "ArrowRight" || (inList && e.key === "ArrowDown")
+          ? 1
+          : 0;
+    if (!shift) return;
+    e.preventDefault();
+    turn(index + shift);
+    if (inList)
+      (list.children[index] as HTMLElement).focus({ preventScroll: true });
+  });
+  let touch: Point | undefined;
+  page.onpointerdown = (e) => {
+    if (
+      e.isPrimary &&
+      e.pointerType === "touch" &&
+      !(e.target as Element).closest("a")
+    )
+      touch = { x: e.clientX, y: e.clientY };
+  };
+  page.onpointercancel = () => {
+    touch = undefined;
+  };
+  page.onpointerup = (e) => {
+    if (!e.isPrimary || !touch) return;
+    const dx = e.clientX - touch.x,
+      dy = e.clientY - touch.y;
+    touch = undefined;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy))
+      turn(index + (dx < 0 ? 1 : -1));
+  };
+  book.addEventListener("close", () => {
+    if (!menu && !dialog.open && g.actor === 1 && g.winner === 2) scheduleAI();
+  });
+  return (name?: string) => {
+    cancelDrag();
+    query.value = "";
+    kind.value = name === "城市" || name === "地牌" ? "地牌" : "";
+    book.showModal();
+    book.scrollTop = 0;
+    search(albumTarget(name));
+  };
+}
+
+// Only the public face of a rendered card is available for inspection.
+// The preview occupies the sidebar, leaving every drop target unobstructed.
+function bindCardPreview() {
+  let wait = 0;
+  let current: HTMLElement | null = null;
+  const clear = () => {
+    clearTimeout(wait);
+    current = null;
+    app.querySelector(".hover-preview")?.replaceChildren();
+  };
+  const subject = (e: Event) =>
+    (e.target as Element).closest<HTMLElement>("[data-print]");
+  const look = (e: Event) => {
+    if (e instanceof PointerEvent && (e.buttons || e.pointerType === "touch"))
+      return;
+    const item = subject(e);
+    if (!item || current === item || !matchMedia("(min-width:1051px)").matches)
+      return;
+    clear();
+    current = item;
+    wait = window.setTimeout(() => {
+      const place = app.querySelector<HTMLElement>(".hover-preview");
+      if (
+        !place ||
+        !item.isConnected ||
+        dialog.open ||
+        album.open ||
+        document.body.classList.contains("dragging")
+      )
+        return;
+      place.innerHTML = printCard(item.dataset.print!, false);
+      if (motionOn())
+        place.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110 });
+    }, 200);
+  };
+  const leave = (e: PointerEvent | FocusEvent) => {
+    if (e.relatedTarget instanceof Node && current?.contains(e.relatedTarget))
+      return;
+    clear();
+  };
+  app.addEventListener("pointerover", look);
+  app.addEventListener("focusin", look);
+  app.addEventListener("pointerout", leave);
+  app.addEventListener("focusout", leave);
+  app.addEventListener("pointerdown", clear);
+  app.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") clear();
+  });
+  app.addEventListener("contextmenu", (e) => {
+    const item = subject(e);
+    if (!item) return;
+    e.preventDefault();
+    if (
+      !album.open &&
+      !dialog.open &&
+      !document.body.classList.contains("dragging")
+    ) {
+      clear();
+      openAlbum(item.dataset.print);
+    }
+  });
+}
