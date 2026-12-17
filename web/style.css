@@ -803,6 +803,23 @@ aside h3 {
 .report p:first-of-type {
   color: var(--pale);
 }
+dialog.log-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.log-panel .top {
+  flex: none;
+}
+.log-entries {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 5px;
+}
+.log-entries p {
+  line-height: 1.8;
+  margin: 0 0 10px;
+}
 .controls {
   min-height: 65px;
   padding: 10px 0;
@@ -2593,6 +2610,28 @@ body:has(#album[open]) {
     font-size: 12px;
     white-space: nowrap;
   }
+}
+button.log-link {
+  display: inline;
+  font: inherit;
+  vertical-align: baseline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: #e7c58885;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+.log-link:is(:hover, :focus-visible):enabled {
+  color: var(--pale);
+  text-decoration-color: currentColor;
+}
+.drawn .log-link:enabled {
+  color: #733a16;
+  text-decoration-color: currentColor;
+  outline-color: currentColor;
 }
 .report-card {
   padding: 0;

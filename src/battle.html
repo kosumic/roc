@@ -25,6 +25,10 @@ nav{margin-left:auto;display:flex;gap:6px}
 #ledger{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0}
 #moves{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 #log{font-size:14px;margin:10px 0 14px;min-height:22px}
+#logCard{width:min(90%,420px);border:3px double var(--ink);background:var(--paper);color:var(--ink);padding:18px}
+#logCard::backdrop{background:#111d1bc2}
+#logCard p{margin:6px 0}
+button.log-link{padding:0;border:0;color:var(--red);font:inherit;text-decoration:underline;text-underline-offset:3px}
 #revolution .inventory{margin:0 0 14px}
 #revolution .inventory p{margin:5px 0}
 #revolution .inventory strong{font-size:14px;color:var(--red);margin-right:10px}
@@ -224,6 +228,10 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <p>本局商人优先挡进攻商会的部队，再考虑进攻政权的部队。同一目标优先挡力量最高者。对手按同样次序对另一支未被阻挡的进攻部队使用《撤军》，将其移回手牌。</p>
 <p>你有 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>，只够支付一张即时牌。你后打出的牌先结算。受到《穿插突击》加成的部队仍有可能被撤回。若商帮存活且商会至少有 7 点影响力，对方会花 7 点发动「金融封锁」，使你失去 6 点统治力，自己恢复 6 点。若双方都存活，本局演示到此为止。</p></details>
 </section></main>
+<dialog id="logCard" aria-labelledby="logTitle">
+<form method="dialog" class="row"><h2 id="logTitle"></h2><button>关闭</button></form>
+<div id="logEffect"></div>
+</dialog>
 <script>
 const units=@UNITS@,power=@POWER@,cases=[@CASES@];
 const el=id=>document.getElementById(id),targets=['待命','政权','商会'];
@@ -246,6 +254,31 @@ el('sunLine').innerHTML=caption('孙文');
 el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,true)).join('');
 el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,true)).join(''));
 el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,true)).join(''));
+@REPORT@
+// Show the rules used in these two standalone puzzles, including their fixed unit sizes.
+const effects=new Map([
+ ['孙文',[...document.querySelectorAll('.portrait small,.portrait p')].map(n=>n.outerHTML).join('')],
+ ['革命党支部','各省响应 · 消耗 7 点影响力，召来三支迅捷革命军进攻政权。'],
+ ['革命军','军队 · 2/2。《临时约法》在场时，进攻的革命军为 3/2。'],
+ ['政治暗杀','令孙文离场。可发动「屡败屡起」将他移回手牌。'],
+ ['上海商人','单位 · 1/1。可阻挡一支进攻部队，优先保护商会。'],
+ ['撤军','将一支进攻部队移回手牌。可用《严明军纪》保护该部队。'],
+ ['上海总商会','金融封锁 · 消耗 7 点影响力，使对方失去 6 点统治力，己方恢复 6 点。']
+]);
+units.forEach((name,i)=>effects.set(name,'军队 · '+power[i]+'/'+power[i]+'。未被阻挡时，对指定目标造成 '+power[i]+' 点伤害。'));
+for(const card of document.querySelectorAll('.inventory > div')){
+ const name=card.querySelector('b').textContent;
+ effects.set(name==='改组'?'革命派':name,(name==='改组'?'改组 · ':'')+card.querySelector('small').outerHTML+card.querySelector('p').outerHTML);
+}
+const sources=new Map([['改组','革命派'],['屡败屡起','孙文'],['三民主义','孙文'],['支付 2 点回手','孙文'],['放弃回手','孙文'],['各省响应','革命党支部'],['金融封锁','上海总商会']]);
+const reportText=reportLinks(effects.keys(),sources);
+document.querySelector('main').addEventListener('click',e=>{
+ const name=e.target.closest('.log-link')?.dataset.do.split(':')[1];
+ if(!name)return;
+ el('logTitle').textContent=name;
+ el('logEffect').innerHTML=effects.get(name)+caption(name);
+ el('logCard').showModal();
+});
 let orders=[1,1,1];
 const panel=el('panel');
 function button(label,fn,primary=false){
@@ -288,8 +321,8 @@ function respond(){
   if(i===fight.block)state.innerHTML='<em>商人阻挡</em>';
   if(i===fight.recall)state.innerHTML='<em>遭遇撤军</em>';
  });
- const msg=fight.recall>=0?'商人挡住'+units[fight.block]+'，对手要将'+units[fight.recall]+'撤回你的手牌。':fight.block>=0?'商人挡住'+units[fight.block]+'，对手保留《撤军》。':'你没有派兵，对手没有行动。';
- stage('<h2>二　即时回应</h2><p id="prompt">'+msg+' 剩余 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>。</p><div id="choices"></div>');
+ const msg=fight.recall>=0?'上海商人挡住'+units[fight.block]+'，对手要用《撤军》将'+units[fight.recall]+'移回你的手牌。':fight.block>=0?'上海商人挡住'+units[fight.block]+'，对手保留《撤军》。':'你没有派兵，对手没有行动。';
+ stage('<h2>二　即时回应</h2><p id="prompt">'+reportText(msg)+' 剩余 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>。</p><div id="choices"></div>');
  fight.options.forEach(out=>el('choices').append(button(out.label,()=>finish(out))));
  el('choices').append(button('重新部署',setup));
  el('choices').firstChild.focus({preventScroll:true});
@@ -302,9 +335,9 @@ function finish(out){
   state.textContent=i===out.returned?'撤回手牌':orders[i]===0?'待命':targets[orders[i]]+' −'+out.damage[i]+(i===battle().block?' · 商人离场':'');
  });
  const note=out.authority===0?'对方统治力归零，商会来不及发动技能。':out.player===0?'商会花费 7 点影响力发动金融封锁。对方恢复 6 点统治力，我方统治力归零。':'商会影响力不足 7 点，无法发动金融封锁。双方尚有统治力，演练结束。';
- stage('<div class="row"><div><h2>'+out.result+'</h2><p>'+out.label+'　／　'+note+'</p></div></div>');
+ stage('<div class="row"><div><h2>'+out.result+'</h2><p>'+reportText(out.label+'　／　'+note)+'</p></div></div>');
  panel.firstChild.append(button('换一种打法',setup,true));
- panel.querySelector('button').focus({preventScroll:true});
+ panel.querySelector('.primary').focus({preventScroll:true});
 }
 const positions=[@REVOLUTION@];
 let path=[],historyOfMoves=[];
@@ -334,8 +367,8 @@ function drawRevolution(){
    message=s.influence>=7?'现在可以消耗 7 点影响力。三支 3/2 革命军即将进攻。':'影响力不足 7 点。试试让同一张政策触发两次三民主义。';
    if(s.enemy===0)message='三支革命军造成 9 点伤害，对方统治力归零。'+(s.status==='回到手牌'?'孙文也已回手，双目标达成！':'再试一次，看能否同时保住孙文。');
  }
- el('advice').textContent=message;
- el('log').textContent=historyOfMoves.join(' → ');
+ el('advice').innerHTML=reportText(message);
+ el('log').innerHTML=reportText(historyOfMoves.join(' → '));
 }
 function showPuzzle(){
  const second=location.hash==='#sun';

@@ -1379,7 +1379,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
                   : g.phase === "Block"
                     ? guardHint()
                     : hints[g.phase];
-  const log = g.log.slice(-6).reverse();
+  const log = g.log.slice(-6).reverse().map(logText);
   const body =
     '<div class="battlefield">' +
     info(1) +
@@ -1438,7 +1438,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     '</div><div class="hover-preview" aria-hidden="true" inert></div></aside></div>' +
     (g.stack.length
       ? '<div class="pending">待结算　' +
-        [...g.stack].reverse().join("　→　") +
+        [...g.stack].reverse().map(logText).join("　→　") +
         "</div>"
       : "") +
     '<div class="row controls"><div class="mobile">' +
@@ -1469,7 +1469,12 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     );
   if (done) {
     if (change && motionOn())
-      timer = window.setTimeout(result, lines.length ? 740 : 360);
+      timer = window.setTimeout(
+        () => {
+          if (!dialog.open && !album.open) result();
+        },
+        lines.length ? 740 : 360,
+      );
     else result();
     return;
   }
@@ -1506,14 +1511,14 @@ function showReport(hand: string[]) {
   const draws = g.draws
     .map(
       ([source, name]) =>
-        `<div class="drawn">${picture(name)}<div><small>由《${source}》触发</small>
-    <b>抽到《${name}》</b></div>${cardSymbols(cards.get(name)!)}</div>`,
+        `<div class="drawn">${picture(name)}<div><small>由《${logText(source)}》触发</small>
+    <b>抽到《${logText(name)}》</b></div>${cardSymbols(cards.get(name)!)}</div>`,
     )
     .join("");
   const list = hand
     .map(
       (name) =>
-        `<li>${picture(name)}<div><div class="row"><b>${name}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
+        `<li>${picture(name)}<div><div class="row"><b>${logText(name)}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
     <div class="report-rules">${cardRules(name)}</div></div></li>`,
     )
     .join("");
@@ -1569,6 +1574,7 @@ function result() {
       g.p[1].org +
       '。</p><div class="actions">' +
       btn("lobby", "选择派系") +
+      btn("log", "查看战报") +
       btn("again", lesson === null ? "再来一局" : "重新演练", "primary") +
       "</div>",
   );
@@ -1804,16 +1810,19 @@ function act(action: string) {
     case "result":
       result();
       break;
-    case "log":
+    case "log": {
+      const entries = g.log
+        .slice()
+        .reverse()
+        .map((s) => "<p>" + logText(s) + "</p>")
+        .join("");
       modal(
         "本局战报",
-        g.log
-          .slice()
-          .reverse()
-          .map((s) => "<p>" + s + "</p>")
-          .join("") || "<p>等待双方开局</p>",
+        `<div class="log-entries">${entries || "<p>等待双方开局</p>"}</div>`,
       );
+      dialog.classList.add("log-panel");
       break;
+    }
     case "do":
       advance(k);
       break;
@@ -1895,6 +1904,7 @@ const sounds = createSounds();
 const cancelDrag = bindBoardGestures();
 const album = $("album") as HTMLDialogElement;
 const openAlbum = bindAlbum();
+const logText = createLogRenderer();
 bindCardPreview();
 bindKeywords();
 lobby();

@@ -1,3 +1,4 @@
+/// <reference path="./report.js" />
 type Inscription = {
   kind: "文学" | "史事" | "原文";
   text: string;
@@ -97,6 +98,26 @@ function printCard(name: string, links = true, unit?: Unit) {
       ${inscription(name, links)}
     </div>
   </article>`;
+}
+
+function createLogRenderer() {
+  const targets = new Map<string, string | null>();
+  decks.forEach((deck, i) => {
+    // Route names such as 国会运作 must not link to the card 国会.
+    for (const route of deck.routes) {
+      targets.set(route.name, null);
+      targets.set(route.order, null);
+    }
+    targets.set(skills[i], deck.name);
+    for (const power of deck.powers) targets.set(power.name, deck.org);
+  });
+  for (const card of cards.values())
+    if (card.ability) targets.set(card.ability.name, card.name);
+  return reportLinks(
+    [...cards.keys(), ...Object.keys(archive.tokens)],
+    targets,
+    true,
+  );
 }
 
 // A separate dialog preserves the editor's scroll position, selections and

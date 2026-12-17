@@ -1307,6 +1307,43 @@ function feedback(before, after, move, lines, organizations, origin) {
         ], { duration: 260, delay: i * 40, fill: "backwards" }));
     }
 }
+// @ts-check
+// Both games supply public, built-in text. Link to printed cards even
+// after they leave play, without looking at either player's current hand.
+/**
+ * @param {Iterable<string>} names
+ * @param {Map<string, string | null>} actions Action label to card, or null for a route.
+ * @param {boolean} [structured] Duel actions start a field. Puzzles use prose.
+ */
+function reportLinks(names, actions, structured = false) {
+    const targets = new Map(actions);
+    for (const name of names)
+        targets.set(name, name);
+    // Match 上海总商会 before 上海. Anchoring actions prevents 出桂 from
+    // swallowing part of 打出桂林.
+    const terms = [...targets.keys()]
+        .sort((a, b) => b.length - a.length)
+        .map((s) => {
+        const literal = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return structured && targets.get(s) !== s ? "^" + literal : literal;
+    });
+    const pattern = new RegExp(terms.join("|"), "g");
+    /** @param {string} text */
+    return (text) => {
+        const fields = text.split(" · ");
+        /** @param {string} label */
+        function link(label) {
+            const name = targets.get(label);
+            // Skip a redundant skill link in 孙文 · 号召革命, but keep both
+            // destinations in 预算审议抽到《重开国会》 (国会 and 重开国会).
+            if (!name || (name !== label && fields.includes(name)))
+                return label;
+            return `<button type="button" class="log-link" data-do="album:${name}" aria-haspopup="dialog" title="查看《${name}》的效果">${label}</button>`;
+        }
+        return fields.map((field) => field.replace(pattern, link)).join(" · ");
+    };
+}
+/// <reference path="./report.js" />
 // A place name can locate a city in the album. It is never a second
 // card, a legal deck name or a separate resource.
 const landmarks = {
@@ -1386,6 +1423,23 @@ function printCard(name, links = true, unit) {
       ${inscription(name, links)}
     </div>
   </article>`;
+}
+function createLogRenderer() {
+    const targets = new Map();
+    decks.forEach((deck, i) => {
+        // Route names such as 国会运作 must not link to the card 国会.
+        for (const route of deck.routes) {
+            targets.set(route.name, null);
+            targets.set(route.order, null);
+        }
+        targets.set(skills[i], deck.name);
+        for (const power of deck.powers)
+            targets.set(power.name, deck.org);
+    });
+    for (const card of cards.values())
+        if (card.ability)
+            targets.set(card.ability.name, card.name);
+    return reportLinks([...cards.keys(), ...Object.keys(archive.tokens)], targets, true);
 }
 // A separate dialog preserves the editor's scroll position, selections and
 // unsaved changes when opened over another dialog.
@@ -3173,7 +3227,7 @@ function board(change) {
                                     : g.phase === "Block"
                                         ? guardHint()
                                         : hints[g.phase];
-    const log = g.log.slice(-6).reverse();
+    const log = g.log.slice(-6).reverse().map(logText);
     const body = '<div class="battlefield">' +
         info(1) +
         troops(1) +
@@ -3224,7 +3278,7 @@ function board(change) {
             '</div><div class="hover-preview" aria-hidden="true" inert></div></aside></div>' +
             (g.stack.length
                 ? '<div class="pending">待结算　' +
-                    [...g.stack].reverse().join("　→　") +
+                    [...g.stack].reverse().map(logText).join("　→　") +
                     "</div>"
                 : "") +
             '<div class="row controls"><div class="mobile">' +
@@ -3244,7 +3298,10 @@ function board(change) {
         feedback(change.before, g, change.move, lines, organizations, change.origin);
     if (done) {
         if (change && motionOn())
-            timer = window.setTimeout(result, lines.length ? 740 : 360);
+            timer = window.setTimeout(() => {
+                if (!dialog.open && !album.open)
+                    result();
+            }, lines.length ? 740 : 360);
         else
             result();
         return;
@@ -3275,11 +3332,11 @@ function board(change) {
 function showReport(hand) {
     const picture = (n) => `<button class="report-card" data-do="album:${n}" aria-label="查看《${n}》">${art(n)}</button>`;
     const draws = g.draws
-        .map(([source, name]) => `<div class="drawn">${picture(name)}<div><small>由《${source}》触发</small>
-    <b>抽到《${name}》</b></div>${cardSymbols(cards.get(name))}</div>`)
+        .map(([source, name]) => `<div class="drawn">${picture(name)}<div><small>由《${logText(source)}》触发</small>
+    <b>抽到《${logText(name)}》</b></div>${cardSymbols(cards.get(name))}</div>`)
         .join("");
     const list = hand
-        .map((name) => `<li>${picture(name)}<div><div class="row"><b>${name}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
+        .map((name) => `<li>${picture(name)}<div><div class="row"><b>${logText(name)}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
     <div class="report-rules">${cardRules(name)}</div></div></li>`)
         .join("");
     modal("报社记者 · 登场", `<div class="dispatch">${draws}<h3>对方手牌 · ${hand.length} 张</h3>
@@ -3325,6 +3382,7 @@ function result() {
         g.p[1].org +
         '。</p><div class="actions">' +
         btn("lobby", "选择派系") +
+        btn("log", "查看战报") +
         btn("again", lesson === null ? "再来一局" : "重新演练", "primary") +
         "</div>");
 }
@@ -3523,13 +3581,16 @@ function act(action) {
         case "result":
             result();
             break;
-        case "log":
-            modal("本局战报", g.log
+        case "log": {
+            const entries = g.log
                 .slice()
                 .reverse()
-                .map((s) => "<p>" + s + "</p>")
-                .join("") || "<p>等待双方开局</p>");
+                .map((s) => "<p>" + logText(s) + "</p>")
+                .join("");
+            modal("本局战报", `<div class="log-entries">${entries || "<p>等待双方开局</p>"}</div>`);
+            dialog.classList.add("log-panel");
             break;
+        }
         case "do":
             advance(k);
             break;
@@ -3611,6 +3672,7 @@ const sounds = createSounds();
 const cancelDrag = bindBoardGestures();
 const album = $("album");
 const openAlbum = bindAlbum();
+const logText = createLogRenderer();
 bindCardPreview();
 bindKeywords();
 lobby();

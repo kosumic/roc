@@ -192,6 +192,7 @@ fn render() {
         .replace("@AUTHORITY@", &AUTHORITY.to_string())
         .replace("@INFLUENCE@", &INFLUENCE.to_string())
         .replace("@CASES@", &data)
+        .replace("@REPORT@", include_str!("../web/report.js"))
         .replace("@VOLLEY@", include_str!("../web/volley.js"))
         .replace(
             "@RIFLE@",
