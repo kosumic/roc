@@ -25,7 +25,7 @@ type Card = {
   land: boolean;
   site: number | null;
   kind: string;
-  ability: { name: string; text: string } | null;
+  ability: { name: string; text: string; detail?: string } | null;
   affiliation: string;
   rule: string;
 };
@@ -287,7 +287,6 @@ const effects: Record<string, string> = {
   直系混成旅: "军队 · 直系专属",
   敢死队: "不能阻挡",
   地方民团: "阻挡时防御 +2",
-  上海商人: "横置获得一枚财富",
   护商队: "军队 · 持有财富时力量 +1",
   筑路工程师: "登场获得一枚财富",
   报社记者: "登场查看对方手牌，抽一张牌",
@@ -335,10 +334,29 @@ const icon = (k: string) =>
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   paths[k] +
   '"/></svg>';
-const cost = (s: string) =>
-  '<span class="cost">' +
-  [...s].map((c) => '<i class="' + c + '">' + c + "</i>").join("") +
-  "</span>";
+// A cost requires every seal. One city supplies exactly one of its colours.
+function seal(s: string) {
+  return /[0-9]/.test(s)
+    ? `<i title="${s} 点通用费用">${s}</i>`
+    : `<i class="${s}" title="${s}色资源">${s}</i>`;
+}
+function cost(symbols: string) {
+  return symbols
+    ? `<span class="cost">${[...symbols].map(seal).join("")}</span>`
+    : "";
+}
+function cityColors(c: Card, full = false) {
+  const label = c.name + "每次产 1 点" + [...c.cost].join("或") + "色资源";
+  const joiner = full ? '<span class="or">或</span>' : "";
+  return `<span class="cost ${full ? "choices" : "source"}" role="img" aria-label="${label}" title="${label}">${[...c.cost].map(seal).join(joiner)}</span>`;
+}
+function cardPrice(n: string) {
+  const c = cards.get(n);
+  return c && !c.land ? cost(c.cost) : "";
+}
+function cardSymbols(c: Card) {
+  return c.land ? cityColors(c) : cost(c.cost);
+}
 function sprite(
   file: string,
   cell: number,
@@ -421,20 +439,33 @@ function art(n: string, extra = "") {
   if (id >= 16) return sprite("factions", id - 16, 3, 2, extra);
   return sprite("cards", id, 4, 4, extra);
 }
+// Search and accessibility use plain text, never HTML or CSS class names.
 function description(n: string) {
   const c = cards.get(n);
-  if (c?.land)
+  const f = decks.findIndex((d) => d.name === n);
+  if (f >= 0) return "主动 · " + skills[f] + " · " + skillText[f];
+  if (!c?.ability) return c?.rule || effects[n] || "单位";
+  return [
+    c.land ? groundText(c) : c.rule,
+    "主动",
+    c.ability.name,
+    c.ability.detail ?? c.ability.text,
+  ].join(" ");
+}
+function activeRule(name: string, text: string, limit = "") {
+  return `<p class="active-rule"><b>${icon("shine")}主动 · ${name}</b>${text}${limit ? `<small>${limit}</small>` : ""}</p>`;
+}
+function cardRules(n: string) {
+  const c = cards.get(n);
+  const f = decks.findIndex((d) => d.name === n);
+  if (f >= 0) return activeRule(skills[f], skillText[f], "每局限一次");
+  if (c?.land) return production(c) + citySkill(c);
+  if (c?.ability)
     return (
-      groundText(c) +
-      "。" +
-      (c.ability
-        ? c.ability.name +
-          " · 横置此地，" +
-          c.ability.text +
-          "。每座城市整局一次，每回合限一座。"
-        : "")
+      (c.rule ? `<p>${c.rule}</p>` : "") +
+      activeRule(c.ability.name, c.ability.text + "。")
     );
-  return c?.rule || effects[n] || "单位";
+  return `<p>${description(n)}</p>`;
 }
 function category(n: string) {
   const c = cards.get(n);
@@ -625,7 +656,7 @@ function shortages(d: Faction) {
   });
   const missing = [...needed].filter((v) => !supplied.has(v));
   return missing.length
-    ? "地牌无法产生" + missing.join("、") + "色资源，须靠财富补足。"
+    ? "地牌缺少 " + cost(missing.join("")) + "，须靠财富补足。"
     : "";
 }
 const filters = [
@@ -647,6 +678,7 @@ function matchesFilter(c: Card, i: number) {
     return [
       c.name,
       c.affiliation,
+      c.cost,
       description(c.name),
       landmarks[c.name] ?? "",
     ].some((s) => s.includes(buildTerm));
@@ -673,7 +705,11 @@ function editor() {
       '</p><div class="filters">' +
       filters
         .map((label, i) =>
-          btn("filter:" + i, label, filter === i ? "chosen" : ""),
+          btn(
+            "filter:" + i,
+            /^[白蓝黑红绿]$/.test(label) ? cost(label) : label,
+            filter === i ? "chosen" : "",
+          ),
         )
         .join("") +
       '<input type="search" id="buildSearch" placeholder="搜全牌池 · 牌名、地标、技能" aria-label="在本派牌池搜索牌名、地标或技能" autocomplete="off"></div>' +
@@ -717,15 +753,15 @@ function editor() {
               "<b>" +
               c.name +
               " " +
-              cost(c.cost) +
+              cardSymbols(c) +
               "<small>" +
               category(c.name) +
               (c.affiliation ? " · " + c.affiliation : "") +
               (c.atk ? " " + c.atk + "/" + c.hp : "") +
-              " · " +
+              (c.land && c.cost.length > 1 ? " · 横置登场" : "") +
               (c.ability
-                ? c.ability.name + " · " + c.ability.text
-                : description(c.name)) +
+                ? `<span class="edit-action">${icon("shine")}${c.ability.name} · ${c.ability.text}</span>`
+                : " · " + description(c.name)) +
               "</small></b></button>" +
               btn("less:" + i, "−", "", editing[i] === 0) +
               '<span class="num">' +
@@ -752,7 +788,7 @@ function editor() {
 const wealthTip =
   "1 枚财富能支付任意颜色的 1 点费用，也能支付 1 点通用费用。系统自动扣除，没花完的财富会留到下一回合。";
 const wealthRules = `<p>${wealthTip}</p>
-   <p>例如《撤军》需要 ${cost("1蓝")}。只有一张可用的红地和 1 枚财富时，红地支付 1 点通用费用，财富补上蓝色费用。</p>
+   <p>例如《撤军》需要 ${cost("1蓝")}。若只有一座产 ${cost("红")} 的城市和 1 枚财富，城市支付 ${cost("1")}，财富补上 ${cost("蓝")}。</p>
    <h3>什么时候会花掉</h3>
    <p>系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。</p>
    <p>己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合最多增加 2 点。对方回合花费财富不会增加影响力。</p>
@@ -772,9 +808,14 @@ function help() {
       "",
       reducedMotion.matches,
     ) +
-      "<h3>如何取胜</h3><p>将对方稳定度打到 0，或让己方组织达到 8 点影响力，守到自己回合开始。需要抽牌时牌库为空也会落败。</p><h3>出牌与资源</h3><p>开局可换任意张一次。每回合可放一张地，有色费用需要对应资源，数字可用任意颜色。地牌以城市为单位，每副牌同一座城市限 1 张。单色地可立即使用，多色地横置登场，下个己方回合起每张可产所列颜色中的任意 1 点。系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。</p>" +
+      `<h3>如何取胜</h3><p>将对方稳定度打到 0，或让己方组织达到 8 点影响力，守到自己回合开始。需要抽牌时牌库为空也会落败。</p>
+      <h3>出牌与资源</h3>
+      <div class="resource-key">${[..."白蓝黑红绿"].map((c) => `<span>${cost(c)} ${c}</span>`).join("")}</div>
+      <p>每个彩色符号代表 1 点对应颜色的资源。数字可用任意颜色支付。出牌费用 ${cost("1蓝")} 共需 2 点，其中至少 1 点是 ${cost("蓝")}。</p>
+      <p>开局可换任意张一次。每回合可放一张地，每副牌同一座城市限 1 张。单色地可立即使用，多色地通常横置登场。多色地的符号表示可选颜色，如广州可产 ${cityColors(cards.get("广州")!, true)}，每次只能选一种，产 1 点。</p>
+      <p>系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。</p>` +
       "<h3>发展路线</h3><p>每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。</p>" +
-      "<h3>城市能力</h3><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。每回合限一座，每座整局一次。打勾表示能力已用，之后仍可照常产色。付费时横置的地本回合不能再发动能力。</p>" +
+      `<h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。每回合限一座，每座整局一次。打勾表示能力已用，之后仍可照常产色。已横置的地要重置后才能发动能力。</p>` +
       "<h3>卡牌图鉴</h3><p>点按卡牌查看规则与背景。可按牌名、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。</p>" +
       btn("album", icon("cards") + "打开图鉴") +
       "<h3>财富怎么用</h3>" +
@@ -936,13 +977,7 @@ function resources(side: number, detailed = false) {
     p.lands.length +
     "</span>" +
     (detailed
-      ? cost(
-          free
-            .map(([n]) =>
-              cards.get(n)!.cost.length > 1 ? "彩" : cards.get(n)!.cost,
-            )
-            .join(""),
-        )
+      ? `<span class="sources">${free.map(([n]) => cityColors(cards.get(n)!)).join("")}</span>`
       : "") +
     (detailed
       ? '<span class="wealth">' + balance + "</span>"
@@ -1095,16 +1130,14 @@ function cardBody(n: string) {
     '<span class="card-title">' +
     n +
     '</span><span class="type">' +
-    category(n) +
+    (c?.land && c.cost.length > 1 ? "横置登场" : category(n)) +
     " " +
-    cost(c?.cost ?? "") +
+    (c ? cardSymbols(c) : "") +
     "<b>" +
     shown(n) +
     '</b></span><span class="text"><span>' +
     (c?.ability
-      ? (c.cost.length > 1 ? "横置登场 · " : "") +
-        c.ability.name +
-        " · " +
+      ? `<span class="hand-action">${icon("shine")}${c.ability.name}</span>` +
         c.ability.text
       : description(n)) +
     "</span></span>"
@@ -1153,7 +1186,7 @@ function hand() {
             ? "拖至目标单位"
             : moves[0].label
           : unavailableReason(k);
-        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${note}">
+        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${cards.get(n)?.land ? "" : "费用 " + cards.get(n)!.cost + " · "}${description(n)} · ${note}">
           ${cardBody(n)}
           ${exchange ? '<span class="swap">换掉</span>' : ""}
           ${!moves.length ? '<span class="locked">' + icon("lock") + "</span>" : ""}
@@ -1315,14 +1348,14 @@ function showReport(hand: string[]) {
     .map(
       ([source, name]) =>
         `<div class="drawn">${picture(name)}<div><small>由《${source}》触发</small>
-    <b>抽到《${name}》</b></div>${cost(cards.get(name)!.cost)}</div>`,
+    <b>抽到《${name}》</b></div>${cardSymbols(cards.get(name)!)}</div>`,
     )
     .join("");
   const list = hand
     .map(
       (name) =>
-        `<li>${picture(name)}<div><div class="row"><b>${name}</b>${cost(cards.get(name)!.cost)}</div>
-    <small>${category(name)} ${shown(name)} · ${description(name)}</small></div></li>`,
+        `<li>${picture(name)}<div><div class="row"><b>${name}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
+    <div class="report-rules">${cardRules(name)}</div></div></li>`,
     )
     .join("");
   modal(
@@ -1414,7 +1447,7 @@ function chooseCard(k: number) {
       ? "<p>出牌将使用 " + paymentList(plan) + "</p>"
       : "";
   modal(
-    n + "　" + cost(cards.get(n)!.cost),
+    n + (cards.get(n)?.land ? "" : "　" + cardPrice(n)),
     inspect(
       n,
       "<b>" +
@@ -1422,9 +1455,8 @@ function chooseCard(k: number) {
         (cards.get(n)?.affiliation ? " · " + cards.get(n)!.affiliation : "") +
         "　" +
         shown(n) +
-        "</b><p>" +
-        description(n) +
-        "</p>" +
+        "</b>" +
+        cardRules(n) +
         resources(0, true) +
         pay,
     ) +
@@ -1457,11 +1489,10 @@ function unitPanel(id: number) {
         (cards.get(u.name)?.affiliation
           ? " · " + cards.get(u.name)!.affiliation
           : "") +
-        "</b><p>" +
-        description(u.name) +
         (u.pierce ? " · 突破" : "") +
         (target ? " · 交战目标 " + target.name + " #" + target.id : "") +
-        "</p>",
+        "</b>" +
+        cardRules(u.name),
     ) +
       '<div class="actions">' +
       moves

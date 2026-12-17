@@ -1,0 +1,76 @@
+/* One round seal per resource. These five original marks also distinguish
+   the colours in grayscale. The standalone puzzles embed this stylesheet. */
+.cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+  white-space: nowrap;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.cost i {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ddd5c2;
+  color: #25231f;
+  font: 800 12px/1 var(--serif);
+  text-shadow: none;
+  box-shadow:
+    inset 0 0 0 1px #2b241935,
+    inset 0 2px 1px #fff5,
+    inset 0 -2px 1px #0001,
+    0 1px 2px #100d0866;
+}
+.cost .白 {
+  background: #fff9e6;
+  color: #624c28;
+  /* Plum blossom */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M8 8C5 0 19 0 16 8C23 3 27 16 18 15C25 21 12 26 12 17C12 26 -1 21 6 15C-3 16 1 3 8 8ZM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6'/%3E%3C/svg%3E");
+}
+.cost .蓝 {
+  background: #176dc0;
+  color: #fff;
+  /* River */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='3.6' stroke-linecap='round' d='M3 9Q7 5 12 9T21 9M3 16Q7 12 12 16T21 16'/%3E%3C/svg%3E");
+}
+.cost .黑 {
+  background: #252431;
+  color: #fff4df;
+  /* City gate */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4H7V8H10V4H14V8H17V4H21V11H20L22 20H15V16A3 3 0 0 0 9 16V20H2L4 11H3Z'/%3E%3C/svg%3E");
+}
+.cost .红 {
+  background: #c33124;
+  color: #fff;
+  /* Pennant */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3H8V5H22L17 10L22 15H8V22H5Z'/%3E%3C/svg%3E");
+}
+.cost .绿 {
+  background: #147548;
+  color: #fff;
+  /* Seedling */
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 21V17Q2 17 2 8Q11 8 12 15L13 12Q11 3 22 3Q22 13 16 13L14 17V21Z'/%3E%3C/svg%3E");
+}
+/* Keep the text underneath as a fallback for forced colours and old engines. */
+@supports (mask: none) or (-webkit-mask: none) {
+  @media (forced-colors: none) {
+    .cost i[class] {
+      -webkit-text-fill-color: transparent;
+    }
+    .cost i[class]::before {
+      content: "";
+      position: absolute;
+      inset: 10%;
+      background: currentColor;
+      -webkit-mask: var(--mark) center / contain no-repeat;
+      mask: var(--mark) center / contain no-repeat;
+    }
+  }
+}

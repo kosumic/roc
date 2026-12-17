@@ -84,14 +84,13 @@ function printCard(name: string, links = true) {
     ? "地牌 · 城市"
     : f < 0
       ? kind + (c?.affiliation ? " · " + c.affiliation : "")
-      : kind + " · " + skills[f];
-  const rule = f < 0 ? description(name) : "每局一次。" + skillText[f];
+      : kind;
   return `<article class="print-card">
-    <div class="print-name"><h3>${name}</h3>${c ? cost(c.cost) : ""}</div>
+    <div class="print-name"><h3>${name}</h3>${cardPrice(name)}</div>
     <div class="print-art">${cardArt(name)}</div>
     <div class="print-copy">
       <div class="row"><b>${heading}</b><strong>${shown(name)}</strong></div>
-      <div class="print-effect">${rule}</div>
+      <div class="print-effect">${cardRules(name)}</div>
       ${inscription(name, links)}
     </div>
   </article>`;
@@ -115,7 +114,7 @@ function bindAlbum() {
     <div class="reading-room">
       <div class="catalogue">
         <div class="find-card">
-          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能、背景或出处" placeholder="牌名、地标、技能、背景" autocomplete="off">
+          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能、背景或出处" placeholder="搜牌名、技能、出处" autocomplete="off">
           <select id="albumKind" aria-label="按牌类或背景筛选"><option value="">全部</option>
             <optgroup label="牌类">${kinds.map((k) => `<option value="${k}">${k === "地牌" ? "城市地牌" : k}</option>`).join("")}</optgroup>
             <optgroup label="卡牌背景"><option>文学</option><option>史事</option><option>原文</option></optgroup>
@@ -188,6 +187,7 @@ function bindAlbum() {
           note.credit,
           note.kind,
           cards.get(name)?.affiliation ?? "",
+          cards.get(name)?.cost ?? "",
           description(name),
         ].some((s) => s.includes(term))
       );

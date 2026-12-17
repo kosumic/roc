@@ -171,12 +171,15 @@ fn card_option(c: Card, n: usize) -> String {
     let (atk, hp) = stats(c);
     let (affiliation, rule) = biography(c).unwrap_or(("", ""));
     let power = if land {
-        let ability = crate::duel::site(c);
+        let city = crate::duel::site(c);
         format!(
-            r#"{{"name":{:?},"text":{:?}}}"#,
-            ability.title,
-            ability.text()
+            r#"{{"name":{:?},"text":{:?},"detail":{:?}}}"#,
+            city.title,
+            city.text(),
+            city.city_rule(),
         )
+    } else if let Some((name, text)) = unit_ability(c) {
+        format!(r#"{{"name":{name:?},"text":{text:?}}}"#)
     } else {
         "null".into()
     };

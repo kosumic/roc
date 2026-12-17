@@ -171,6 +171,7 @@ fn render() {
     }
     let template = include_str!("battle.html");
     let page = template
+        .replace("@RESOURCES@", include_str!("../web/resources.css"))
         .replace(
             "@NOTES@",
             &flavor::catalog(|name| UNITS.contains(&name) || template.contains(name)),

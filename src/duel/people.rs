@@ -43,9 +43,19 @@ pub(crate) fn biography(c: Card) -> Option<(Card, Card)> {
             "登场时从牌库顶向下找到第一张多色地，加入手牌。己方多色地不再横置登场。",
         ),
         "胡汉民" => ("革命派", "每回合己方打出的首张政策少付 1 点通用费用。"),
+        "蒋介石" => ("革命派", "军队"),
+        _ => return None,
+    })
+}
+
+// Only actions the player chooses belong here. Entry and ongoing effects
+// remain in the ordinary rules paragraph.
+pub(crate) fn unit_ability(c: Card) -> Option<(Card, Card)> {
+    Some(match c {
+        "上海商人" => ("筹款", "己方主阶段，横置此单位，获得 1 枚财富"),
         "蒋介石" => (
-            "革命派",
-            "军队。每个己方主阶段限一次，牺牲另一支军队，重置一支存活的军队并令其本回合获得突破。",
+            "指挥",
+            "每个己方主阶段限一次，牺牲另一支己方军队，重置一支存活的己方军队并令其本回合获得突破",
         ),
         _ => return None,
     })

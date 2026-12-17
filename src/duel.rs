@@ -1,7 +1,7 @@
 use crate::deck::{CARDS, Kind};
 mod people;
 mod strategy;
-pub(crate) use people::biography;
+pub(crate) use people::{biography, unit_ability};
 pub(crate) use strategy::{CHOOSE_AT, GOVERN_AT, routes, site};
 
 pub type Card = &'static str;

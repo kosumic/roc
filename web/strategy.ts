@@ -1,9 +1,21 @@
 // The rules and available targets are supplied by Rust. This file owns the
 // public, interactive view of those rules in the lobby and on the battlefield.
 function groundText(c: Card) {
-  return c.cost.length > 1
-    ? "横置登场，产" + [...c.cost].join("、") + "中任意 1 点"
-    : "产 1 点" + c.cost + "色资源";
+  const names = [...c.cost].join("或");
+  return (
+    (c.cost.length > 1 ? "横置登场，" : "") + "横置产 1 点" + names + "色资源"
+  );
+}
+function production(c: Card) {
+  return `<p class="production"><span class="yield">${icon("tap")}横置产出</span>${cityColors(c, true)}${c.cost.length > 1 ? '<span class="enters">横置登场</span>' : ""}</p>`;
+}
+function citySkill(c: Card, spent = false) {
+  const a = c.ability!;
+  return activeRule(
+    a.name,
+    (a.detail ?? a.text) + "。",
+    spent ? "本局已用" : "每城限用一次，每回合限一城。",
+  );
 }
 function dossier(f: number) {
   const d = decks[f],
@@ -152,8 +164,7 @@ function orderButtons(moves: Move[]) {
 function landPanel(side: number, index: number) {
   const p = g.p[side],
     [card, tapped] = p.lands[index];
-  const c = cards.get(card)!,
-    a = c.ability!;
+  const c = cards.get(card)!;
   const state = tapped
     ? "已横置 · 下个己方回合重置"
     : "未横置 · 付费时可自动使用";
@@ -163,17 +174,16 @@ function landPanel(side: number, index: number) {
       ? "对方本局已发动过此地"
       : "对方尚未发动此地"
     : p.siteReasons[index];
-  const note = p.spent[index] ? "能力已用" : "每座城市整局一次，每回合限一座";
   const bonus =
     p.units.some((u) => u.name === "陈济棠") && !p.spent[index]
       ? "<p>陈济棠在场，发动后额外获得 1 枚财富。</p>"
       : "";
   modal(
-    card + "　" + cost(c.cost),
+    card,
     inspect(
       card,
-      `<b>${side ? "对方" : "我方"}地牌 · 城市</b><p>${groundText(c)}。<br>${state}</p>
-    <div class="place-skill"><b>${icon("shine")}${a.name}</b><p>横置此地，${a.text}。</p>${bonus}<small>${note}</small></div>`,
+      `<b>${side ? "对方" : "我方"}地牌 · 城市</b>${production(c)}<small>${state}</small>
+    ${citySkill(c, p.spent[index])}${bonus}`,
     ) +
       (moves.length
         ? orderButtons(moves)
@@ -190,7 +200,11 @@ function landRow(p: Player, side: number) {
             const ready = side === 0 && available("site", i).length > 0;
             const c = cards.get(card)!,
               a = c.ability!;
-            const status = tapped ? "已横置" : "可产色";
+            const status =
+              (tapped ? "已横置 · " : "") +
+              "产 1 点" +
+              [...c.cost].join("或") +
+              "色资源";
             const power = p.spent[i]
               ? "能力已用"
               : ready
@@ -198,7 +212,7 @@ function landRow(p: Player, side: number) {
                 : a.name + (side ? "" : " · " + p.siteReasons[i]);
             return `<button class="land colors-${c.cost.length}${tapped ? " tapped" : ""}${ready ? " site-ready" : ""}" data-do="land:${side}:${i}" data-print="${card}"
         title="${card} · ${status} · ${power}" aria-label="${name} ${card} · ${status} · ${power}">
-         ${art(card)}${cost(c.cost)}${tapped ? icon("tap") : ready ? icon("shine") : p.spent[i] ? icon("check") : ""}
+         ${art(card)}${cityColors(c)}${tapped ? icon("tap") : ready ? icon("shine") : p.spent[i] ? icon("check") : ""}
          <span class="land-name">${card}</span></button>`;
           })
           .join("")

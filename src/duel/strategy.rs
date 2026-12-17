@@ -507,22 +507,37 @@ impl Order {
         )
     }
 
+    // Keep a city's requirements ahead of the tap cost on the printed card.
+    // The shorter version is also used in the deck editor and route list.
     pub fn text(self) -> String {
-        let timing = if self.before_combat() {
-            "第一主阶段"
-        } else {
-            ""
-        };
-        [
-            timing.to_owned(),
-            self.gate.text(),
-            self.price.text(),
-            self.effect.text(),
-        ]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join("，")
+        self.description(false)
+    }
+
+    pub fn city_rule(self) -> String {
+        self.description(true)
+    }
+
+    fn description(self, tap_city: bool) -> String {
+        let mut clauses = Vec::new();
+        if self.before_combat() {
+            clauses.push("第一主阶段".to_owned());
+        }
+        if !matches!(self.gate, Always) {
+            let gate = self.gate.text();
+            clauses.push(if tap_city && !matches!(self.gate, Peace) {
+                format!("若{gate}")
+            } else {
+                gate
+            });
+        }
+        if tap_city {
+            clauses.push("横置此地".to_owned());
+        }
+        if !matches!(self.price, Free) {
+            clauses.push(self.price.text());
+        }
+        clauses.push(self.effect.text());
+        clauses.join("，")
     }
 
     // A target is either a cost (a card, an asset or a volunteer) or the
