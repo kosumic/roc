@@ -1,5 +1,7 @@
-// Short, local Web Audio cues. A dry paper transient and a pitched body
-// share a clock so that a landing, a coin and a hit feel different.
+/// <reference path="./volley.js" />
+// The combat samples are embedded alongside the engine so file:// stays
+// playable. Other cues are synthesized on the same clock and volume bus.
+declare const GUNFIRE: { rifle: string; cannon: string };
 type Cue =
   | "lift"
   | "deal"
@@ -17,39 +19,26 @@ type Cue =
   | "loss";
 
 function createSounds() {
-  let enabled = load<boolean>("roc-audio") ?? true;
-  let context: AudioContext | undefined;
-  let bus: GainNode;
+  const audio = createBattleAudio(() =>
+    [GUNFIRE.rifle, GUNFIRE.cannon].map(
+      (sample) => Uint8Array.from(atob(sample), (c) => c.charCodeAt(0)).buffer,
+    ),
+  );
   let noise: AudioBuffer;
 
-  function unlock() {
-    if (!enabled || !window.AudioContext) return;
-    if (!context) {
-      try {
-        const ctx = new AudioContext();
-        bus = ctx.createGain();
-        bus.gain.value = 0.46;
-        bus.connect(ctx.destination);
-        noise = ctx.createBuffer(
-          1,
-          Math.ceil(ctx.sampleRate * 0.6),
-          ctx.sampleRate,
-        );
-        const data = noise.getChannelData(0);
-        for (let j = 0; j < data.length; j++) data[j] = Math.random() * 2 - 1;
-        context = ctx;
-      } catch {
-        return;
-      }
-    }
-    if (context.state === "suspended") void context.resume().catch(() => {});
-  }
-  document.addEventListener("pointerdown", unlock, { capture: true });
-  document.addEventListener("keydown", unlock, { capture: true });
-
   function play(cue: Cue, after = 0) {
-    const ctx = context;
-    if (!enabled || !ctx || ctx.state === "closed") return;
+    if (!audio.output) return;
+    const { ctx, bus } = audio.output;
+    if (ctx.state === "closed") return;
+    if (!noise) {
+      noise = ctx.createBuffer(
+        1,
+        Math.ceil(ctx.sampleRate * 0.6),
+        ctx.sampleRate,
+      );
+      const data = noise.getChannelData(0);
+      for (let j = 0; j < data.length; j++) data[j] = Math.random() * 2 - 1;
+    }
     const start = ctx.currentTime + after;
     function envelope(
       node: AudioScheduledSourceNode,
@@ -59,7 +48,7 @@ function createSounds() {
       level: number,
       attack: number,
     ) {
-      const gain = ctx!.createGain();
+      const gain = ctx.createGain();
       const at = start + time;
       gain.gain.setValueAtTime(0, at);
       gain.gain.linearRampToValueAtTime(level, at + attack);
@@ -75,7 +64,7 @@ function createSounds() {
       time = 0,
       end = hz,
     ) {
-      const osc = ctx!.createOscillator();
+      const osc = ctx.createOscillator();
       osc.frequency.setValueAtTime(hz, start + time);
       osc.frequency.exponentialRampToValueAtTime(
         end,
@@ -84,8 +73,8 @@ function createSounds() {
       envelope(osc, osc, time, duration, level, 0.006);
     }
     function brush(hz: number, level: number, duration: number, time = 0) {
-      const src = ctx!.createBufferSource(),
-        band = ctx!.createBiquadFilter();
+      const src = ctx.createBufferSource(),
+        band = ctx.createBiquadFilter();
       src.buffer = noise;
       band.type = "bandpass";
       band.Q.value = 0.7;
@@ -167,20 +156,13 @@ function createSounds() {
   }
   return {
     get enabled() {
-      return enabled;
+      return audio.enabled;
     },
     toggle() {
-      enabled = !enabled;
-      store("roc-audio", enabled);
-      unlock();
-      if (context)
-        bus.gain.setTargetAtTime(
-          enabled ? 0.46 : 0,
-          context.currentTime,
-          0.008,
-        );
-      if (enabled) play("order");
+      audio.toggle();
+      if (audio.enabled) play("order");
     },
     play,
+    fire: audio.fire,
   };
 }

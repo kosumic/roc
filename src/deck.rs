@@ -158,7 +158,7 @@ pub(crate) const CARDS: &[(&str, &str, Kind, Option<&str>)] = &[
     ("临时拨款", "黑", Other, None),
     ("教育章程", "1蓝", Other, None),
     ("奉军步兵", "2黑", Other, Some("奉系")),
-    ("装甲车队", "4红", Other, Some("奉系")),
+    ("装甲车队", "6红", Other, Some("奉系")),
     ("兵工厂", "3", Other, None),
     ("滇军劲旅", "3绿", Other, Some("滇系")),
     ("山地炮队", "1红绿", Other, Some("滇系")),
@@ -178,6 +178,23 @@ pub(crate) const CARDS: &[(&str, &str, Kind, Option<&str>)] = &[
     ("革命军", "1红", Other, Some("革命派")),
     ("临时约法", "1白", Other, None),
     ("侨界联络", "蓝", Other, None),
+    // Heavy units, projects and events for the nine factions.
+    ("北洋第三师", "3白红", Other, Some("直系")),
+    ("第一次直奉战争", "3白红", Other, Some("直系")),
+    ("大生纱厂", "3蓝绿", Other, Some("江浙商帮")),
+    ("招商局船队", "7蓝绿", Other, Some("江浙商帮")),
+    ("北伐誓师", "3白红", Other, Some("革命派")),
+    ("讨逆军", "4蓝黑", Other, Some("皖系")),
+    ("西原借款", "3蓝黑", Other, Some("皖系")),
+    ("东北航空队", "5红黑", Other, Some("奉系")),
+    ("护国第一军", "5红绿", Other, Some("滇系")),
+    ("棉花坡之战", "3红绿", Other, Some("滇系")),
+    ("桂军第一师", "5白绿", Other, Some("旧桂系")),
+    ("百色缴械", "3白绿", Other, Some("旧桂系")),
+    ("重开国会", "3白蓝", Other, Some("立宪派")),
+    ("天坛宪草", "4白蓝", Other, Some("立宪派")),
+    ("商务印书馆", "3蓝红", Other, Some("学界")),
+    ("白话文运动", "6蓝红", Other, Some("学界")),
     ("政治暗杀", "2黑", Other, None),
     ("护国运动", "3白红", Other, None),
     ("辞源初版", "1蓝", Other, None),
@@ -310,7 +327,8 @@ mod tests {
     fn alliance_limit_counts_copies_not_shared_cards() {
         let allies = REV
             .replacen("革命派", "奉系 革命派", 1)
-            .replace("革命军", "野战炮队");
+            .replace("革命军", "野战炮队")
+            .replace("北伐誓师", "护国运动");
         check(&allies).unwrap();
         assert!(
             check(&allies.replace("3 野战炮队", "2 野战炮队\n1 革命军"))

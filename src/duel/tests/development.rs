@@ -288,13 +288,14 @@ fn a_factory_built_by_a_route_also_triggers_zhang_jian() {
         ("扬州", false),
         ("上海", false),
     ];
+    g.p[0].pile = vec!["青岛", "成都", "南通"];
     act(&mut g, "route", 1, 0);
-    g.p[0].pile = vec!["青岛", "成都"];
+    assert_eq!(g.p[0].hand, ["钱庄", "南通"]);
     act(&mut g, "govern", 1, 0);
-    assert!(g.p[0].assets.contains(&"兵工厂"));
-    assert_eq!(g.p[0].hand, ["钱庄", "成都"]);
+    assert_eq!(g.p[0].count("兵工厂"), 2);
+    assert_eq!(g.p[0].hand, ["钱庄", "南通", "成都"]);
     act(&mut g, "play", 0, 0);
-    assert_eq!(g.p[0].hand, ["成都", "青岛"]);
+    assert_eq!(g.p[0].hand, ["南通", "成都", "青岛"]);
 }
 
 #[test]

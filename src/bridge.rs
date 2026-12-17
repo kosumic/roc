@@ -38,8 +38,14 @@ fn player(g: &Duel, i: usize) -> String {
         .collect();
     let spent: Vec<_> = (0..p.lands.len()).map(|k| p.spent(k)).collect();
     let units:Vec<String>=p.units.iter().map(|u|{
-        format!(r#"{{"id":{},"name":{:?},"atk":{},"hp":{},"tap":{},"fresh":{},"aim":{},"guard":{},"safe":{},"pierce":{}}}"#,
-        u.id,u.card,p.power(u),stats(u.card).1-u.damage,u.tapped,u.fresh,u.attack,u.blocker,u.safe,p.breaks_through(u))
+        let reason=if hide{String::new()}else{g.ability_block(i,u).unwrap_or_default()};
+        let blocking = if !hide && g.phase == Phase::Block && g.actor == i {
+            format!(r#","blocking":{:?}"#, p.block_stats(u))
+        } else {
+            String::new()
+        };
+        format!(r#"{{"id":{},"name":{:?},"army":{},"atk":{},"hp":{},"tap":{},"fresh":{},"aim":{},"guard":{},"blocked":{},"keywords":{:?},"generated":{},"reason":{reason:?}{blocking}}}"#,
+        u.id,u.card,army(u.card),p.power(u),u.health(),u.tapped,u.fresh,u.attack,u.guarding,u.blocked,p.keywords(u),u.generated)
     }).collect();
     let lands = p
         .lands
@@ -52,13 +58,21 @@ fn player(g: &Duel, i: usize) -> String {
         .iter()
         .map(|&card| payment(p.payment(card)))
         .collect::<Vec<_>>();
+    let fees = hand.iter().map(|&c| p.fee(c)).collect::<Vec<_>>();
+    let fatigue = p.fatigue;
+    let used = p.org_used;
+    let org_reasons = org_skills(p.faction).map(|s| g.influence_block(i, s).unwrap_or(""));
+    let preparations = p.preparing.map_or_else(
+        || "null".into(),
+        |(c, turns)| format!(r#"{{"name":{c:?},"turns":{turns}}}"#),
+    );
     let route_payment = payment(if !hide && route_reason.is_empty() {
         p.route_payment()
     } else {
         None
     });
     format!(
-        r#"{{"route":{route},"routeReason":{route_reason:?},"routePayment":{route_payment},"governed":{},"siteUsed":{},"siteReasons":{site_reasons:?},"spent":{spent:?},"f":{},"life":{},"gold":{},"hand":{:?},"payments":[{}],"size":{},"pile":{},"units":[{}],"lands":[{}],"assets":{:?},"org":{},"skill":{},"placed":{},"pending":{:?},"policies":{:?}}}"#,
+        r#"{{"fees":{fees:?},"preparing":{preparations},"route":{route},"routeReason":{route_reason:?},"routePayment":{route_payment},"governed":{},"siteUsed":{},"siteReasons":{site_reasons:?},"spent":{spent:?},"f":{},"life":{},"gold":{},"hand":{:?},"payments":[{}],"size":{},"pile":{},"units":[{}],"lands":[{}],"assets":{:?},"org":{},"orgUsed":{used},"orgReasons":{org_reasons:?},"fatigue":{fatigue},"skill":{},"placed":{},"pending":{:?},"policies":{:?}}}"#,
         p.governed,
         p.site_used,
         p.faction,
@@ -82,10 +96,41 @@ fn player(g: &Duel, i: usize) -> String {
 fn render(g: &Duel) -> String {
     let actions = g.choices();
     let ai = recommended(&actions).unwrap_or(0);
+    let mut targets = std::collections::BTreeMap::new();
     let moves = actions
         .iter()
-        .map(|Choice(k, a, b, s, _)| format!(r#"{{"k":{k:?},"a":{a},"b":{b},"label":{s:?}}}"#))
+        .map(|m| {
+            let Choice(k, a, b, s, _) = m;
+            let quote = if g.actor == 0 {
+                match *k {
+                    "activate" | "suppress" => g.activation_payment(m),
+                    "prepare" | "reinforce" => g.p[0].alternative_payment(g.p[0].hand[*a]),
+                    _ => None,
+                }
+            } else {
+                None
+            };
+            let mut extra = if let Some(plan) = quote {
+                format!(r#","payment":{}"#, payment(Some(plan)))
+            } else {
+                String::new()
+            };
+            if g.actor == 0 && *k == "suppress" {
+                let card = g.p[0].unit(*a).unwrap().card;
+                let ids = targets
+                    .entry(card)
+                    .or_insert_with(|| g.firing_targets(card))[*b];
+                let ids: Vec<_> = ids.into_iter().filter(|&id| id != 0).collect();
+                extra.push_str(&format!(r#","targets":{ids:?}"#));
+            }
+            format!(r#"{{"k":{k:?},"a":{a},"b":{b},"label":{s:?}{extra}}}"#)
+        })
         .collect::<Vec<_>>();
+    let splits = g.splits.iter().filter(|s| s.adjustable()).map(|s| {
+        let guards = s.guards.iter().map(|(id, n)| format!("[{id},{n}]")).collect::<Vec<_>>().join(",");
+        format!(r#"{{"attacker":{},"counter":{},"guards":[{guards}],"direct":{},"remaining":{},"trample":{}}}"#,
+            s.attacker, s.counter, s.direct, s.remaining(), s.trample)
+    }).collect::<Vec<_>>().join(",");
     let stack = g
         .stack
         .iter()
@@ -105,7 +150,7 @@ fn render(g: &Duel) -> String {
         .as_ref()
         .map_or_else(|| "null".to_owned(), |hand| format!("{hand:?}"));
     format!(
-        r#"{{"active":{},"actor":{},"turn":{},"phase":"{:?}","winner":{},"why":{:?},"p":[{},{}],"log":{:?},"stack":{:?},"strikes":{:?},"revealed":{},"draws":{:?},"swaps":{:?},"moves":[{}],"best":{}}}"#,
+        r#"{{"active":{},"actor":{},"turn":{},"phase":"{:?}","winner":{},"why":{:?},"p":[{},{}],"log":{:?},"stack":{:?},"strikes":{:?},"splits":[{splits}],"revealed":{},"draws":{:?},"swaps":{:?},"moves":[{}],"best":{}}}"#,
         g.active,
         g.actor,
         g.turn,
@@ -170,6 +215,16 @@ fn card_option(c: Card, n: usize) -> String {
     };
     let (atk, hp) = stats(c);
     let (affiliation, rule) = biography(c).unwrap_or(("", ""));
+    let rule = campaign_rule(c).unwrap_or(rule);
+    let alt = alternative(c).map_or_else(
+        || "null".into(),
+        |a| {
+            format!(
+                r#"{{"kind":{:?},"fee":{:?},"text":{:?}}}"#,
+                a.kind, a.fee, a.text
+            )
+        },
+    );
     let power = if land {
         let city = crate::duel::site(c);
         format!(
@@ -178,13 +233,24 @@ fn card_option(c: Card, n: usize) -> String {
             city.text(),
             city.city_rule(),
         )
-    } else if let Some((name, text)) = unit_ability(c) {
-        format!(r#"{{"name":{name:?},"text":{text:?}}}"#)
+    } else if let Some(a) = unit_ability(c) {
+        let limit = if a.fee.is_empty() {
+            ""
+        } else if before_combat(c) {
+            "战前主阶段，同名每回合一次"
+        } else {
+            "己方主阶段，同名每回合一次"
+        };
+        format!(
+            r#"{{"name":{:?},"text":{:?},"fee":{:?},"limit":{limit:?}}}"#,
+            a.name, a.text, a.fee
+        )
     } else {
         "null".into()
     };
     format!(
-        r#"{{"ability":{power},"affiliation":{affiliation:?},"rule":{rule:?},"name":{c:?},"cost":{cost:?},"land":{land},"site":{site},"kind":{kind:?},"max":{max},"atk":{atk},"hp":{hp},"n":{n}}}"#
+        r#"{{"keywords":{:?},"alternative":{alt},"ability":{power},"affiliation":{affiliation:?},"rule":{rule:?},"name":{c:?},"cost":{cost:?},"land":{land},"site":{site},"kind":{kind:?},"max":{max},"atk":{atk},"hp":{hp},"n":{n}}}"#,
+        printed_keywords(c)
     )
 }
 
@@ -216,8 +282,16 @@ fn catalog() -> String {
         } else {
             "null".into()
         };
+        let powers = org_skills(f)
+            .map(|s| {
+                format!(
+                    r#"{{"change":{},"name":{:?},"text":{:?}}}"#,
+                    s.change, s.name, s.text
+                )
+            })
+            .join(",");
         decks.push(format!(
-            r#"{{"name":{name:?},"org":{:?},"routes":[{}],"chooseAt":{CHOOSE_AT},"governAt":{GOVERN_AT},"alternate":{alternate},"cards":[{}]}}"#,
+            r#"{{"name":{name:?},"org":{:?},"powers":[{powers}],"routes":[{}],"chooseAt":{CHOOSE_AT},"governAt":{GOVERN_AT},"alternate":{alternate},"cards":[{}]}}"#,
             ORGS[f],paths.join(","),
             options.join(",")
         ));
@@ -241,7 +315,10 @@ pub extern "C" fn archive() -> *const u8 {
             format!(r#"{c:?}:{{"atk":{atk},"hp":{hp}}}"#)
         });
         s.output = format!(
-            r#"{{"notes":{},"tokens":{{{}}}}}"#,
+            r#"{{"lessons":{:?},"battles":{:?},"councils":{:?},"notes":{},"tokens":{{{}}}}}"#,
+            PRACTICE.map(|s| s.name),
+            BATTLES.map(|s| s.name),
+            COUNCILS.map(|s| s.name),
             crate::flavor::catalog(|_| true),
             tokens.join(",")
         );
@@ -289,6 +366,27 @@ pub extern "C" fn start(f: usize, enemy: usize, seed: u32) -> *const u8 {
         let game = Duel::new(f, enemy, seed, s.build.clone());
         s.output = render(&game);
         s.game = Some(game);
+        s.output.as_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn practice(preset: usize) -> *const u8 {
+    SESSION.with_borrow_mut(|s| {
+        let Some(game) = Duel::practice(preset) else {
+            return std::ptr::null();
+        };
+        s.output = render(&game);
+        s.game = Some(game);
+        s.output.as_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn preview(index: usize) -> *const u8 {
+    SESSION.with_borrow_mut(|s| {
+        let Some(summary) = s.game.as_ref().and_then(|g| g.activation_preview(index)) else {
+            return std::ptr::null();
+        };
+        s.output = format!("{summary:?}");
         s.output.as_ptr()
     })
 }

@@ -30,8 +30,10 @@ function dossier(f: number) {
       <div class="notables">${people.map((c) => btn("album:" + c.name, art(c.name) + "<span>" + c.name + "</span>", "notable")).join("")}
       ${people.length ? "" : "<small>当前牌组没有传奇人物</small>"}</div>
       ${btn("routes", icon("route") + "发展路线", "plans-link")}
+      ${btn("practice:" + (d.alternate && useAlternate ? decks.length : f), icon("shine") + "领袖演练", "plans-link lesson-link")}
+      ${btn("practice:" + (archive.lessons.length + archive.battles.length + f), icon("shield") + "组织演练", "plans-link council-link")}
     </div>
-    <div class="identity"><b>${d.name} · ${skills[f]}</b><span>${skillText[f]}</span></div>`;
+    <div class="identity"><b>${d.name} · ${skills[f]}</b><span>${ruleIcons(skillText[f])}</span></div>`;
 }
 function routeName(p: Player) {
   return p.route === null ? "尚未定策" : decks[p.f].routes[p.route].name;
@@ -114,8 +116,8 @@ function routesPanel(side: number) {
       return `<article class="path ${artClass}">
        <div class="path-image">${art(r.art)}<div><small>${active ? "已定策" : "壹贰叁"[k]}</small><h3>${r.name}</h3></div></div>
        <div class="path-copy">
-        <div><strong>${d.chooseAt} 城　${active ? "定策时" : "定策"}</strong><p>${r.reward}</p></div>
-        <div><strong>${d.governAt} 城　${r.order}</strong><p>${r.text}</p></div>
+        <div><strong>${d.chooseAt} 城　${active ? "定策时" : "定策"}</strong><p>${ruleIcons(r.reward)}</p></div>
+        <div><strong>${d.governAt} 城　${r.order}</strong><p>${ruleIcons(r.text)}</p></div>
        </div>
        ${select ? command(select, "选定" + r.name, "primary") : ""}
     </article>`;

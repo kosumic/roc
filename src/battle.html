@@ -81,7 +81,9 @@ article .caption{font-size:14px}
 @media(max-width:720px){
 article .caption{display:none}
 .compact-notes{display:block}
-header{flex-wrap:wrap}
+header{flex-wrap:wrap;gap:8px}
+#audio{margin-left:auto}
+#audio,#reset{font-size:14px;padding:6px 8px}
 nav{order:1;width:100%}
 nav button{flex:1;font-size:14px;padding:8px 0}
 .sun{display:none}
@@ -165,13 +167,13 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <main>
 <header><h1>民国风云</h1><span class="mark">逐鹿</span>
 <nav aria-label="选择残局"><button id="first">一　商会危局</button><button id="second">二　革命再起</button></nav>
-<button id="reset">重来</button></header>
+<button id="audio" aria-label="音效">音效</button><button id="reset">重来</button></header>
 <section id="revolution" hidden>
 <div class="enemy">
-<section><strong id="support"></strong><div><b>革命党支部</b><small>影响力 · 守住 8 点执政</small></div></section>
+<section><strong id="support"></strong><div><b>革命党支部</b><small>影响力 · 各省响应 −7</small></div></section>
 <section><strong id="reserve"></strong><div><b>可用资源</b><small id="sources"><span class="cost"><i class="白" title="白色资源">白</i></span> <span id="white"></span>　<span class="cost"><i class="蓝" title="蓝色资源">蓝</i></span> <span id="blue"></span>　财富 <span id="wealth"></span></small></div></section>
 </div>
-<p class="warning"><em>你执掌革命派。</em> 在下一次执政检查前将支部推到 8 点。额外挑战是让孙文安全回手。</p>
+<p class="warning"><em>你执掌革命派。</em> 对方统治力 9 点。把支部推到 7 点，下回合发动「各省响应」进攻。额外挑战是让孙文安全回手。</p>
 <div class="portrait">
 <svg class="sun" viewBox="-60 -60 120 120" aria-hidden="true">
 <defs><path id="ray" d="M-6-30L0-52L6-30Z" fill="currentColor"/></defs>
@@ -189,42 +191,50 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <p><b>屡败屡起</b>　孙文离场时，可付 2 点资源将他移回手牌。</p>
 <div id="sunLine"></div>
 </div></div>
-<div id="ledger"><h2 id="phase"></h2><span id="stability"></span></div>
+<div id="ledger"><h2 id="phase"></h2><span id="authority"></span></div>
 <div class="inventory">
-<div><strong id="diplomats"></strong><b>侨界联络</b>　<small><span class="cost"><i class="蓝" title="蓝色资源">蓝</i></span> · 外交事件</small><p>恢复 1 点稳定度。</p></div>
-<div><strong id="law"></strong><b>临时约法</b>　<small><span class="cost"><i>1</i><i class="白" title="白色资源">白</i></span> · 政策</small><p>己方第一主阶段开始时恢复 1 点稳定度。</p></div>
+<div><strong id="diplomats"></strong><b>侨界联络</b>　<small><span class="cost"><i class="蓝" title="蓝色资源">蓝</i></span> · 外交事件</small><p>恢复 1 点统治力。</p></div>
+<div><strong id="law"></strong><b>临时约法</b>　<small><span class="cost"><i>1</i><i class="白" title="白色资源">白</i></span> · 政策</small><p>己方第一主阶段开始时恢复 1 点统治力。</p></div>
 <div><strong id="reform"></strong><b>改组</b>　<small>派系行动</small><p>己方一张政策回手，获得一枚财富。</p></div>
 </div>
 <section aria-live="polite"><p id="advice"></p><div id="moves"></div><p id="log"></p></section>
 <details id="sunNotes"><summary>本局其他卡牌背景</summary></details>
 <details><summary>残局说明与资源支付</summary>
-<p>孙文已在场。支部每回合至多增长 2 点，本回合尚未增长。每张政策都能触发三民主义，即使你之前施放过它。改组每局限一次。</p>
+<p>孙文已在场。支部本回合已用过组织技能，仍可自然增长 2 点。每张政策都能触发三民主义，即使你之前施放过它。改组每局限一次。</p>
 <p>本局地牌未横置，可以留到对手回合。每点有色费用优先使用对应的地，通用费用依次使用财富、产<span class="cost"><i class="蓝" title="蓝色资源">蓝</i></span>的地和产<span class="cost"><i class="白" title="白色资源">白</i></span>的地。财富可支付任意颜色。</p>
-<p>对方在其第一主阶段只会用《政治暗杀》令孙文离场。随后轮到你进行执政检查。检查时影响力不足 8 点则挑战失败。</p>
+<p>对方在其第一主阶段只会用《政治暗杀》令孙文离场。下一回合，对方没有守军。花 7 点影响力发动「各省响应」，召来三支迅捷革命军。《临时约法》让每支革命军从 2/2 变为 3/2，三支合计造成 9 点统治力伤害。</p>
 </details>
 </section>
 <section id="battle">
 <div class="enemy">
-<section><strong id="life">@STABILITY@</strong><div><b>江浙商帮</b><small>政权稳定度 · 归零即败</small></div></section>
-<section><strong id="influence">@INFLUENCE@</strong><div><b>上海总商会</b><small>影响力 · 下回合 8 点执政</small></div></section>
+<section><strong id="life">@AUTHORITY@</strong><div><b>江浙商帮</b><small>统治力 · 归零即败</small></div></section>
+<section><strong id="influence">@INFLUENCE@</strong><div><b>上海总商会</b><small>影响力 · 金融封锁 −7</small></div></section>
 </div>
-<p class="warning"><em>最后一次进攻机会。</em> 击溃政权，或打掉至少 1 点商会影响力来阻止执政。</p>
+<p class="warning"><em>我方统治力 <span id="player">6</span> 点。</em> 击溃政权，或把商会影响力打到 7 点以下，阻止下回合的金融封锁。</p>
 <div class="row"><h2>直系　／　你的部队</h2><small>对方可用　上海商人 1/1　·　撤军 × 1</small></div>
 <div class="orders" id="troops"></div>
 <div class="inventory">
-<div><b>穿插突击</b>　<small><span class="cost"><i>1</i><i class="红" title="红色资源">红</i></span> · 即时</small><p>一支进攻部队力量 +2，突破阻挡者的多余伤害打向原目标。</p></div>
+<div><b>穿插突击</b>　<small><span class="cost"><i>1</i><i class="红" title="红色资源">红</i></span> · 即时</small><p>一支进攻部队力量 +2，获得铁蹄。</p></div>
 <div><b>严明军纪</b>　<small><span class="cost"><i>1</i><i class="白" title="白色资源">白</i></span> · 即时</small><p>保护一支部队，使对方指定它的《撤军》失效。</p></div>
 </div>
 <section id="panel" aria-live="polite"></section>
 <details id="battleNotes"><summary>本局卡牌背景</summary><div class="compact-notes"></div></details>
 <details><summary>战斗规则与对手行动顺序</summary>
-<p>单位的两个数字是力量和防御。双方同时造成等于力量的伤害。上海商人可以挡住一支部队。没有突破时，被挡下的部队不会伤害原目标。</p>
+<p>单位的两个数字是力量和防御。双方同时造成等于力量的伤害。上海商人可以挡住一支部队。被阻挡的部队通常不会伤害原目标。这道残局会自动把铁蹄超出阻挡者防御的伤害打到原目标。</p>
 <p>本局商人优先挡进攻商会的部队，再考虑进攻政权的部队。同一目标优先挡力量最高者。对手按同样次序对另一支未被阻挡的进攻部队使用《撤军》，将其移回手牌。</p>
-<p>你有 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>，只够支付一张即时牌。你后打出的牌先结算。受到《穿插突击》加成的部队仍有可能被撤回。若商会没有执政且政权仍在，本局演示到此为止。</p></details>
+<p>你有 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>，只够支付一张即时牌。你后打出的牌先结算。受到《穿插突击》加成的部队仍有可能被撤回。若商帮存活且商会至少有 7 点影响力，对方会花 7 点发动「金融封锁」，使你失去 6 点统治力，自己恢复 6 点。若双方都存活，本局演示到此为止。</p></details>
 </section></main>
 <script>
 const units=@UNITS@,power=@POWER@,cases=[@CASES@];
 const el=id=>document.getElementById(id),targets=['待命','政权','商会'];
+@VOLLEY@
+const audio=createBattleAudio(()=>[new Uint8Array(@RIFLE@).buffer,new Uint8Array(@CANNON@).buffer]);
+function soundLabel(){
+ el('audio').setAttribute('aria-pressed',String(audio.enabled));
+ el('audio').textContent=audio.enabled?'静音':'开启音效';
+}
+el('audio').onclick=()=>{audio.toggle();soundLabel()};
+soundLabel();
 const notes=@NOTES@;
 function caption(name,showName=false){
  const {kind,text,credit,url}=notes[name];
@@ -248,7 +258,7 @@ function stage(content){
  panel.classList.remove('reveal');void panel.offsetWidth;panel.classList.add('reveal');
 }
 function setup(){
- el('life').textContent=@STABILITY@;el('influence').textContent=@INFLUENCE@;
+ el('player').textContent=6;el('life').textContent=@AUTHORITY@;el('influence').textContent=@INFLUENCE@;
  el('troops').replaceChildren();
  units.forEach((name,i)=>{
   const card=document.createElement('article');
@@ -285,11 +295,13 @@ function respond(){
  el('choices').firstChild.focus({preventScroll:true});
 }
 function finish(out){
- el('life').textContent=out.stability;el('influence').textContent=out.influence;
+ const firing=orders.map((target,i)=>target!==0&&i!==out.returned);
+ void audio.fire(Number(firing[0])+Number(firing[2]),firing[1]);
+ el('player').textContent=out.player;el('life').textContent=out.authority;el('influence').textContent=out.influence;
  cards((card,i,state)=>{
   state.textContent=i===out.returned?'撤回手牌':orders[i]===0?'待命':targets[orders[i]]+' −'+out.damage[i]+(i===battle().block?' · 商人离场':'');
  });
- const note=out.stability===0?'政权稳定度归零，商会来不及执政。':out.influence===8?'商会守住 8 点影响力。下回合开始，江浙商帮获胜。':'商会失去执政资格，双方仍能继续作战。试玩到此结束。';
+ const note=out.authority===0?'对方统治力归零，商会来不及发动技能。':out.player===0?'商会花费 7 点影响力发动金融封锁。对方恢复 6 点统治力，我方统治力归零。':'商会影响力不足 7 点，无法发动金融封锁。双方尚有统治力，演练结束。';
  stage('<div class="row"><div><h2>'+out.result+'</h2><p>'+out.label+'　／　'+note+'</p></div></div>');
  panel.firstChild.append(button('换一种打法',setup,true));
  panel.querySelector('button').focus({preventScroll:true});
@@ -303,20 +315,25 @@ function drawRevolution(){
  for(const name of ['white','blue','wealth'])el(name).textContent=s[name];
  el('sunStatus').textContent=s.status;
  el('phase').textContent=s.heading;
- el('stability').textContent='稳定度 '+s.stability+'　·　'+(s.diplomacy===2?'未筹款':'已筹款');
+ el('authority').textContent='我方统治力 '+s.authority+'　·　对方 '+s.enemy;
  el('diplomats').textContent='手牌 × '+s.diplomacy;
  el('law').textContent=s.policy?'在场':'手牌 × 1';
  el('reform').textContent=s.reformed?'已用':'可用一次';
  const actions=el('moves');
  actions.replaceChildren();
  for(const [label,next] of s.moves){
-  actions.append(button(label,()=>{path.push(next);historyOfMoves.push(label);drawRevolution()},label==='结束回合'||label==='支付 2 点回手'));
+  actions.append(button(label,()=>{
+   if(positions[next].enemy<s.enemy)void audio.fire(3,false);
+   path.push(next);historyOfMoves.push(label);drawRevolution();
+  },label==='结束回合'||label==='支付 2 点回手'));
  }
  if(path.length)actions.append(button('撤销',()=>{path.pop();historyOfMoves.pop();drawRevolution()}));
  let message='下回合对方将用《政治暗杀》令孙文离场。留意你能留下多少资源。';
  if(s.status==='离场')message=s.moves.length===1?'资源不足，无法发动屡败屡起。':'现在可以发动屡败屡起。孙文离场不会移除支部的影响力。';
- if(!s.moves.length)message=s.influence<8?'挑战未完成。试试让同一张政策触发两次三民主义。':
-   s.status==='回到手牌'?'双目标达成！支部守住 8 点影响力，孙文也已回手。':'支部守住了 8 点影响力。再试一次，看能否同时保住孙文。';
+ if(s.status==='回到手牌'||s.status==='进入弃牌堆'){
+   message=s.influence>=7?'现在可以消耗 7 点影响力。三支 3/2 革命军即将进攻。':'影响力不足 7 点。试试让同一张政策触发两次三民主义。';
+   if(s.enemy===0)message='三支革命军造成 9 点伤害，对方统治力归零。'+(s.status==='回到手牌'?'孙文也已回手，双目标达成！':'再试一次，看能否同时保住孙文。');
+ }
  el('advice').textContent=message;
  el('log').textContent=historyOfMoves.join(' → ');
 }

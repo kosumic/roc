@@ -1,8 +1,12 @@
+/// <reference path="./combat.ts" />
+/// <reference path="./influence.ts" />
+/// <reference path="./keywords.ts" />
 /// <reference path="./drag.ts" />
 /// <reference path="./sound.ts" />
 /// <reference path="./feedback.ts" />
 /// <reference path="./album.ts" />
 /// <reference path="./strategy.ts" />
+/// <reference path="./abilities.ts" />
 /// <reference path="./legacy.ts" />
 declare const WASM: string;
 type Engine = {
@@ -13,6 +17,8 @@ type Engine = {
   clear(): void;
   copies(f: number, k: number, n: number): void;
   start(f: number, e: number, seed: number): number;
+  practice(preset: number): number;
+  preview(index: number): number;
   step(index: number): number;
 };
 type Card = {
@@ -25,9 +31,21 @@ type Card = {
   land: boolean;
   site: number | null;
   kind: string;
-  ability: { name: string; text: string; detail?: string } | null;
+  ability: {
+    name: string;
+    text: string;
+    detail?: string;
+    fee?: string;
+    limit?: string;
+  } | null;
+  alternative: {
+    kind: "prepare" | "reinforce";
+    fee: string;
+    text: string;
+  } | null;
   affiliation: string;
   rule: string;
+  keywords: Keyword[];
 };
 type Route = {
   name: string;
@@ -39,25 +57,37 @@ type Route = {
 type Faction = {
   name: string;
   org: string;
+  powers: OrgPower[];
   cards: Card[];
   routes: Route[];
   chooseAt: number;
   governAt: number;
   alternate: number[] | null;
 };
-type Move = { k: string; a: number; b: number; label: string };
+type Move = {
+  k: string;
+  a: number;
+  b: number;
+  label: string;
+  payment?: Payment;
+  targets?: number[];
+};
 type Payment = { lands: number[]; gold: number };
 type Unit = {
   id: number;
   name: string;
+  army: boolean;
   atk: number;
   hp: number;
   tap: boolean;
   fresh: boolean;
   aim: number;
   guard: number;
-  safe: boolean;
-  pierce: boolean;
+  blocking?: [number, number];
+  blocked: boolean;
+  keywords: Keyword[];
+  generated: boolean;
+  reason: string;
 };
 type Player = {
   f: number;
@@ -69,8 +99,13 @@ type Player = {
   units: Unit[];
   lands: [string, boolean][];
   payments: (Payment | null)[];
+  fees: string[];
+  preparing: { name: string; turns: number } | null;
   assets: string[];
   org: number;
+  fatigue: number;
+  orgUsed: boolean;
+  orgReasons: string[];
   skill: boolean;
   pending: string;
   policies: string[];
@@ -94,6 +129,7 @@ type State = {
   log: string[];
   stack: string[];
   strikes: [number, number, number][];
+  splits: Split[];
   revealed: string[] | null;
   draws: [source: string, card: string][];
   swaps: number[];
@@ -139,7 +175,7 @@ const skillText = [
   "将一张己方政策移回手牌，获得一枚财富。",
   "弃一张手牌，从弃牌堆取回一张政策。",
   "牺牲一座己方设施，部署一支 3/3 新编旅。",
-  "本回合打出的下一支军队获得迅捷和突破。",
+  "本回合打出的下一支非衍生军队获得迅捷与铁蹄。",
   "立即生成两支 1/1 民团。",
   "将场上一张政策移回持有者手中。",
   "本回合下一张事件结算后，生成两名 1/1 学生。",
@@ -249,18 +285,12 @@ const effects: Record<string, string> = {
   东三省督军署:
     "设施、奉军步兵、装甲车队、张作霖或张宗昌登场时增长。2 点生成工兵，4 点起有设施时非衍生军队进攻 +1。",
   护国军政府:
-    "基础力量至少 3 的非衍生军队登场时增长。2 点得 2 枚财富，4 点起这些军队获得突破。",
+    "基础力量至少 3 的非衍生军队登场时增长。2 点得 2 枚财富，4 点起这些军队获得铁蹄。",
   地方议会:
-    "地或政策登场时增长。2 点恢复 2 稳定度，4 点起民团和地方民团阻挡时力量 +1。",
-  国会: "政策登场或复议时增长。2 点抽 1 张，4 点起己方回合开始恢复 1 稳定度。",
+    "地或政策登场时增长。2 点恢复 2 统治力，4 点起民团和地方民团阻挡时力量 +1。",
+  国会: "政策登场或复议时增长。2 点抽 1 张，4 点起己方回合开始恢复 1 统治力。",
   北京大学:
     "己方事件结算时增长。2 点生成两名学生，4 点起每回合首张事件额外抽 1 张。",
-  段祺瑞: "每回合首张政策登场时，获得 1 枚财富",
-  张作霖: "军队 · 登场时建造一座兵工厂",
-  唐继尧: "军队 · 登场时生成一支迅捷民兵",
-  陆荣廷: "军队 · 登场时生成两支 1/1 民团",
-  梁启超: "每当己方政策登场，恢复 2 稳定度",
-  蔡元培: "每回合首张事件结算后生成一名学生",
   参战军: "军队 · 皖系专属",
   警卫: "警卫衍生物",
   卫戍营: "军队 · 有己方政策时力量 +1",
@@ -268,7 +298,6 @@ const effects: Record<string, string> = {
   教育章程: "政策登场时抽 1 张牌",
   乡团公约: "政策登场时生成一支 1/1 民团",
   奉军步兵: "军队 · 奉系专属",
-  装甲车队: "军队 · 奉系专属",
   兵工厂: "登场获得 1 枚财富，奉系可将其用于扩军",
   滇军劲旅: "军队 · 滇系专属",
   山地炮队: "军队 · 滇系专属",
@@ -281,32 +310,26 @@ const effects: Record<string, string> = {
   民团: "民团衍生物",
   新编旅: "军队 · 扩军衍生物",
   工兵: "军队 · 工兵衍生物",
-  侦骑: "迅捷 · 登场即可攻击",
-  北洋步兵: "攻击无须横置",
   野战炮队: "军队",
   直系混成旅: "军队 · 直系专属",
-  敢死队: "不能阻挡",
   地方民团: "阻挡时防御 +2",
   护商队: "军队 · 持有财富时力量 +1",
   筑路工程师: "登场获得一枚财富",
   报社记者: "登场查看对方手牌，抽一张牌",
   革命军: "军队 · 有己方政策时力量 +1，支部影响力 +1",
   上海总商会: "己方回合花费财富时增长。2 点抽牌，4 点首座设施减费。",
-  保定军校: "非衍生军队入场时增长。2 点生成学员，4 点步兵与学员进攻 +1。",
+  保定军校: "非衍生军队入场时增长。2 点生成学员，4 点起北洋步兵与学员进攻 +1。",
   革命党支部: "革命军入场时增长。2 点生成民兵，4 点革命军进攻 +1。",
   全民动员: "回合开始生成临时迅捷民兵",
-  临时约法: "回合开始恢复 1 稳定度",
+  临时约法: "回合开始恢复 1 统治力",
   钱庄: "回合开始获得一枚财富",
-  侨界联络: "外交 · 恢复 1 稳定度。已选「海外筹款」时，额外抽 1 张牌。",
+  侨界联络: "外交 · 恢复 1 统治力。已选「海外筹款」时，额外抽 1 张牌。",
   招商募股: "获得两枚财富，抽一张牌",
   护国运动: "生成两支护国军。若能废除一张敌方政策，再生成一支。",
-  穿插突击: "进攻单位力量 +2，获得突破",
-  撤军: "将一个单位移回手牌",
-  严明军纪: "保护单位免受敌方撤军影响",
-  孙文: "施放政策时组织影响力 +1。每回合首次外交获得两枚财富。离场有 2 点资源时自动回手。",
-  黄兴: "登场生成两支迅捷民兵",
+  穿插突击: "一支进攻单位本回合力量 +2，获得铁蹄",
+  撤军: "将一个单位移回持有者手牌。衍生单位则直接离场。",
+  严明军纪: "一个己方单位本回合获得保护",
   宋教仁: "每回合首张政策结算后，抽一张并弃一张",
-  吴佩孚: "两支军队同攻一个目标时，重置其中一支",
   民兵: "民兵衍生物",
   学员: "军校衍生物",
   护国军: "军队 · 衍生物",
@@ -418,7 +441,27 @@ const cityArt = [
   "兰州",
   "南昌",
 ];
+const campaignArt = [
+  "北洋第三师",
+  "第一次直奉战争",
+  "大生纱厂",
+  "招商局船队",
+  "北伐誓师",
+  "讨逆军",
+  "西原借款",
+  "东北航空队",
+  "护国第一军",
+  "棉花坡之战",
+  "桂军第一师",
+  "百色缴械",
+  "重开国会",
+  "天坛宪草",
+  "商务印书馆",
+  "白话文运动",
+];
 function art(n: string, extra = "") {
+  const campaign = campaignArt.indexOf(n);
+  if (campaign >= 0) return sprite("campaign", campaign, 4, 4, extra);
   const city = cityArt.indexOf(n);
   if (city >= 0) return sprite("cities", city, 4, 4, extra);
   const site = cards.get(n)?.site;
@@ -444,28 +487,43 @@ function description(n: string) {
   const c = cards.get(n);
   const f = decks.findIndex((d) => d.name === n);
   if (f >= 0) return "主动 · " + skills[f] + " · " + skillText[f];
-  if (!c?.ability) return c?.rule || effects[n] || "单位";
-  return [
-    c.land ? groundText(c) : c.rule,
-    "主动",
-    c.ability.name,
-    c.ability.detail ?? c.ability.text,
-  ].join(" ");
+  const text = c?.land ? groundText(c) : c?.rule || effects[n] || "";
+  const a = c?.ability,
+    alt = c?.alternative;
+  return (
+    [
+      ...(c?.keywords ?? []),
+      ...(organization(n)?.powers.map((s) => s.name + " " + s.text) ?? []),
+      text,
+      ...(a ? ["主动", a.name, a.fee, a.detail ?? a.text, a.limit] : []),
+      ...(alt ? [modeName(alt.kind), alt.fee, alt.text] : []),
+    ]
+      .filter(Boolean)
+      .join(" ") || "单位"
+  );
 }
-function activeRule(name: string, text: string, limit = "") {
-  return `<p class="active-rule"><b>${icon("shine")}主动 · ${name}</b>${text}${limit ? `<small>${limit}</small>` : ""}</p>`;
+function activeRule(name: string, text: string, limit = "", fee = "") {
+  return `<p class="active-rule"><b>${icon("shine")}主动 · ${name}${cost(fee)}</b>${ruleIcons(text)}${limit ? `<small>${limit}</small>` : ""}</p>`;
 }
-function cardRules(n: string) {
+function cardRules(n: string, unit?: Unit) {
   const c = cards.get(n);
   const f = decks.findIndex((d) => d.name === n);
   if (f >= 0) return activeRule(skills[f], skillText[f], "每局限一次");
   if (c?.land) return production(c) + citySkill(c);
-  if (c?.ability)
-    return (
-      (c.rule ? `<p>${c.rule}</p>` : "") +
-      activeRule(c.ability.name, c.ability.text + "。")
-    );
-  return `<p>${description(n)}</p>`;
+  const org = organization(n);
+  if (org)
+    return `<p>${ruleIcons(effects[n])}</p>${printedPowers(org)}<small>每个己方回合限一次 · 影响力归零时解散</small>`;
+  const rule = c?.rule || effects[n],
+    a = c?.ability,
+    alt = c?.alternative;
+  return (
+    keywordRow(unit?.keywords ?? c?.keywords ?? [], false, unit) +
+      (rule ? `<p>${ruleIcons(rule)}</p>` : "") +
+      (a ? activeRule(a.name, a.text + "。", a.limit, a.fee) : "") +
+      (alt
+        ? `<p class="active-rule alternate"><b>${badge(modeName(alt.kind))} ${cost(alt.fee)}</b>${alt.kind === "prepare" ? "" : ruleIcons(alt.text) + "。"}</p>`
+        : "") || "<p>单位</p>"
+  );
 }
 function category(n: string) {
   const c = cards.get(n);
@@ -486,10 +544,11 @@ let selected = 0,
   foe = -1,
   menu = true,
   g: State,
-  save: Save,
+  save: Save | null,
+  lesson: number | null = null,
   timer = 0,
   messageTimer = 0;
-const key = "roc-match-v4";
+const key = "roc-match-v7";
 let useAlternate = false;
 function load<T>(key: string): T | null {
   try {
@@ -498,7 +557,21 @@ function load<T>(key: string): T | null {
     return null;
   }
 }
-let saved = load<Save>(key);
+// A finished match writes null. Never resurrect an older game then.
+function previousMatch() {
+  try {
+    for (const version of [7, 6, 5]) {
+      const slot = "roc-match-v" + version;
+      if (localStorage.getItem(slot) !== null)
+        return { version, match: load<Save>(slot) };
+    }
+  } catch {
+    /* Private browsing may prohibit storage. */
+  }
+  return { version: 7, match: null };
+}
+const previous = previousMatch();
+let saved = previous.match;
 function store(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -539,9 +612,7 @@ function header() {
     `<button data-do="sound" aria-label="${audioTitle}" title="${audioTitle}">${icon(sounds.enabled ? "sound" : "muted")}</button>` +
     (menu
       ? btn("album", icon("cards") + "图鉴") +
-        '<a href="demo.html">' +
-        icon("flag") +
-        "残局演练</a>"
+        btn("exercises", icon("flag") + "战斗演练")
       : btn("log", icon("history") + "战报")) +
     btn("help", icon("book") + "规则") +
     (menu ? "" : btn("lobby", icon("menu") + "主菜单"));
@@ -588,6 +659,7 @@ function lobby() {
   $("fx").replaceChildren();
   clearTimeout(timer);
   menu = true;
+  lesson = null;
   dialog.close();
   header();
   app.innerHTML =
@@ -639,7 +711,7 @@ function lobby() {
           icon("history") + "继续上局 · " + decks[saved.f].name,
           "ghost",
         )
-      : "40 张牌　·　20 点稳定度　·　8 点影响力执政") +
+      : "40 张牌　·　20 点统治力　·　归零即败") +
     "</div></section>";
   $("foe").onchange = (e) => {
     foe = Number((e.target as HTMLSelectElement).value);
@@ -679,7 +751,7 @@ function matchesFilter(c: Card, i: number) {
       c.name,
       c.affiliation,
       c.cost,
-      description(c.name),
+      searchableRules(c.name),
       landmarks[c.name] ?? "",
     ].some((s) => s.includes(buildTerm));
   if (filter === 0) return editing[i] > 0;
@@ -701,7 +773,7 @@ function editor() {
     "<p>每座城市限 1 张。传奇最多 3 位，每人限 1 张。点牌名查看能力和背景。<br>" +
       skills[selected] +
       " · " +
-      skillText[selected] +
+      ruleIcons(skillText[selected]) +
       '</p><div class="filters">' +
       filters
         .map((label, i) =>
@@ -759,9 +831,7 @@ function editor() {
               (c.affiliation ? " · " + c.affiliation : "") +
               (c.atk ? " " + c.atk + "/" + c.hp : "") +
               (c.land && c.cost.length > 1 ? " · 横置登场" : "") +
-              (c.ability
-                ? `<span class="edit-action">${icon("shine")}${c.ability.name} · ${c.ability.text}</span>`
-                : " · " + description(c.name)) +
+              editRules(c) +
               "</small></b></button>" +
               btn("less:" + i, "−", "", editing[i] === 0) +
               '<span class="num">' +
@@ -786,14 +856,15 @@ function editor() {
   dialog.scrollTop = pos;
 }
 const wealthTip =
-  "1 枚财富能支付任意颜色的 1 点费用，也能支付 1 点通用费用。系统自动扣除，没花完的财富会留到下一回合。";
+  "1 枚财富能支付任意颜色的 1 点费用，也能支付 1 点通用费用。发动领袖技能时可以选择花多少财富。剩余财富会留到下一回合。";
 const wealthRules = `<p>${wealthTip}</p>
    <p>例如《撤军》需要 ${cost("1蓝")}。若只有一座产 ${cost("红")} 的城市和 1 枚财富，城市支付 ${cost("1")}，财富补上 ${cost("蓝")}。</p>
    <h3>什么时候会花掉</h3>
-   <p>系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。</p>
-   <p>己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合最多增加 2 点。对方回合花费财富不会增加影响力。</p>
+   <p>出牌时系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。</p>
+   <p>己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合靠花费财富最多增加 2 点。组织技能的 ＋1 另计。对方回合花费财富不会增加影响力。</p>
+   <p>发动领袖技能时可自由选择财富用量。例如孙文的「号召革命」要 ${cost("2红")}，能用三座城市（至少一座产红）、两座城市和一枚财富，也可以只花三枚财富。</p>
    <h3>怎样获得</h3>
-   <p>横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点稳定度换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。</p>`;
+   <p>横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。</p>`;
 
 function help() {
   modal(
@@ -808,19 +879,21 @@ function help() {
       "",
       reducedMotion.matches,
     ) +
-      `<h3>如何取胜</h3><p>将对方稳定度打到 0，或让己方组织达到 8 点影响力，守到自己回合开始。需要抽牌时牌库为空也会落败。</p>
+      `<h3>如何取胜</h3><p>双方各有 20 点统治力。让对方统治力降到 0 即获胜。牌库抽空后，每次需要抽牌却无牌可抽时，依次失去 1、2、3… 点统治力。</p>
+      <h3>组织与影响力</h3><p>组织以 1 点影响力登场，可被进攻。每个组织在己方两个主阶段共用一次发动机会，登场回合也能用。点组织，选择技能，再确认发动。加点技能积蓄影响力，消耗技能以影响力支付，无需横置城市或花费财富。</p><p>每个己方回合，按牌面条件自然增长至多 2 点。＋1 技能单独计算。首次到 2 点有奖励，达到 4 点开启常驻效果，跌破 4 点失效。8 点是上限。影响力降到 0 时组织解散，技能仍会结算。再次打出同名牌视为新组织。可以先试主菜单的「组织演练」。</p>
       <h3>出牌与资源</h3>
       <div class="resource-key">${[..."白蓝黑红绿"].map((c) => `<span>${cost(c)} ${c}</span>`).join("")}</div>
       <p>每个彩色符号代表 1 点对应颜色的资源。数字可用任意颜色支付。出牌费用 ${cost("1蓝")} 共需 2 点，其中至少 1 点是 ${cost("蓝")}。</p>
       <p>开局可换任意张一次。每回合可放一张地，每副牌同一座城市限 1 张。单色地可立即使用，多色地通常横置登场。多色地的符号表示可选颜色，如广州可产 ${cityColors(cards.get("广州")!, true)}，每次只能选一种，产 1 点。</p>
       <p>系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。</p>` +
+      keywordGuide() +
       "<h3>发展路线</h3><p>每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。</p>" +
-      `<h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。每回合限一座，每座整局一次。打勾表示能力已用，之后仍可照常产色。已横置的地要重置后才能发动能力。</p>` +
+      `<h3>领袖演练</h3><p>选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。</p><h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。</p><h3>动员、筹备与增援</h3><p>动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。</p><h3>城市能力</h3><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。每回合限一座，每座整局一次。打勾表示能力已用，之后仍可照常产色。已横置的地要重置后才能发动能力。</p>` +
       "<h3>卡牌图鉴</h3><p>点按卡牌查看规则与背景。可按牌名、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。</p>" +
       btn("album", icon("cards") + "打开图鉴") +
       "<h3>财富怎么用</h3>" +
       wealthRules +
-      "<h3>进攻与阻挡</h3><p>亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。可将己方单位拖到对方头像或组织发起进攻，防守时拖到要阻挡的敌军。也可点按选择。攻击后横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。</p><h3>即时牌</h3><p>阻挡后可以回应。后出的牌先结算。突破会把超过阻挡者防御的伤害打向原目标。没有可用牌时自动跳过回应。</p><h3>组织</h3><p>组织从 1 点影响力起步，己方每回合最多增加 2 点。首次达到 2 点有奖励，4 点起有持续效果。攻击组织可以削弱它。</p><h3>美术来源</h3><p>派系代表与场景为原创生成插画，人物牌使用 Wikimedia Commons 的历史照片。" +
+      "<h3>进攻与阻挡</h3><p>亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。</p><h3>即时回应与分配伤害</h3><p>完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。</p><p>回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。</p><h3>美术来源</h3><p>派系代表与场景为原创生成插画，人物牌使用 Wikimedia Commons 的历史照片。" +
       [
         "Sun_Yat-sen_1924_Guangzhou",
         "Huang_Xing",
@@ -884,8 +957,8 @@ function help() {
 }
 function start(resume: boolean) {
   const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-  const next = resume
-    ? saved!
+  const next: Save = resume
+    ? { ...saved!, actions: [] }
     : {
         f: selected,
         enemy:
@@ -900,11 +973,27 @@ function start(resume: boolean) {
     engine.clear();
     next.cards.forEach((n, k) => engine.copies(next.f, k, n));
     g = read(engine.start(next.f, next.enemy, next.seed));
-    for (const index of next.actions) g = read(engine.step(index));
+    if (resume) {
+      for (const index of saved!.actions) {
+        next.actions.push(index);
+        g = read(engine.step(index));
+        // Previously a single blocker always took lethal and all overflow
+        // went to the objective. Replay that exact default in old matches.
+        if (
+          previous.version === 5 &&
+          saved === previous.match &&
+          g.phase === "Assign"
+        ) {
+          next.actions.push(g.best);
+          g = read(engine.step(g.best));
+        }
+      }
+    }
   } catch {
     toast("无法读取牌组或存档，请恢复预组后开始");
     return;
   }
+  lesson = null;
   save = next;
   menu = false;
   dialog.close();
@@ -928,12 +1017,21 @@ function advance(index: number, origin?: Point) {
   if (menu || !g.moves[index] || g.winner !== 2) return;
   const before = g,
     move = g.moves[index];
-  if (!origin && before.actor === 0 && move.k === "play") {
+  if (!origin && before.actor === 0 && isCast(move)) {
     origin = center(app.querySelector('[data-do="card:' + move.a + '"]')!);
   }
-  dialog.close();
-  save.actions.push(index);
+  if (move.k === "activate" || move.k === "suppress") {
+    origin = center(app.querySelector('[data-do="unit:' + move.a + '"]')!);
+  }
+  save?.actions.push(index);
   g = read(engine.step(index));
+  if (before.phase === "Assign" && g.phase === "Assign") {
+    if (save) store(key, save);
+    damagePanel();
+    return;
+  }
+  if (move.k !== "guard" || !dialog.querySelector(".guard-list"))
+    dialog.close();
   board({ before, move, origin });
 }
 const phaseNames: Record<string, string> = {
@@ -941,6 +1039,7 @@ const phaseNames: Record<string, string> = {
   Main: "第一主阶段",
   Attack: "宣告进攻",
   Block: "选择阻挡",
+  Assign: "分配伤害",
   React: "即时回应",
   Second: "第二主阶段",
   Discard: "弃置手牌",
@@ -949,7 +1048,8 @@ const hints: Record<string, string> = {
   Mulligan: "点选换牌，长按或右键看牌。建议留 2–3 张地。",
   Main: "拖亮起的手牌到战场，或点按查看。",
   Attack: "拖动单位到敌方政权或组织。",
-  Block: "把防守单位拖到进攻者身上。",
+  Block: "点进攻者选守军，或拖多支守军合挡。",
+  Assign: "分完伤害后，所有部队同时交战。",
   React: "将即时牌拖到目标单位，或让对方行动。",
   Second: "继续出牌，或留资源应对敌方。",
   Discard: "点击一张手牌弃置。",
@@ -996,10 +1096,36 @@ function wealthPanel(side: number) {
             : [];
         })
       : [];
+  if (side === 0) {
+    for (const u of p.units) {
+      const moves = paidMoves(u.id);
+      const min = moves[0]?.payment?.gold,
+        max = moves.at(-1)?.payment?.gold;
+      if (max)
+        examples.push(
+          u.name +
+            " · " +
+            cards.get(u.name)!.ability!.name +
+            (min === max ? "需用 " + max : "可用 " + min + " 至 " + max) +
+            " 枚财富",
+        );
+    }
+    for (const m of [...available("prepare"), ...available("reinforce")]) {
+      if (m.payment?.gold)
+        examples.push(
+          modeName(m.k) +
+            "《" +
+            p.hand[m.a] +
+            "》需用 " +
+            m.payment.gold +
+            " 枚财富",
+        );
+    }
+  }
   modal(
     (side ? "对方" : "我方") + "财富 · " + p.gold + " 枚",
     (examples.length
-      ? '<div class="wealth-preview"><b>打出这些牌时会用到财富</b><br>' +
+      ? '<div class="wealth-preview"><b>当前可以使用财富的行动</b><br>' +
         [...new Set(examples)].join("<br>") +
         "</div>"
       : "") + wealthRules,
@@ -1019,22 +1145,16 @@ function info(i: number) {
     d.name +
     "</h3>" +
     strategyButton(i) +
-    '</div><strong class="life" title="稳定度">' +
+    '</div><strong class="life" title="统治力">' +
     icon("shield") +
+    "<span><small>统治力</small>" +
     p.life +
-    "</strong></div>" +
+    "</span></strong></div>" +
     landRow(p, i) +
     '<div class="chips">' +
+    projectChip(i) +
     (p.pending ? '<span class="armed">' + p.pending + "待触发</span>" : "") +
-    (p.org
-      ? btn(
-          "org:" + i,
-          d.org + " " + p.org + "/8",
-          "org" + (p.org >= 7 ? " danger" : ""),
-          false,
-          d.org,
-        )
-      : "") +
+    orgChip(i) +
     [...new Set(p.assets)]
       .map((n) =>
         btn(
@@ -1053,6 +1173,9 @@ function info(i: number) {
     p.size +
     "　牌库 " +
     p.pile +
+    (!p.pile
+      ? `<span class="empty-pile">再抽 −${p.fatigue + 1} 统治力</span>`
+      : "") +
     "</small></div></div>"
   );
 }
@@ -1066,35 +1189,28 @@ function troops(i: number) {
     (p.units.length
       ? p.units
           .map((u) => {
-            const blockedBy = enemy.units.find((v) => v.id === u.guard),
-              guards = enemy.units.find((v) => v.guard === u.id);
+            const blockedBy = guardsOf(u, enemy).length,
+              guards = enemy.units.find((v) => v.id === u.guard);
             const movable = i === 0 && unitOrders(u.id).length > 0;
-            const can =
-              movable ||
-              (i === 0 &&
-                (available("money", u.id).length > 0 ||
-                  (u.name === "蒋介石" && available("command").length > 0)));
+            const skill = i === 0 && skillReady(u);
+            const can = skill || movable;
             const label = u.aim
-              ? (u.aim === 2 ? "攻组织" : "攻政权") +
-                (blockedBy ? " · 被挡" : "")
+              ? (blockedBy || u.blocked ? "" : "攻") +
+                (u.aim === 2 ? "组织" : "政权") +
+                (blockedBy ? "·" + blockedBy + "挡" : u.blocked ? "·已挡" : "")
               : guards
                 ? "阻挡 #" + guards.id
                 : u.tap
                   ? "横置"
-                  : u.pierce
-                    ? "突破"
-                    : u.fresh
-                      ? "新兵"
-                      : u.safe
-                        ? "保护"
-                        : "就绪";
+                  : u.fresh
+                    ? "新兵"
+                    : "就绪";
             return btn(
               "unit:" + u.id,
               art(u.name) +
-                '<span class="unit-tag">#' +
-                u.id +
-                "　" +
-                label +
+                keywordRow(u.keywords, true, u) +
+                '<span class="unit-tag">' +
+                (skill ? skillBadge(u) : "#" + u.id + " " + label) +
                 '</span><span class="uname">' +
                 u.name +
                 " <b>" +
@@ -1103,6 +1219,7 @@ function troops(i: number) {
                 u.hp +
                 "</b></span>",
               "unit " +
+                (skill ? "armed-unit " : "") +
                 (u.aim || guards ? "attacking " : can ? "ready " : "") +
                 (movable ? "draggable " : "") +
                 (i === 0 &&
@@ -1123,7 +1240,7 @@ function troops(i: number) {
     "</div>"
   );
 }
-function cardBody(n: string) {
+function cardBody(n: string, index: number) {
   const c = cards.get(n);
   return (
     art(n) +
@@ -1132,14 +1249,11 @@ function cardBody(n: string) {
     '</span><span class="type">' +
     (c?.land && c.cost.length > 1 ? "横置登场" : category(n)) +
     " " +
-    (c ? cardSymbols(c) : "") +
+    (c ? handPrice(c, index) : "") +
     "<b>" +
     shown(n) +
     '</b></span><span class="text"><span>' +
-    (c?.ability
-      ? `<span class="hand-action">${icon("shine")}${c.ability.name}</span>` +
-        c.ability.text
-      : description(n)) +
+    (c ? compactRule(c, index) : description(n)) +
     "</span></span>"
   );
 }
@@ -1150,20 +1264,27 @@ function unitOrders(id: number) {
 }
 function cardMoves(index: number) {
   if (g.phase === "Mulligan") return available("swap", index);
-  return available(g.phase === "Discard" ? "discard" : "play", index);
+  if (g.phase === "Discard") return available("discard", index);
+  return [
+    ...available("play", index),
+    ...available("prepare", index),
+    ...available("reinforce", index),
+  ];
 }
 function unavailableReason(index: number) {
   const p = g.p[0],
     n = p.hand[index];
   if (g.winner !== 2) return "对局已结束";
   if (g.actor !== 0) return "等待对方完成行动";
-  if (g.phase === "Attack" || g.phase === "Block") return "先完成攻防部署";
+  if (g.phase === "Attack" || g.phase === "Block" || g.phase === "Assign")
+    return "先完成攻防部署";
   if (g.phase === "React" && category(n) !== "即时") return "当前只能用即时牌";
   if (cards.get(n)?.land && p.placed) return "本回合已部署地牌";
   if (decks[p.f].org === n && p.org) return "场上已有同名组织";
   if (["穿插突击", "严明军纪"].includes(n) && g.phase !== "React")
     return "等待即时回应阶段";
-  if (n === "张宗昌" && p.life <= 2) return "稳定度须超过 2 才能征召张宗昌";
+  if (n === "张宗昌" && p.life <= 2) return "统治力须超过 2 才能征召张宗昌";
+  if (n === "西原借款" && p.life <= 2) return "统治力须超过 2 才能借款";
   if (!p.payments[index]) return "可用资源不足或颜色不符";
   return "当前没有合法目标";
 }
@@ -1186,8 +1307,8 @@ function hand() {
             ? "拖至目标单位"
             : moves[0].label
           : unavailableReason(k);
-        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${cards.get(n)?.land ? "" : "费用 " + cards.get(n)!.cost + " · "}${description(n)} · ${note}">
-          ${cardBody(n)}
+        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${cards.get(n)?.land ? "" : "费用 " + g.p[0].fees[k] + " · "}${description(n)} · ${note}">
+          ${cardBody(n, k)}
           ${exchange ? '<span class="swap">换掉</span>' : ""}
           ${!moves.length ? '<span class="locked">' + icon("lock") + "</span>" : ""}
           </button>`;
@@ -1199,6 +1320,7 @@ function hand() {
 function bar() {
   if (g.winner !== 2) return btn("result", "查看结果", "primary");
   if (g.actor !== 0) return '<span class="thinking">对方行动中…</span>';
+  if (g.phase === "Assign") return btn("allocation", "分配伤害", "primary");
   const commands = g.moves.filter((m) =>
     ["combat", "charge", "keep", "defend", "end", "pass"].includes(m.k),
   );
@@ -1220,41 +1342,59 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     g.moves.length === 1 &&
     g.moves[0].k === "pass"
   ) {
-    save.actions.push(0);
+    save?.actions.push(0);
     g = read(engine.step(0));
   }
-  saved = g.winner === 2 ? save : null;
-  store(key, saved);
+  if (save) {
+    saved = g.winner === 2 ? save : null;
+    store(key, saved);
+  }
   const p = g.p[0],
     done = g.winner !== 2,
     phase = done ? "对局结束" : phaseNames[g.phase];
   const heading = g.turn
     ? "第 " + g.turn + " 回合　" + (g.active === 0 ? "我方" : "对方")
     : (g.active === 0 ? "我方" : "对方") + "先手";
+  const ready = p.units.find((u) => paidMoves(u.id).length > 0);
   const hint = done
     ? g.why
     : g.actor === 1
       ? "对方正在行动"
-      : available("route").length
-        ? "可选发展路线，点派系名下方定策。"
-        : available("govern").length
-          ? "可施行「" + decks[p.f].routes[p.route!].order + "」。"
-          : available("site").length
-            ? "点带星光的城市可发动能力。"
-            : ["Main", "Second"].includes(g.phase) && !available("play").length
-              ? "暂无可出手牌"
-              : hints[g.phase];
+      : ready
+        ? "点" +
+          ready.name +
+          "发动「" +
+          cards.get(ready.name)!.ability!.name +
+          "」"
+        : available("influence").length
+          ? `点${decks[p.f].org}，选择组织技能。`
+          : available("route").length
+            ? "可选发展路线，点派系名下方定策。"
+            : available("govern").length
+              ? "可施行「" + decks[p.f].routes[p.route!].order + "」。"
+              : available("site").length
+                ? "点带星光的城市可发动能力。"
+                : ["Main", "Second"].includes(g.phase) && !g.moves.some(isCast)
+                  ? "暂无可出手牌"
+                  : g.phase === "Block"
+                    ? guardHint()
+                    : hints[g.phase];
   const log = g.log.slice(-6).reverse();
   const body =
     '<div class="battlefield">' +
     info(1) +
     troops(1) +
     '<div class="middle"><span>' +
+    (lesson !== null ? "演练 · " : "") +
     heading +
     "</span><b>" +
     phase +
     '</b><span class="' +
-    (g.phase === "Mulligan" ? "swap-hint" : "") +
+    (g.phase === "Mulligan"
+      ? "swap-hint"
+      : g.phase === "Block"
+        ? "guard-hint"
+        : "") +
     '">' +
     hint +
     "</span></div>" +
@@ -1267,6 +1407,12 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     (e) => e.scrollLeft,
   );
   const lines = change ? captureCombat(change.before, g) : [];
+  const organizations = change
+    ? [".mine", ".rival"].map((s) => {
+        const source = app.querySelector(".side" + s + " .org");
+        return source ? center(source) : undefined;
+      })
+    : [];
   app.innerHTML =
     '<section class="match"><div class="columns">' +
     body +
@@ -1275,7 +1421,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     " " +
     skills[p.f] +
     " <small>派系行动</small></h3><p>" +
-    skillText[p.f] +
+    ruleIcons(skillText[p.f]) +
     "</p>" +
     btn(
       "skill",
@@ -1289,7 +1435,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     routeShortcut() +
     '<div class="report"><h3>战报</h3>' +
     log.map((s) => "<p>" + s + "</p>").join("") +
-    '</div><div class="hover-preview" aria-hidden="true"></div></aside></div>' +
+    '</div><div class="hover-preview" aria-hidden="true" inert></div></aside></div>' +
     (g.stack.length
       ? '<div class="pending">待结算　' +
         [...g.stack].reverse().join("　→　") +
@@ -1311,7 +1457,16 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
   app.querySelectorAll(scrollables).forEach((e, i) => {
     e.scrollLeft = offsets[i] || 0;
   });
-  if (change) feedback(change.before, g, change.move, lines, change.origin);
+  markFights();
+  if (change)
+    feedback(
+      change.before,
+      g,
+      change.move,
+      lines,
+      organizations,
+      change.origin,
+    );
   if (done) {
     if (change && motionOn())
       timer = window.setTimeout(result, lines.length ? 740 : 360);
@@ -1326,6 +1481,10 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     available("route").length
   ) {
     routesPanel(0);
+    return;
+  }
+  if (g.phase === "Assign" && g.actor === 0) {
+    damagePanel();
     return;
   }
   if (change && g.revealed !== null) {
@@ -1400,7 +1559,7 @@ function result() {
       routeName(g.p[1]) +
       "</p><p>第 " +
       g.turn +
-      " 回合结束。稳定度 " +
+      " 回合结束。统治力 " +
       g.p[0].life +
       " 比 " +
       g.p[1].life +
@@ -1410,12 +1569,12 @@ function result() {
       g.p[1].org +
       '。</p><div class="actions">' +
       btn("lobby", "选择派系") +
-      btn("again", "再来一局", "primary") +
+      btn("again", lesson === null ? "再来一局" : "重新演练", "primary") +
       "</div>",
   );
 }
-function inspect(n: string, body: string) {
-  return `<div class="inspect">${art(n)}<div>${body}</div></div>${inscription(n)}`;
+function inspect(n: string, body: string, controls = "") {
+  return `<div class="inspect">${art(n)}<div>${body}</div></div>${controls}${inscription(n)}`;
 }
 function paymentList(plan: Payment) {
   return [
@@ -1430,6 +1589,10 @@ function chooseCard(k: number) {
     return;
   }
   const actions = cardMoves(k);
+  if (cards.get(n)?.alternative && g.phase !== "Discard") {
+    castPanel(k, actions);
+    return;
+  }
   const choices = actions
     .map((m) => {
       const id = m.b;
@@ -1447,7 +1610,7 @@ function chooseCard(k: number) {
       ? "<p>出牌将使用 " + paymentList(plan) + "</p>"
       : "";
   modal(
-    n + (cards.get(n)?.land ? "" : "　" + cardPrice(n)),
+    n + (cards.get(n)?.land ? "" : "　" + cost(g.p[0].fees[k])),
     inspect(
       n,
       "<b>" +
@@ -1457,6 +1620,7 @@ function chooseCard(k: number) {
         shown(n) +
         "</b>" +
         cardRules(n) +
+        discount(n, k) +
         resources(0, true) +
         pay,
     ) +
@@ -1477,9 +1641,7 @@ function unitPanel(id: number) {
         ...["aim", "guard", "money"].flatMap((k) => available(k, id)),
         ...(u.name === "蒋介石" ? available("command") : []),
       ];
-  const target = g.p[1 - who].units.find(
-    (t) => t.id === u.guard || t.guard === id,
-  );
+  const guarding = who === 1 ? defenseOptions(u) : "";
   modal(
     u.name + " #" + id + "　" + u.atk + "/" + u.hp,
     inspect(
@@ -1489,10 +1651,11 @@ function unitPanel(id: number) {
         (cards.get(u.name)?.affiliation
           ? " · " + cards.get(u.name)!.affiliation
           : "") +
-        (u.pierce ? " · 突破" : "") +
-        (target ? " · 交战目标 " + target.name + " #" + target.id : "") +
+        (u.generated ? " · 衍生" : "") +
         "</b>" +
-        cardRules(u.name),
+        cardRules(u.name, u) +
+        (guarding ? "" : combatDetails(u, g.p[1 - who])),
+      guarding || (who ? "" : activationPanel(u)),
     ) +
       '<div class="actions">' +
       moves
@@ -1511,6 +1674,15 @@ function act(action: string) {
   const [cmd, arg] = action.split(":"),
     k = Number(arg);
   switch (cmd) {
+    case "allocation":
+      damagePanel();
+      break;
+    case "cover":
+      cover(k, Number(action.split(":")[2]));
+      break;
+    case "exercises":
+      combatLessons();
+      break;
     case "sound":
       sounds.toggle();
       header();
@@ -1598,6 +1770,9 @@ function act(action: string) {
       lobby();
       toast("已保存 " + decks[selected].name + " 牌组");
       break;
+    case "practice":
+      startLesson(k);
+      break;
     case "resume":
       start(true);
       break;
@@ -1616,9 +1791,12 @@ function act(action: string) {
       start(false);
       break;
     case "again":
+      if (lesson !== null) return startLesson(lesson);
+      if (!save) return;
+      const counts = save.cards;
       selected = save.f;
       useAlternate = !!decks[selected].alternate?.every(
-        (n, i) => save.cards[i] === n,
+        (n, i) => counts[i] === n,
       );
       foe = save.enemy;
       start(false);
@@ -1651,34 +1829,20 @@ function act(action: string) {
     case "unit":
       unitPanel(k);
       break;
+    case "project":
+      projectPanel(k);
+      break;
     case "asset":
-      modal(
-        arg,
-        inspect(
-          arg,
-          "<b>" + category(arg) + "</b><p>" + description(arg) + "</p>",
-        ),
-      );
+      modal(arg, inspect(arg, "<b>" + category(arg) + "</b>" + cardRules(arg)));
       break;
-    case "org": {
-      const p = g.p[k],
-        n = decks[p.f].org;
-      modal(
-        n + " " + p.org + "/8",
-        inspect(
-          n,
-          "<p>" +
-            description(n) +
-            "</p><p>达到 8 点并守到己方回合开始即获胜。</p>",
-        ),
-      );
+    case "org":
+      organizationPanel(k);
       break;
-    }
     case "skill":
       modal(
         skills[g.p[0].f],
         "<p>" +
-          skillText[g.p[0].f] +
+          ruleIcons(skillText[g.p[0].f]) +
           "每局限用一次。</p>" +
           (skillText[g.p[0].f].includes("财富")
             ? "<p>" + wealthTip + "</p>"
@@ -1709,7 +1873,7 @@ function act(action: string) {
       for (;;) {
         const index = g.moves.findIndex((m) => m.k === "aim" && m.b === 1);
         if (index < 0) break;
-        save.actions.push(index);
+        save?.actions.push(index);
         g = read(engine.step(index));
       }
       board();
@@ -1722,6 +1886,7 @@ document.addEventListener("click", (event) => {
   const button = target.closest<HTMLButtonElement>("button[data-do]");
   if (button && !button.disabled) act(button.dataset.do!);
 });
+dialog.addEventListener("change", updateActivation);
 dialog.addEventListener("close", () => {
   if (!menu && g.actor === 1 && g.winner === 2 && !dialog.open) scheduleAI();
 });
@@ -1731,9 +1896,16 @@ const cancelDrag = bindBoardGestures();
 const album = $("album") as HTMLDialogElement;
 const openAlbum = bindAlbum();
 bindCardPreview();
+bindKeywords();
 lobby();
 function showLinkedPage() {
   const params = new URLSearchParams(location.hash.slice(1));
+  const hero = params.get("practice");
+  const lessons = lessonNames();
+  if (menu && hero && lessons.includes(hero)) {
+    startLesson(lessons.indexOf(hero));
+    return;
+  }
   const deck = params.get("deck");
   if (menu && deck) {
     const f = decks.findIndex((d) =>

@@ -37,7 +37,7 @@ enum Price {
     Free,
     Funds(Card),
     Coins(usize),
-    Stability(i32),
+    Authority(i32),
     DiscardOne,
     Enlist,
     Scrap,
@@ -148,8 +148,8 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
             path(
                 "实业救国",
                 "张謇",
-                Forge,
-                order("设厂", Always, Funds("3"), Workshop),
+                Arsenal,
+                order("设厂", Always, Funds("2"), Workshop),
             ),
             path(
                 "商会自治",
@@ -163,13 +163,13 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
                 "武装起义",
                 "黄兴",
                 Troops("民兵", 2),
-                order("举旗", Always, Stability(1), Troops("护国军", 1)),
+                order("举旗", Always, Authority(1), Troops("护国军", 1)),
             ),
             path(
                 "议会政治",
                 "宋教仁",
-                Tithe,
-                order("议案", HasLaw, Funds("1"), Canvass),
+                Levy,
+                order("议案", HasLaw, Free, Canvass),
             ),
             path(
                 "海外筹款",
@@ -183,19 +183,19 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
                 "督军政治",
                 "参战军",
                 Troops("学员", 1),
-                order("戒严", HasArmy, Funds("2"), Pin),
+                order("戒严", HasArmy, Funds("1"), Pin),
             ),
             path(
                 "借款扩军",
                 "天津",
-                Gold(2),
-                order("借饷", Fewer, Stability(2), Levy),
+                Gold(1),
+                order("借饷", Fewer, Authority(2), Troops("警卫", 1)),
             ),
             path(
                 "国会运作",
                 "安福俱乐部",
                 Draw(1),
-                order("旧案重提", Always, Funds("3"), Recover),
+                order("旧案重提", Always, Funds("2"), Recover),
             ),
         ],
         "奉系" => [
@@ -208,14 +208,14 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
             path(
                 "大规模扩军",
                 "张宗昌",
-                Troops("工兵", 1),
+                Forge,
                 order("转产", Always, Scrap, Troops("新编旅", 1)),
             ),
             path(
                 "东北自治",
                 "秦皇岛",
                 Mandate,
-                order("固守关外", Peace, Funds("1"), Canvass),
+                order("固守关外", Peace, Free, Canvass),
             ),
         ],
         "滇系" => [
@@ -223,7 +223,7 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
                 "护国战争",
                 "蔡锷",
                 Life(2),
-                order("出师", AtWar, Funds("3"), Troops("护国军", 1)),
+                order("出师", AtWar, Funds("2"), Troops("护国军", 1)),
             ),
             path(
                 "军校建设",
@@ -235,7 +235,7 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
                 "西南联盟",
                 "蒙自",
                 Transit,
-                order("联运", HasColor, Free, Relay),
+                order("联运", HasColor, Funds("1"), Relay),
             ),
         ],
         "旧桂系" => [
@@ -248,8 +248,8 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
             path(
                 "民团防御",
                 "桂林",
-                Escort,
-                order("结寨", Peace, Funds("1"), Escort),
+                Troops("民团", 2),
+                order("结寨", Peace, Free, Escort),
             ),
             path(
                 "跨省扩张",
@@ -282,20 +282,20 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
             path(
                 "教育救国",
                 "蔡元培",
-                Life(2),
+                Draw(1),
                 order("开课", Have("学生"), Enlist, Teach),
             ),
             path(
                 "舆论动员",
                 "报社记者",
                 Tithe,
-                order("社论", Published, Free, Headline),
+                order("社论", Published, Funds("2"), Headline),
             ),
             path(
                 "学生运动",
                 "北京大学",
                 Troops("学生", 1),
-                order("上街", Have("学生"), Funds("2"), Rally),
+                order("上街", Have("学生"), Funds("1"), Rally),
             ),
         ],
         _ => unreachable!(),
@@ -311,7 +311,7 @@ pub(crate) fn site(c: Card) -> Order {
         "西安" => order("城门换防", Always, Free, Ready),
         "保定" => order("军校点名", Always, Free, Academy),
         "太原" => order("招募晋军", Lands(4), Free, Troops("警卫", 1)),
-        "长沙" => order("长沙光复", Always, Stability(1), Raid),
+        "长沙" => order("长沙光复", Always, Authority(1), Raid),
         "佛山" => order("武馆操练", Always, Free, Haste),
         "柳州" => order("柳江乡约", Peace, Free, Escort),
         "曲阜" => order("孔庙讲经", HasLaw, Free, Draw(1)),
@@ -329,7 +329,7 @@ pub(crate) fn site(c: Card) -> Order {
         "东莞" => order("虎门岸防", Minority, Free, Oppose),
         "奉天" => order("兵工扩产", HasWorks, Free, Troops("新编旅", 1)),
 
-        "上海" => order("外滩押汇", Always, Stability(1), Gold(2)),
+        "上海" => order("外滩押汇", Always, Authority(1), Gold(2)),
         "重庆" => order("山城转运", Always, DiscardOne, Tithe),
         "烟台" => order("海口封港", Rich, Free, Pin),
         "镇江" => order("运河漕运", Lands(4), Free, Draw(1)),
@@ -356,7 +356,7 @@ pub(crate) fn site(c: Card) -> Order {
         "玉溪" => order("丰年积谷", Peace, Free, Gold(2)),
 
         "开封" => order("典当周转", Always, DiscardOne, Gold(3)),
-        "哈尔滨" => order("跨境借款", Always, Stability(2), Gold(3)),
+        "哈尔滨" => order("跨境借款", Always, Authority(2), Gold(3)),
         "芜湖" => order("米市调粮", Fewer, Free, Gold(2)),
         "安庆" => order("江城议和", Peace, Free, Life(3)),
         "合肥" => order("逍遥津伏击", Fewer, Free, Drill(3)),
@@ -398,7 +398,7 @@ impl Gate {
             Peace => "跳过进攻后",
             Fewer => "单位少于对方",
             LowHand => "手牌不超过 2 张",
-            Injured => "稳定度不超过 12",
+            Injured => "统治力不超过 12",
             Rich => "有至少 2 枚财富",
             PassedLaw => "本回合已打出政策",
             Published => "本回合已结算事件",
@@ -422,7 +422,7 @@ impl Gate {
             HasWorks => p.assets.iter().any(|&c| facility(c)),
             HasArmy => p.units.iter().any(|u| army(u.card)),
             HasHero => p.units.iter().any(|u| legend(u.card)),
-            HasToken => p.units.iter().any(|u| token(u.card)),
+            HasToken => p.units.iter().any(|u| u.generated),
             HasColor => p.lands.iter().any(|&(c, _)| cost(c).chars().count() > 1),
             AtWar => p.attacked,
             Peace => peaceful,
@@ -444,7 +444,7 @@ impl Price {
             Free => String::new(),
             Funds(n) => format!("支付 {n} 点通用费用"),
             Coins(n) => format!("花费 {n} 枚财富"),
-            Stability(n) => format!("失去 {n} 稳定度（须留 1 点）"),
+            Authority(n) => format!("失去 {n} 统治力（须留 1 点）"),
             DiscardOne => "弃 1 张手牌".to_owned(),
             Enlist => "横置 1 个可行动的己方单位".to_owned(),
             Scrap => "牺牲 1 座设施".to_owned(),
@@ -456,7 +456,7 @@ impl Effect {
     fn text(self) -> String {
         match self {
             Gold(n) => return format!("获得 {n} 枚财富"),
-            Life(n) => return format!("恢复 {n} 稳定度"),
+            Life(n) => return format!("恢复 {n} 统治力"),
             Draw(n) => return format!("抽 {n} 张牌"),
             Troops(name, n) => {
                 let (a, h) = stats(name);
@@ -465,31 +465,31 @@ impl Effect {
             }
             Drill(n) => return format!("一支可进攻军队本回合力量 +{n}"),
             Grow => "己方组织影响力 +1",
-            Raid => "生成一支 1/1 迅捷民兵，回合结束时离场",
+            Raid => "生成一支 1/1 临时迅捷民兵",
             Recover => "从弃牌堆取回最近一张政策",
             Oppose => "对方组织影响力 −1",
             Forge => "获得 1 枚财富并生成一名 1/1 工兵",
             Academy => "生成一名 1/1 学员。若有保定军校，其影响力 +1",
-            Surge => "一支可进攻军队本回合力量 +1 并获得突破",
+            Surge => "一支可进攻军队本回合力量 +1 并获得铁蹄",
             Haste => "一支未横置的新军队获得迅捷",
             Ready => "重置一个己方已横置单位",
             Pin => "横置一个未横置的敌方单位",
             Rally => "所有可进攻的己方衍生单位本回合力量 +1",
-            Escort => "恢复 1 稳定度并生成一支 1/1 民团",
-            Expedition => "一支未横置的新军队获得迅捷，本回合获得突破",
-            Relay => "一支未横置的新军队获得迅捷，本回合力量 +1 并获得突破",
+            Escort => "恢复 1 统治力并生成一支 1/1 民团",
+            Expedition => "一支未横置的新军队获得迅捷，本回合获得铁蹄",
+            Relay => "一支未横置的新军队获得迅捷，本回合力量 +1 并获得铁蹄",
             Arsenal => "建造一座兵工厂，获得其登场的 1 枚财富，并生成一名 1/1 工兵",
             Workshop => "建造一座兵工厂，触发其登场效果",
-            Petition => "己方组织影响力 +1，恢复 1 稳定度",
+            Petition => "己方组织影响力 +1，恢复 1 统治力",
             Levy => "获得 1 枚财富并生成一支 2/2 警卫",
             Tithe => "获得 1 枚财富并抽 1 张牌",
             Canvass => "生成一支 1/1 民兵。若有己方组织，其影响力 +1",
             Transit => "从牌库顶向下寻找第一张多色地，加入手牌。未找到则获得 1 枚财富",
             Mandate => "从牌库顶向下寻找第一张本派组织，加入手牌。场上或手中已有组织、或未找到时，改获 2 枚财富",
             Teach => "抽 1 张牌。若有己方组织，其影响力 +1",
-            Headline => "生成一名 1/1 学生。对方组织影响力 −1，若无组织则对方稳定度 −1",
+            Headline => "生成一名 1/1 学生。对方组织影响力 −1，若无组织则对方统治力 −1",
             Debate => "对方组织影响力 −1，己方组织影响力 +1",
-            Remit => "获得 2 枚财富并抽 2 张牌",
+            Remit => "获得 1 枚财富并抽 2 张牌",
             Overseas => "获得 1 枚财富。从牌库顶起找一张《侨界联络》加入手牌。本局打出《侨界联络》时额外抽 1 张牌",
         }
         .into()
@@ -571,7 +571,17 @@ impl Order {
             }
             Scrap => {
                 for (k, &c) in p.assets.iter().enumerate().filter(|(_, c)| facility(c)) {
-                    emit(k, c, if c == "钱庄" { -5 } else { 0 });
+                    emit(
+                        k,
+                        c,
+                        if p.keep_factory(c) {
+                            -90
+                        } else if c == "钱庄" {
+                            -5
+                        } else {
+                            0
+                        },
+                    );
                 }
                 return;
             }
@@ -606,7 +616,7 @@ impl Order {
         let missing = match self.price {
             Funds(fee) => p.plan(fee).is_none(),
             Coins(n) => p.wealth < n,
-            Stability(n) => p.life <= n,
+            Authority(n) => p.life <= n,
             _ => false,
         };
         if missing {
@@ -621,7 +631,7 @@ impl Order {
             Grow | Petition if p.growth >= 2 => "本回合组织已增长 2 点",
             Recover if p.discarded_policies.is_empty() => "弃牌堆没有政策",
             Oppose | Debate if g.p[1 - g.actor].org == 0 => "对方没有组织",
-            Rally if !p.units.iter().any(|u| token(u.card) && active(u)) => "没有可进攻的衍生单位",
+            Rally if !p.units.iter().any(|u| u.generated && active(u)) => "没有可进攻的衍生单位",
             _ => "",
         };
         if !reason.is_empty() {
@@ -664,7 +674,7 @@ impl Player {
             _ => None,
         }
     }
-    pub(super) fn aims_for_office(&self) -> bool {
+    pub(super) fn builds_influence(&self) -> bool {
         matches!(
             self.plan_name(),
             "控制中央"
@@ -682,7 +692,7 @@ impl Player {
 }
 
 impl Duel {
-    fn check_main(&self, i: usize) -> Option<String> {
+    pub(super) fn check_main(&self, i: usize) -> Option<String> {
         if self.winner.is_some() {
             return Some("本局已经结束".into());
         }
@@ -808,7 +818,7 @@ impl Duel {
         // anonymous in the public report, as in the choice label.
         let paid = match order.price {
             Free => String::new(),
-            Stability(n) => format!("失去 {n} 稳定度，"),
+            Authority(n) => format!("失去 {n} 统治力，"),
             price => format!("{}，", price.text()),
         };
         self.note(
@@ -817,7 +827,7 @@ impl Duel {
         );
         match order.price {
             Free => {}
-            Stability(n) => self.p[i].life -= n,
+            Authority(n) => self.lose_authority(i, n),
             Coins(n) => self.spend_gold(i, n),
             Funds(fee) => self.pay(i, fee),
             DiscardOne => {
@@ -843,7 +853,7 @@ impl Duel {
         let i = self.actor;
         match effect {
             Gold(n) => self.p[i].wealth += n,
-            Life(n) => self.p[i].life += n,
+            Life(n) => self.recover_authority(i, n),
             Draw(n) => {
                 for _ in 0..n {
                     self.draw(i, Some(source));
@@ -880,7 +890,7 @@ impl Duel {
             Ready => self.p[i].get(target).unwrap().tapped = false,
             Haste | Expedition | Relay => {
                 let u = self.p[i].get(target).unwrap();
-                u.fresh = false;
+                u.grant_haste();
                 u.breakthrough |= matches!(effect, Expedition | Relay);
                 if effect == Relay {
                     u.boost += 1;
@@ -891,13 +901,13 @@ impl Duel {
                 for u in self.p[i]
                     .units
                     .iter_mut()
-                    .filter(|u| active(u) && token(u.card))
+                    .filter(|u| active(u) && u.generated)
                 {
                     u.boost += 1
                 }
             }
             Escort => {
-                self.p[i].life += 1;
+                self.recover_authority(i, 1);
                 self.spawn(i, "民团", false);
             }
             Arsenal => {
@@ -906,7 +916,7 @@ impl Duel {
             }
             Workshop => self.build(i, "兵工厂"),
             Petition => {
-                self.p[i].life += 1;
+                self.recover_authority(i, 1);
                 self.grow(i, 1)
             }
             Transit => {
@@ -936,10 +946,7 @@ impl Duel {
                 if self.p[1 - i].org > 0 {
                     self.weaken(1 - i, 1);
                 } else {
-                    self.p[1 - i].life -= 1;
-                    if self.p[1 - i].life <= 0 {
-                        self.win(i, "击溃政权");
-                    }
+                    self.lose_authority(1 - i, 1);
                 }
             }
             Debate => {
@@ -955,7 +962,7 @@ impl Duel {
                 self.find_card(i, source, "《侨界联络》", |c| c == "侨界联络");
             }
             Remit => {
-                self.p[i].wealth += 2;
+                self.p[i].wealth += 1;
                 self.apply_effect(Draw(2), 0, source);
             }
             Tithe => {
@@ -982,9 +989,9 @@ impl Duel {
             "精兵强军" => 2 * armed,
             "控制中央" => {
                 if assembly {
-                    8
+                    4
                 } else {
-                    0
+                    8
                 }
             }
             "联省结盟" => {
@@ -1120,7 +1127,7 @@ impl Duel {
                 }
             }
             "舆论动员" => held(event) + if e.org > 0 { 7 } else { 1 },
-            "学生运动" => 3 + p.units.iter().filter(|u| token(u.card)).count() as i32,
+            "学生运动" => 3 + p.units.iter().filter(|u| u.generated).count() as i32,
             _ => unreachable!(),
         };
         56 + score.min(15)
@@ -1128,7 +1135,7 @@ impl Duel {
     fn order_score(&self, order: Order) -> i32 {
         let p = &self.p[self.actor];
         let e = &self.p[1 - self.actor];
-        if let Stability(n) = order.price
+        if let Authority(n) = order.price
             && p.life <= n + 4
         {
             return -90;
@@ -1136,7 +1143,7 @@ impl Duel {
         if matches!(order.effect, Draw(_) | Tithe | Remit | Teach) && p.pile.len() <= 2 {
             return -90;
         }
-        if matches!(order.price, Enlist) && self.phase == Main && !p.aims_for_office() {
+        if matches!(order.price, Enlist) && self.phase == Main && !p.builds_influence() {
             return -15;
         }
         let value = match order.effect {

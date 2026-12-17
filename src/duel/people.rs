@@ -4,13 +4,31 @@ use super::*;
 
 pub(crate) fn biography(c: Card) -> Option<(Card, Card)> {
     Some(match c {
+        "孙文" => (
+            "革命派",
+            "政策登场时，组织影响力 +1。侨援 · 在场且本局打出过《侨界联络》时获得 2 枚财富，每局一次。阵亡时若能支付 2 点费用，自动付费回手。",
+        ),
+        "黄兴" => (
+            "革命派",
+            "军队。登场生成两支 1/1 迅捷民兵。遗志 · 阵亡时再生成一支 1/1 民兵。",
+        ),
+        "张作霖" => ("奉系", "军队。登场建造一座兵工厂，获得其登场的 1 枚财富。"),
+        "吴佩孚" => (
+            "直系",
+            "军队。两支或更多军队同攻一个目标时，其中一支本次进攻获得警戒。",
+        ),
+        "唐继尧" => ("滇系", "军队。登场生成一支 1/1 迅捷民兵。"),
+        "陆荣廷" => ("旧桂系", "军队。登场生成两支 1/1 民团。"),
+        "梁启超" => ("立宪派", "每当己方政策登场，恢复 2 统治力。"),
+        "段祺瑞" => ("皖系", "每回合己方首张政策登场时，获得 1 枚财富。"),
+        "蔡元培" => ("学界", "每回合己方首张事件结算后，生成一名 1/1 学生。"),
         "陈济棠" => (
             "粤系 · 通用",
             "军队。登场获得 1 枚财富。每次己方发动城市能力后，再获得 1 枚财富。",
         ),
         "张宗昌" => (
             "奉系",
-            "军队。稳定度须超过 2。登场失去 2 稳定度，生成一支 3/3 新编旅。",
+            "军队。统治力须超过 2。登场失去 2 统治力，生成一支 3/3 新编旅。",
         ),
         "袁世凯" => (
             "北洋 · 通用",
@@ -30,11 +48,11 @@ pub(crate) fn biography(c: Card) -> Option<(Card, Card)> {
         ),
         "蔡锷" => (
             "滇系",
-            "军队。登场生成一支 2/2 护国军。若此时对方影响力更高，该护国军获得迅捷。",
+            "军队。登场生成一支 2/2 护国军，若对方影响力更高，它获得迅捷。遗志 · 阵亡时再生成一支 2/2 护国军。",
         ),
         "莫荣新" => (
             "旧桂系",
-            "军队。登场生成一支 1/1 民团，每支己方民团恢复 1 稳定度，最多恢复 4 点。",
+            "军队。登场生成一支 1/1 民团，每支己方民团恢复 1 统治力，最多恢复 4 点。",
         ),
         "康有为" => ("立宪派", "登场时从牌库顶向下寻找第一张政策，加入手牌。"),
         "胡适" => ("学界", "己方每回合的第一张事件结算后，额外抽 1 张牌。"),
@@ -44,19 +62,6 @@ pub(crate) fn biography(c: Card) -> Option<(Card, Card)> {
         ),
         "胡汉民" => ("革命派", "每回合己方打出的首张政策少付 1 点通用费用。"),
         "蒋介石" => ("革命派", "军队"),
-        _ => return None,
-    })
-}
-
-// Only actions the player chooses belong here. Entry and ongoing effects
-// remain in the ordinary rules paragraph.
-pub(crate) fn unit_ability(c: Card) -> Option<(Card, Card)> {
-    Some(match c {
-        "上海商人" => ("筹款", "己方主阶段，横置此单位，获得 1 枚财富"),
-        "蒋介石" => (
-            "指挥",
-            "每个己方主阶段限一次，牺牲另一支己方军队，重置一支存活的己方军队并令其本回合获得突破",
-        ),
         _ => return None,
     })
 }
@@ -112,9 +117,9 @@ impl Duel {
                 self.note(i, "陈济棠 · 省营实业获得 1 枚财富");
             }
             "张宗昌" => {
-                p.life -= 2;
+                self.lose_authority(i, 2);
                 self.spawn(i, "新编旅", false);
-                self.note(i, "张宗昌 · 督鲁，失去 2 稳定度，新编旅登场");
+                self.note(i, "张宗昌 · 督鲁，失去 2 统治力，新编旅登场");
             }
             "袁世凯" => {
                 self.weaken(0, 2);
@@ -145,7 +150,9 @@ impl Duel {
             "蔡锷" => {
                 let quick = self.p[1 - i].org > self.p[i].org;
                 self.spawn(i, "护国军", false);
-                self.p[i].units.last_mut().unwrap().fresh = !quick;
+                if quick {
+                    self.p[i].units.last_mut().unwrap().grant_haste();
+                }
                 self.note(
                     i,
                     if quick {
@@ -163,8 +170,8 @@ impl Duel {
                     .filter(|u| u.card == "民团")
                     .count()
                     .min(4) as i32;
-                self.p[i].life += n;
-                self.note(i, format!("莫荣新 · 民团登场，恢复 {n} 稳定度"));
+                self.recover_authority(i, n);
+                self.note(i, format!("莫荣新 · 民团登场，恢复 {n} 统治力"));
             }
             _ => {} // Persistent and activated abilities have no entry trigger.
         }
@@ -189,7 +196,7 @@ impl Duel {
                     unit.tapped
                 };
                 let score = if useful
-                    && (lost.temporary || (token(lost.card) && p.power(lost) < p.power(unit)))
+                    && (lost.temporary || (lost.generated && p.power(lost) < p.power(unit)))
                 {
                     18 + p.power(unit)
                 } else {
@@ -218,6 +225,6 @@ impl Duel {
         u.tapped = false;
         u.breakthrough = true;
         let name = u.card;
-        self.note(i, format!("蒋介石 · 牺牲{lost}，重置{name}并赋予突破"));
+        self.note(i, format!("蒋介石 · 牺牲{lost}，重置{name}并赋予铁蹄"));
     }
 }

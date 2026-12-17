@@ -90,10 +90,10 @@ function strike(from: Point, to: Point, delay: number) {
   );
   burst(to, delay + 110, true);
 }
-function amount(at: Point, delta: number, delay: number) {
+function amount(at: Point, delta: number, delay: number, influence = false) {
   fx(
     at,
-    delta < 0 ? "amount negative" : "amount",
+    influence ? "amount influence" : delta < 0 ? "amount negative" : "amount",
     [
       { opacity: 0, transform: "translate(-50%,0) scale(.6)" },
       {
@@ -106,7 +106,7 @@ function amount(at: Point, delta: number, delay: number) {
     ],
     830,
     delay,
-    (delta > 0 ? "+" : "−") + Math.abs(delta),
+    (influence ? "影响力 " : "") + (delta > 0 ? "+" : "−") + Math.abs(delta),
   );
 }
 
@@ -176,6 +176,7 @@ function feedback(
   after: State,
   move: Move,
   lines: ReturnType<typeof captureCombat>,
+  organizations: (Point | undefined)[],
   origin?: Point,
 ) {
   const animate = motionOn();
@@ -183,8 +184,16 @@ function feedback(
   const result = after.winner !== 2;
   const delay = lines.length ? 155 : 45;
   const stagger = Math.min(45, 130 / Math.max(1, lines.length));
-  if (lines.length) {
-    sounds.play("strike", 0.05);
+  if (after.strikes.length) {
+    const engaged = new Set(after.strikes.map(([id]) => id));
+    const troops = before.p[before.active].units.filter(
+      (u) => u.army && engaged.has(u.id),
+    );
+    const guns = troops.filter((u) =>
+      ["野战炮队", "山地炮队", "装甲车队"].includes(u.name),
+    ).length;
+    if (troops.length) void sounds.fire(troops.length - guns, guns > 0);
+    else sounds.play("strike", 0.05);
     if (animate)
       lines.forEach(({ from, to }, i) => strike(from, to, stagger * i));
   }
@@ -192,9 +201,20 @@ function feedback(
     sounds.play(after.winner === 0 ? "win" : "loss", lines.length ? 0.34 : 0);
   if (before.turn !== after.turn && !result && after.active === 0)
     sounds.play("turn");
-  if (move.k === "route") sounds.play("commit");
+  if (move.k === "route" || move.k === "influence") sounds.play("commit");
+  else if (move.k === "suppress" && !result) void sounds.fire(0, true);
   else if (
-    ["play", "money", "skill", "site", "govern", "command"].includes(move.k)
+    [
+      "play",
+      "money",
+      "skill",
+      "site",
+      "govern",
+      "command",
+      "activate",
+      "prepare",
+      "reinforce",
+    ].includes(move.k)
   ) {
     const p = after.p[actor],
       old = before.p[actor];
@@ -224,18 +244,39 @@ function feedback(
   if (!animate) return;
 
   const player = (i: number) => (i ? ".rival" : ".mine");
-  if (["site", "route", "govern", "command"].includes(move.k)) {
+  if (
+    [
+      "site",
+      "route",
+      "govern",
+      "influence",
+      "command",
+      "activate",
+      "suppress",
+      "prepare",
+      "reinforce",
+    ].includes(move.k)
+  ) {
     const commit = move.k === "route",
       p = after.p[actor],
       d = decks[p.f];
+    const source = before.p[actor].units.find((u) => u.id === move.a);
     const text =
-      move.k === "site"
-        ? cards.get(p.lands[move.a][0])!.ability!.name
-        : move.k === "command"
-          ? "蒋介石 · 督阵"
-          : commit
-            ? d.routes[move.a].name
-            : d.routes[move.a].order;
+      move.k === "influence"
+        ? d.org + " · " + d.powers[move.a].name
+        : move.k === "activate" || move.k === "suppress"
+          ? source!.name + " · " + cards.get(source!.name)!.ability!.name
+          : move.k === "prepare"
+            ? "筹备 · " + p.preparing!.name
+            : move.k === "reinforce"
+              ? "增援"
+              : move.k === "site"
+                ? cards.get(p.lands[move.a][0])!.ability!.name
+                : move.k === "command"
+                  ? "蒋介石 · 指挥"
+                  : commit
+                    ? d.routes[move.a].name
+                    : d.routes[move.a].order;
     const where = app.querySelector(".middle")!;
     const at = center(where);
     fx(
@@ -267,9 +308,10 @@ function feedback(
     if (p.life !== old.life) amount(center(life), p.life - old.life, delay);
     if (p.org !== old.org)
       amount(
-        center(side.querySelector(".org") ?? life),
+        organizations[i] ?? center(side.querySelector(".org") ?? side),
         p.org - old.org,
         delay,
+        true,
       );
     if (p.gold !== old.gold)
       amount(center(side.querySelector(".wealth")!), p.gold - old.gold, delay);
@@ -292,7 +334,11 @@ function feedback(
       const prev = old.units.find((v) => v.id === u.id);
       const el = app.querySelector('[data-do="unit:' + u.id + '"]')!;
       if (!prev) added.push(el);
-      else if ((u.safe && !prev.safe) || u.atk > prev.atk)
+      else if (
+        u.keywords.some((name) => !prev.keywords.includes(name)) ||
+        u.atk > prev.atk ||
+        (move.k === "suppress" && u.tap && !prev.tap)
+      )
         burst(center(el), 30);
     }
     if (!old.org && p.org) added.push(side.querySelector(".org")!);
@@ -306,7 +352,7 @@ function feedback(
       if (center(el).x > box.right) area.scrollLeft = area.scrollWidth;
       const to = center(el);
       const from =
-        i === 0 && origin ? origin : center(side.querySelector(".leader")!);
+        i === actor && origin ? origin : center(side.querySelector(".leader")!);
       // The floating copy is outside the scroll container. The actual card
       // remains at its legal hit location throughout the animation.
       const dx = from.x - to.x,
@@ -352,7 +398,7 @@ function feedback(
   const received =
     after.p[0].hand.length -
     before.p[0].hand.length +
-    Number(actor === 0 && move.k === "play");
+    Number(actor === 0 && isCast(move));
   if (received > 0) {
     const hand = Array.from(app.querySelectorAll(".gamecard")).slice(-received);
     hand.forEach((card, i) =>

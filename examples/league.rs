@@ -9,8 +9,19 @@ struct Stats {
     games: usize,
     wins: usize,
     first_wins: usize,
-    political: usize,
+    spent_influence: usize,
+    invested: usize,
+    ultimate: usize,
+    fatigue: usize,
     used_order: usize,
+    joint_defense: usize,
+    damage_choice: usize,
+    used_ability: usize,
+    used_wealth: usize,
+    prepared: usize,
+    reinforced: usize,
+    expensive: usize,
+    activations: std::collections::BTreeMap<Card, usize>,
     picks: [usize; 3],
     names: [Card; 3],
     cities: BTreeSet<Card>,
@@ -40,12 +51,23 @@ impl Stats {
         }
         game.apply(opening.iter().find(|m| m.0 == "keep").unwrap());
         let mut used = false;
+        let mut influence = [false; 3];
+        let mut blocked_together = false;
+        let mut split_damage = false;
+        let mut activated = false;
+        let mut paid = false;
+        let mut prepared = false;
+        let mut reinforced = false;
+        let mut expensive = false;
         for _ in 0..2500 {
             if game.winner.is_some() {
                 break;
             }
             let moves = game.choices();
-            let mut action = &moves[recommended(&moves).expect("unfinished game with no moves")];
+            let mut action = &moves[recommended(&moves).unwrap_or_else(|| {
+                let player=&game.p[game.actor];
+                panic!("no moves: {left} {right} {seed} route {forced:?}, turn {}, {:?}, hand {}, pile {}, authority {}, last {:?}",game.turn,game.phase,player.hand.len(),player.pile.len(),player.life,game.log.iter().rev().take(4).collect::<Vec<_>>())
+            })];
             if game.actor == seat {
                 if let Some(k) = forced
                     && action.0 == "route"
@@ -55,11 +77,38 @@ impl Stats {
                 let p = &game.p[seat];
                 match action.0 {
                     "govern" => used = true,
+                    "influence" => influence[action.1] = true,
+                    "defend" if !blocked_together => {
+                        let mut blocked = BTreeSet::new();
+                        blocked_together = p
+                            .units
+                            .iter()
+                            .any(|v| v.guarding != 0 && !blocked.insert(v.guarding));
+                    }
+                    "damage" => split_damage = true,
                     "site" => {
                         self.cities.insert(p.lands[action.1].0);
                     }
-                    "play" if legend(p.hand[action.1]) => {
-                        self.people.insert(p.hand[action.1]);
+                    "activate" | "suppress" => {
+                        activated = true;
+                        paid |= game.activation_payment(action).unwrap().1 > 0;
+                        let source = p.unit(action.1).unwrap();
+                        *self.activations.entry(source.card).or_default() += 1;
+                    }
+                    "play" | "prepare" | "reinforce" => {
+                        let c = p.hand[action.1];
+                        if legend(c) {
+                            self.people.insert(c);
+                        }
+                        prepared |= action.0 == "prepare";
+                        reinforced |= action.0 == "reinforce";
+                        if !land(c) {
+                            let cost: u32 = roc::duel::cost(c)
+                                .chars()
+                                .map(|c| c.to_digit(10).unwrap_or(1))
+                                .sum();
+                            expensive |= cost >= 5;
+                        }
                     }
                     _ => {}
                 }
@@ -73,8 +122,20 @@ impl Stats {
         self.games += 1;
         self.wins += usize::from(won);
         self.first_wins += usize::from(first && won);
-        self.political += usize::from(won && game.reason == "组织执政");
+        assert_eq!(game.p[1 - game.winner.unwrap()].life, 0);
+        assert!(game.p[game.winner.unwrap()].life > 0);
+        self.invested += usize::from(influence[0]);
+        self.spent_influence += usize::from(influence[1] || influence[2]);
+        self.ultimate += usize::from(influence[2]);
+        self.fatigue += usize::from(game.p[seat].fatigue > 0);
         self.used_order += usize::from(used);
+        self.joint_defense += usize::from(blocked_together);
+        self.damage_choice += usize::from(split_damage);
+        self.used_ability += usize::from(activated);
+        self.used_wealth += usize::from(paid);
+        self.prepared += usize::from(prepared);
+        self.reinforced += usize::from(reinforced);
+        self.expensive += usize::from(expensive);
         let p = &game.p[seat];
         if let Some(k) = p.route {
             self.picks[k] += 1;
@@ -146,16 +207,32 @@ fn main() {
                 print!("{} {:.1}%　", s.names[k], s.pct(s.wins));
             } else {
                 print!(
-                    "胜率 {:.1}%　先手 {:.1}%　后手 {:.1}%　执政 {:.1}%　施行 {:.1}%　有效路线 {:.2}　",
+                    "胜率 {:.1}%　先手 {:.1}%　后手 {:.1}%　消耗影响力 {:.1}%　施行 {:.1}%　有效路线 {:.2}　",
                     s.pct(s.wins),
                     s.pct(2 * s.first_wins),
                     s.pct(2 * (s.wins - s.first_wins)),
-                    s.pct(s.political),
+                    s.pct(s.spent_influence),
                     s.pct(s.used_order),
                     s.effective_routes()
                 );
                 for (path, count) in s.names.iter().zip(s.picks) {
                     print!("{path} {count}　");
+                }
+                print!(
+                    "付费技能 {:.1}%　财富发动 {:.1}%　五费起 {:.1}%　筹备 {:.1}%　增援 {:.1}%　",
+                    s.pct(s.used_ability),
+                    s.pct(s.used_wealth),
+                    s.pct(s.expensive),
+                    s.pct(s.prepared),
+                    s.pct(s.reinforced)
+                );
+                print!("合挡 {}　分伤 {}　", s.joint_defense, s.damage_choice);
+                print!(
+                    "提升影响力 {}　终极技能 {}　空库抽牌 {}　",
+                    s.invested, s.ultimate, s.fatigue
+                );
+                for (card, n) in &s.activations {
+                    print!("{card} {n}　");
                 }
             }
             games += s.games;

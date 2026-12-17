@@ -7,7 +7,7 @@ use std::{env, fs, process::ExitCode};
 
 const UNITS: [&str; 3] = ["直系混成旅", "野战炮队", "北洋步兵"];
 const POWER: [u8; 3] = [4, 3, 2];
-const STABILITY: u8 = 7;
+const AUTHORITY: u8 = 7;
 const INFLUENCE: u8 = 8;
 const MERCHANT_DEFENSE: u8 = 1;
 
@@ -34,7 +34,8 @@ struct Combat {
 }
 
 struct Outcome {
-    stability: u8,
+    authority: u8,
+    player: u8,
     influence: u8,
     damage: [u8; 3],
     returned: Option<usize>,
@@ -42,12 +43,12 @@ struct Outcome {
 
 impl Outcome {
     fn verdict(&self) -> &'static str {
-        if self.stability == 0 {
+        if self.authority == 0 {
             "直系获胜"
-        } else if self.influence >= 8 {
-            "商帮执政"
+        } else if self.player == 0 {
+            "江浙商帮获胜"
         } else {
-            "阻止执政"
+            "封锁被阻止"
         }
     }
 }
@@ -74,7 +75,7 @@ impl Combat {
         let returned = self
             .recalled
             .filter(|&i| !matches!(response, Protect(j) if i == j));
-        let mut stability = STABILITY;
+        let mut authority = AUTHORITY;
         let mut influence = INFLUENCE;
         let mut damage = [0; 3];
         for (i, &target) in self.orders.iter().enumerate() {
@@ -91,12 +92,21 @@ impl Combat {
             let pool = if target == Chamber {
                 &mut influence
             } else {
-                &mut stability
+                &mut authority
             };
             *pool = pool.saturating_sub(damage[i]);
         }
+        // If the Chamber survives with enough influence, the opponent
+        // always uses its −7 skill in the following main phase.
+        let mut player = 6;
+        if authority > 0 && influence >= 7 {
+            influence -= 7;
+            authority += 6;
+            player -= 6;
+        }
         Outcome {
-            stability,
+            authority,
+            player,
             influence,
             damage,
             returned,
@@ -164,8 +174,8 @@ fn render() {
         }
         for (label, response) in replies {
             let out = battle.resolve(response);
-            write!(data, "{{label:{label:?},result:{:?},stability:{},influence:{},damage:{:?},returned:{}}},",
-                out.verdict(), out.stability, out.influence, out.damage, index(out.returned)).unwrap();
+            write!(data, "{{label:{label:?},result:{:?},authority:{},player:{},influence:{},damage:{:?},returned:{}}},",
+                out.verdict(), out.authority, out.player, out.influence, out.damage, index(out.returned)).unwrap();
         }
         data.push_str("]},\n");
     }
@@ -179,9 +189,18 @@ fn render() {
         .replace("@REVOLUTION@", &revolution::positions())
         .replace("@UNITS@", &format!("{UNITS:?}"))
         .replace("@POWER@", &format!("{POWER:?}"))
-        .replace("@STABILITY@", &STABILITY.to_string())
+        .replace("@AUTHORITY@", &AUTHORITY.to_string())
         .replace("@INFLUENCE@", &INFLUENCE.to_string())
-        .replace("@CASES@", &data);
+        .replace("@CASES@", &data)
+        .replace("@VOLLEY@", include_str!("../web/volley.js"))
+        .replace(
+            "@RIFLE@",
+            &format!("{:?}", include_bytes!("../web/audio/rifle.wav")),
+        )
+        .replace(
+            "@CANNON@",
+            &format!("{:?}", include_bytes!("../web/audio/cannon.wav")),
+        );
     print!("{page}");
 }
 
@@ -201,21 +220,21 @@ mod tests {
     fn a_recalled_attacker_deals_no_damage_even_if_buffed() {
         let out = Combat::new([Government; 3]).resolve(Breakthrough(1));
         assert_eq!(out.damage, [0, 0, 2]);
-        assert_eq!(out.verdict(), "商帮执政");
+        assert_eq!(out.verdict(), "江浙商帮获胜");
     }
 
     #[test]
     fn protection_foils_recall_but_does_not_grant_breakthrough() {
         let out = Combat::new([Chamber, Chamber, Government]).resolve(Protect(1));
         assert_eq!(out.damage, [0, 3, 2]);
-        assert_eq!((out.stability, out.influence), (5, 5));
-        assert_eq!(out.verdict(), "阻止执政");
+        assert_eq!((out.authority, out.influence), (5, 5));
+        assert_eq!(out.verdict(), "封锁被阻止");
     }
 
     #[test]
     fn lone_attacker_can_break_through_without_a_recall() {
         let fight = Combat::new([Hold, Hold, Chamber]);
-        assert_eq!(fight.resolve(Pass).verdict(), "商帮执政");
+        assert_eq!(fight.resolve(Pass).verdict(), "江浙商帮获胜");
         assert_eq!(fight.resolve(Breakthrough(2)).influence, 5);
     }
 }

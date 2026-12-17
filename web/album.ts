@@ -5,6 +5,9 @@ type Inscription = {
   url: string;
 };
 type Archive = {
+  lessons: string[];
+  battles: string[];
+  councils: string[];
   notes: Record<string, Inscription>;
   tokens: Record<string, { atk: number; hp: number }>;
 };
@@ -76,7 +79,7 @@ function cardArt(name: string) {
   return f < 0 ? art(name) : portrait(f, "faction-art");
 }
 
-function printCard(name: string, links = true) {
+function printCard(name: string, links = true, unit?: Unit) {
   const f = decks.findIndex((d) => d.name === name);
   const c = cards.get(name);
   const kind = category(name);
@@ -90,7 +93,7 @@ function printCard(name: string, links = true) {
     <div class="print-art">${cardArt(name)}</div>
     <div class="print-copy">
       <div class="row"><b>${heading}</b><strong>${shown(name)}</strong></div>
-      <div class="print-effect">${cardRules(name)}</div>
+      <div class="print-effect">${cardRules(name, unit)}</div>
       ${inscription(name, links)}
     </div>
   </article>`;
@@ -188,7 +191,7 @@ function bindAlbum() {
           note.kind,
           cards.get(name)?.affiliation ?? "",
           cards.get(name)?.cost ?? "",
-          description(name),
+          searchableRules(name),
         ].some((s) => s.includes(term))
       );
     });
@@ -255,7 +258,7 @@ function bindAlbum() {
     if (
       e.isPrimary &&
       e.pointerType === "touch" &&
-      !(e.target as Element).closest("a")
+      !(e.target as Element).closest("a, [data-keyword]")
     )
       touch = { x: e.clientX, y: e.clientY };
   };
@@ -275,7 +278,13 @@ function bindAlbum() {
   });
   return (name?: string) => {
     cancelDrag();
-    query.value = "";
+    query.value =
+      name &&
+      (keywordNames.includes(name as Keyword) ||
+        ["践踏", "突破", "敏捷"].includes(name) ||
+        decks.some((d) => d.powers.some((s) => s.name === name)))
+        ? name
+        : "";
     kind.value = name === "城市" || name === "地牌" ? "地牌" : "";
     book.showModal();
     book.scrollTop = 0;
@@ -313,7 +322,13 @@ function bindCardPreview() {
         document.body.classList.contains("dragging")
       )
         return;
-      place.innerHTML = printCard(item.dataset.print!, false);
+      const source = item.dataset.do!;
+      const unit = source.startsWith("unit:")
+        ? g.p
+            .flatMap((p) => p.units)
+            .find((u) => u.id === Number(source.slice(5)))
+        : undefined;
+      place.innerHTML = printCard(item.dataset.print!, false, unit);
       if (motionOn())
         place.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110 });
     }, 200);

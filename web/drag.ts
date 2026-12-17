@@ -28,12 +28,16 @@ function destinations(source: HTMLButtonElement): Drop[] {
   });
 }
 
+function needsChoice(m: Move) {
+  return isCast(m) && !!cards.get(g.p[0].hand[m.a])?.alternative;
+}
 function dragHint(m: Move) {
+  if (needsChoice(m)) return "松开选择出牌方式";
   switch (m.k) {
     case "aim":
       return "拖到对方政权或组织";
     case "guard":
-      return "拖到要阻挡的进攻者";
+      return "拖到进攻者，可与其他守军合挡";
     case "swap":
       return g.swaps.includes(m.a) ? "松开保留这张牌" : "松开标记换牌";
     case "discard":
@@ -55,9 +59,16 @@ function bindBoardGestures() {
     app
       .querySelectorAll(".paying")
       .forEach((el) => el.classList.remove("paying"));
-    if (!source?.matches(".gamecard.ready") || g.phase === "Discard") return;
+    if (
+      !source?.matches(".gamecard.ready, .unit.armed-unit") ||
+      g.phase === "Discard"
+    )
+      return;
     const index = Number(source.dataset.do!.split(":")[1]);
-    const plan = g.p[0].payments[index];
+    const move = source.matches(".unit")
+      ? paidMoves(index)[0]
+      : cardMoves(index)[0];
+    const plan = move && castPayment(move);
     if (!plan) return;
     for (const j of plan.lands)
       field('[data-do="land:0:' + j + '"]')?.classList.add("paying");
@@ -94,13 +105,19 @@ function bindBoardGestures() {
     const label = ghost.querySelector("strong")!;
     const hint =
       drop && d.precise
-        ? "松开" + drop.move.label
+        ? "松开" +
+          drop.move.label +
+          (drop.move.k === "guard" ? " #" + drop.move.b : "")
         : drop
           ? d.hint
           : d.precise
             ? d.hint
             : "拖至战场 · 移回取消";
-    const gold = drop?.move.k === "play" && g.p[0].payments[drop.move.a]?.gold;
+    const gold =
+      drop &&
+      isCast(drop.move) &&
+      !needsChoice(drop.move) &&
+      castPayment(drop.move)?.gold;
     const message = gold ? hint + " · 消耗 " + gold + " 枚财富" : hint;
     if (label.textContent !== message) label.textContent = message;
     const left = Math.max(
@@ -169,7 +186,8 @@ function bindBoardGestures() {
     app.addEventListener(event, (e) => {
       if (!gesture)
         preview(
-          (e.target as Element).closest<HTMLElement>(".gamecard") ?? undefined,
+          (e.target as Element).closest<HTMLElement>(".gamecard, .unit") ??
+            undefined,
         );
     });
   for (const event of ["pointerout", "focusout"])
@@ -180,7 +198,15 @@ function bindBoardGestures() {
   document.addEventListener("pointerdown", (e) => {
     if (!e.isPrimary) return;
     suppressClick = false;
-    if (menu || dialog.open || album.open || e.button !== 0 || gesture) return;
+    if (
+      menu ||
+      dialog.open ||
+      album.open ||
+      e.button !== 0 ||
+      gesture ||
+      (e.target as Element).closest("[data-keyword]")
+    )
+      return;
     const source = (e.target as Element).closest<HTMLButtonElement>(
       "button.draggable",
     );
@@ -239,7 +265,8 @@ function bindBoardGestures() {
     hover(d);
     const move = d.over?.move;
     cancel();
-    if (move) advance(g.moves.indexOf(move), { x: px, y: py });
+    if (move && needsChoice(move)) chooseCard(move.a);
+    else if (move) advance(g.moves.indexOf(move), { x: px, y: py });
     else {
       sounds.play("cancel");
       toast("已取消");

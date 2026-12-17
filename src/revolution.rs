@@ -15,7 +15,8 @@ struct State {
     white: u8,
     blue: u8,
     wealth: u8,
-    stability: u8,
+    authority: u8,
+    enemy: u8,
     diplomacy: u8,
     policy_in_play: bool,
     reorganized: bool,
@@ -31,6 +32,7 @@ enum Action {
     End,
     Rescue,
     Decline,
+    Uprising,
 }
 use Action::*;
 
@@ -43,6 +45,7 @@ impl Action {
             End => "结束回合",
             Rescue => "支付 2 点回手",
             Decline => "放弃回手",
+            Uprising => "−7 各省响应 · 进攻政权",
         }
     }
 }
@@ -52,11 +55,12 @@ impl State {
         white: 2,
         blue: 2,
         wealth: 0,
-        stability: 10,
+        authority: 10,
+        enemy: 9,
         diplomacy: 2,
         policy_in_play: false,
         reorganized: false,
-        influence: 6,
+        influence: 5,
         phase: Phase::Main,
     };
 
@@ -86,7 +90,7 @@ impl State {
                     self.wealth += 2;
                 }
                 self.diplomacy -= 1;
-                self.stability += 1;
+                self.authority += 1;
             }
             (Phase::Main, Policy)
                 if !self.policy_in_play
@@ -114,6 +118,13 @@ impl State {
                 self.phase = Phase::Hand;
             }
             (Phase::Leaving, Decline) => self.phase = Phase::Discard,
+            // No blockers remain in the next combat. Pay the cost before
+            // recruiting three revolutionaries with haste.
+            (Phase::Hand | Phase::Discard, Uprising) if self.influence >= 7 => {
+                self.influence -= 7;
+                let power = 2 + u8::from(self.policy_in_play);
+                self.enemy = self.enemy.saturating_sub(3 * power);
+            }
             _ => return None,
         }
         Some(self)
@@ -136,12 +147,13 @@ pub fn positions() -> String {
         let heading = match s.phase {
             Phase::Main => "第二主阶段",
             Phase::Leaving => "对手施放《政治暗杀》",
-            _ if s.influence == 8 => "革命派执政",
-            _ => "未达执政门槛",
+            _ if s.enemy == 0 => "革命派获胜",
+            _ if s.influence >= 7 => "下一回合 · 发动组织技能",
+            _ => "本次进攻未能取胜",
         };
-        write!(data,"{{white:{},blue:{},wealth:{},stability:{},influence:{},diplomacy:{},policy:{},reformed:{},status:{status:?},heading:{heading:?},moves:[",
-            s.white,s.blue,s.wealth,s.stability,s.influence,s.diplomacy,s.policy_in_play,s.reorganized).unwrap();
-        for action in [Diplomacy, Policy, Reform, End, Rescue, Decline] {
+        write!(data,"{{white:{},blue:{},wealth:{},authority:{},enemy:{},influence:{},diplomacy:{},policy:{},reformed:{},status:{status:?},heading:{heading:?},moves:[",
+            s.white,s.blue,s.wealth,s.authority,s.enemy,s.influence,s.diplomacy,s.policy_in_play,s.reorganized).unwrap();
+        for action in [Diplomacy, Policy, Reform, End, Rescue, Decline, Uprising] {
             if let Some(next) = s.play(action) {
                 let dest = states.iter().position(|&v| v == next).unwrap_or_else(|| {
                     states.push(next);
@@ -165,8 +177,11 @@ mod tests {
         for action in [Diplomacy, Policy, Reform, Policy, End, Rescue] {
             s = s.play(action).unwrap();
         }
-        assert_eq!(s.influence, 8);
+        assert_eq!(s.influence, 7);
         assert_eq!(s.phase, Phase::Hand);
+        assert_eq!(s.enemy, 9);
+        let victory = s.play(Uprising).unwrap();
+        assert_eq!((victory.influence, victory.enemy), (0, 0));
         assert_eq!(s.available(), 0);
     }
 
@@ -176,8 +191,8 @@ mod tests {
         for action in [Diplomacy, Diplomacy, Policy, Reform, Policy, End] {
             s = s.play(action).unwrap();
         }
-        assert_eq!(s.influence, 8);
-        assert_eq!(s.stability, 12);
+        assert_eq!(s.influence, 7);
+        assert_eq!(s.authority, 12);
         assert!(s.play(Rescue).is_none());
         assert_eq!(s.play(Decline).unwrap().phase, Phase::Discard);
     }
@@ -186,7 +201,7 @@ mod tests {
     fn reform_requires_a_policy_and_is_once_per_game() {
         assert!(State::START.play(Reform).is_none());
         let s = State::START.play(Policy).unwrap().play(Reform).unwrap();
-        assert_eq!(s.influence, 7);
+        assert_eq!(s.influence, 6);
         assert!(s.play(Policy).unwrap().play(Reform).is_none());
     }
 }
