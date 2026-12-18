@@ -18,11 +18,24 @@
         民国风云<span>逐鹿</span>
       </button>
       <nav id="nav"></nav>
-      <select id="language" aria-label="语言">
-        <option value="zh" lang="zh-CN">中文</option>
-        <option value="en" lang="en">English</option>
-        <option value="ja" lang="ja">日本語</option>
-      </select>
+      <span class="language-picker">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9.5" />
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+          <path d="M2.5 12h19" />
+        </svg>
+        <select id="language" aria-label="语言">
+          <option value="zh" lang="zh-CN">中文</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+      </span>
     </header>
     <main id="app"><p>正在打开牌桌…</p></main>
     <div id="fx" aria-hidden="true"></div>

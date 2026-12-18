@@ -10,10 +10,23 @@
 header nav {
   margin-left: auto;
 }
-#language {
-  padding: 6px 8px;
-  font-size: 14px;
+.language-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
   color: var(--gold);
+}
+.language-picker svg {
+  position: absolute;
+  left: 8px;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+}
+#language {
+  padding: 6px 8px 6px 31px;
+  font-size: 14px;
   border-radius: 3px;
   background: #111b1a;
 }
@@ -146,7 +159,12 @@ header nav {
   }
   #language {
     font-size: 13px;
-    padding: 5px 4px;
+    padding: 5px 4px 5px 27px;
+  }
+  .language-picker svg {
+    left: 6px;
+    width: 16px;
+    height: 16px;
   }
   :lang(en) .lobby .deck .title {
     font-size: clamp(12px, 2.45vw, 17px);
@@ -267,11 +285,20 @@ header nav {
     justify-content: center;
   }
 }
-@media (max-width: 370px) {
+@media (max-width: 380px) {
+  /* Keep the native menu and full language names when the header is compact. */
   #language {
-    font-size: 12px;
-    padding-inline: 1px;
+    width: 46px;
+    height: 36px;
+    padding-inline: 29px 0;
   }
+  .language-picker svg {
+    left: 7px;
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 370px) {
   :lang(en) .plans-link svg {
     display: none;
   }
