@@ -4,6 +4,7 @@
 /// <reference path="./drag.ts" />
 /// <reference path="./sound.ts" />
 /// <reference path="./feedback.ts" />
+/// <reference path="./portraits.ts" />
 /// <reference path="./album.ts" />
 /// <reference path="./strategy.ts" />
 /// <reference path="./abilities.ts" />
@@ -19,6 +20,7 @@ type Engine = {
   start(f: number, e: number, seed: number): number;
   practice(preset: number): number;
   preview(index: number): number;
+  replay_v8(enabled: boolean): number;
   step(index: number): number;
 };
 type Card = {
@@ -54,6 +56,13 @@ type Route = {
   order: string;
   text: string;
 };
+type Variant = {
+  id: number;
+  slug: string;
+  name: string;
+  summary: string;
+  counts: number[];
+};
 type Faction = {
   name: string;
   org: string;
@@ -62,7 +71,7 @@ type Faction = {
   routes: Route[];
   chooseAt: number;
   governAt: number;
-  alternate: number[] | null;
+  variants: Variant[];
 };
 type Move = {
   k: string;
@@ -71,6 +80,7 @@ type Move = {
   label: string;
   payment?: Payment;
   targets?: number[];
+  city?: number;
 };
 type Payment = { lands: number[]; gold: number };
 type Unit = {
@@ -114,9 +124,11 @@ type Player = {
   routeReason: string;
   routePayment: Payment | null;
   governed: boolean;
-  siteUsed: boolean;
+  sitesUsed: number;
+  siteLimit: number;
   siteReasons: string[];
   spent: boolean[];
+  autonomous: boolean[];
 };
 type State = {
   active: number;
@@ -130,7 +142,7 @@ type State = {
   stack: string[];
   strikes: [number, number, number][];
   splits: Split[];
-  revealed: string[] | null;
+  revealed: { source: string; hand: string[] } | null;
   draws: [source: string, card: string][];
   swaps: number[];
   moves: Move[];
@@ -142,6 +154,8 @@ type Save = {
   seed: number;
   cards: number[];
   actions: number[];
+  // Number of already resolved actions to replay under the previous rules.
+  v8Actions?: number;
 };
 const engine = new WebAssembly.Instance(
   new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))),
@@ -168,6 +182,8 @@ const skills = [
   "联防",
   "复议",
   "联署",
+  "市政改良",
+  "分进合击",
 ];
 const skillText = [
   "重置至多两支已横置的军队。",
@@ -179,6 +195,8 @@ const skillText = [
   "立即生成两支 1/1 民团。",
   "将场上一张政策移回持有者手中。",
   "本回合下一张事件结算后，生成两名 1/1 学生。",
+  "重置一座已横置的城市。若该城发动过能力，抽 1 张牌。重置不会增加发动次数。",
+  "战前发动。两支以上军队进攻同一目标时，这些军队本回合力量 +1，并获得铁蹄。",
 ];
 const archetypes = [
   "长驱直入",
@@ -190,6 +208,8 @@ const archetypes = [
   "乡团固守",
   "议会博弈",
   "讲坛风潮",
+  "粤人治粤",
+  "八桂合兵",
 ];
 const bios = [
   "步兵压阵，以火力突破防线",
@@ -201,85 +221,14 @@ const bios = [
   "集结乡勇，守住议会",
   "复议政策，稳固国会",
   "连发事件，动员学生",
+  "发展市政，调动粤军",
+  "分进合击，挥师北伐",
 ];
-const artId: Record<string, number | string> = {
-  陈济棠: "chen",
-  张宗昌: "zongchang",
-  曹锟: "cao",
-  张謇: "jian",
-  徐树铮: "xu",
-  蔡锷: "caie",
-  莫荣新: "mo",
-  康有为: "kang",
-  胡适: "hu",
-  袁世凯: "yuan",
-  林徽因: "lin",
-  蒋介石: "chiang",
-  胡汉民: "hanmin",
-  段祺瑞: "duan",
-  张作霖: "zhang",
-  唐继尧: "tang",
-  陆荣廷: "lu",
-  梁启超: "liang",
-  蔡元培: "cai",
-  安福俱乐部: 22,
-  东三省督军署: 23,
-  护国军政府: 24,
-  地方议会: 25,
-  国会: 26,
-  北京大学: 27,
-  警卫: 28,
-  参战军: 28,
-  卫戍营: 28,
-  临时拨款: 29,
-  奉军步兵: 30,
-  装甲车队: 31,
-  山地炮队: 32,
-  滇军劲旅: 33,
-  桂军巡防营: 34,
-  议会卫队: 35,
-  学生: 36,
-  公开讲演: 37,
-  号外: 36,
-  街头募捐: 37,
-  兵工厂: 23,
-  工兵: 1,
-  新编旅: 30,
-  民团: 34,
-  乡团公约: 25,
-  教育章程: 27,
-  侦骑: 4,
-  野战炮队: 5,
-  直系混成旅: 19,
-  敢死队: 6,
-  地方民团: 7,
-  上海商人: 17,
-  钱庄: 8,
-  招商募股: 8,
-  报社记者: 9,
-  筑路工程师: 10,
-  撤军: 11,
-  保定军校: 12,
-  革命党支部: 21,
-  上海总商会: 20,
-  临时约法: 13,
-  北洋步兵: 14,
-  侨界联络: 15,
-  黄兴: "huang",
-  宋教仁: "song",
-  孙文: "sun",
-  吴佩孚: "wu",
-  学员: 12,
-  护商队: 7,
-  穿插突击: 4,
-  严明军纪: 13,
-  全民动员: 19,
-  革命军: 6,
-  护国运动: 19,
-  护国军: 14,
-  民兵: 7,
-};
 const effects: Record<string, string> = {
+  广州市政厅:
+    "设施登场或发动城市能力时增长。2 点生成工兵，4 点起每个己方回合首次发动城市能力后获得 1 枚财富。",
+  广西省政府:
+    "传奇人物登场或合攻时增长。2 点生成学员，4 点起合攻时抽 1 张牌。每次进攻只结算一次。",
   安福俱乐部:
     "政策登场或组阁时增长。2 点生成 2/2 警卫，4 点起首张政策抽 1 张。",
   东三省督军署:
@@ -329,7 +278,6 @@ const effects: Record<string, string> = {
   穿插突击: "一支进攻单位本回合力量 +2，获得铁蹄",
   撤军: "将一个单位移回持有者手牌。衍生单位则直接离场。",
   严明军纪: "一个己方单位本回合获得保护",
-  宋教仁: "每回合首张政策结算后，抽一张并弃一张",
   民兵: "民兵衍生物",
   学员: "军校衍生物",
   护国军: "军队 · 衍生物",
@@ -386,84 +334,99 @@ function sprite(
   cols: number,
   rows: number,
   extra: string,
+  overlay = "",
 ) {
   const x = ((cell % cols) * 100) / (cols - 1),
     y = (Math.floor(cell / cols) * 100) / (rows - 1);
-  return `<span class="art ${extra}" style="background-image:url(web/art/${file}.webp);background-size:${cols * 100}% ${rows * 100}%;background-position:${x}% ${y}%"></span>`;
+  return `<span class="art ${extra}" style="background-image:url(web/art/${file}.webp);background-size:${cols * 100}% ${rows * 100}%;background-position:${x}% ${y}%">${overlay}</span>`;
 }
 function portrait(f: number, cls: string) {
+  if (f === 9) return sprite("yue", 0, 3, 2, cls);
+  if (f === 10) return sprite("newgui", 0, 3, 2, cls);
   return f < 3
     ? sprite("factions", f, 3, 2, cls)
     : sprite("leaders", f - 3, 3, 2, cls);
 }
-// Width and focal point in percent. Some archival photographs show a
-// standing figure. Keep the face clear of the status strip on a unit.
-const framing: Record<string, [number, number, number]> = {
-  chen: [100, 50, 32],
-  zongchang: [160, 40, 0],
-  yuan: [142, 50, 4],
-  jian: [105, 50, 0],
-  xu: [145, 47, 0],
-  caie: [225, 54, 0],
-  mo: [155, 50, 26],
-  kang: [155, 52, 0],
-  hu: [100, 45, 25],
-  lin: [110, 50, 13],
-  chiang: [184, 50, 14],
-  hanmin: [102, 50, 0],
-  sun: [150, 35, 0],
-  huang: [110, 50, 12],
-  song: [100, 50, 0],
-  wu: [142, 50, 6],
-  duan: [160, 50, 6],
-  zhang: [155, 50, 41],
-  tang: [115, 40, 0],
-  lu: [140, 50, 12],
-  liang: [110, 50, 0],
-  cai: [126, 50, 0],
-};
-// Replacement paintings for cities whose former tile had a different skyline.
-const cityArt = [
-  "西安",
-  "太原",
-  "长沙",
-  "佛山",
-  "柳州",
-  "襄阳",
-  "九江",
-  "镇江",
-  "南通",
-  "成都",
-  "扬州",
-  "贵阳",
-  "哈尔滨",
-  "蒙自",
-  "兰州",
-  "南昌",
-];
-const campaignArt = [
-  "北洋第三师",
-  "第一次直奉战争",
-  "大生纱厂",
-  "招商局船队",
-  "北伐誓师",
-  "讨逆军",
-  "西原借款",
-  "东北航空队",
-  "护国第一军",
-  "棉花坡之战",
-  "桂军第一师",
-  "百色缴械",
-  "重开国会",
-  "天坛宪草",
-  "商务印书馆",
-  "白话文运动",
-];
+// Artwork is indexed in reading order, one row per line. Blank cells are
+// unused parts of the original sheets or leader images used by portrait().
+const scenes = new Map<string, [string, number, number, number]>();
+function sheet(file: string, columns: number, names: string[]) {
+  names.forEach((name, index) => {
+    if (name) scenes.set(name, [file, index, columns, names.length / columns]);
+  });
+}
+
+// prettier-ignore
+sheet("cards", 4, [
+  "", "工兵", "", "",
+  "穿插突击", "野战炮队", "敢死队", "地方民团",
+  "钱庄", "报社记者", "筑路工程师", "撤军",
+  "保定军校", "临时约法", "北洋步兵", "侨界联络",
+]);
+// prettier-ignore
+sheet("factions", 3, [
+  "", "", "",
+  "直系混成旅", "上海总商会", "革命党支部",
+]);
+// prettier-ignore
+sheet("expansion", 4, [
+  "安福俱乐部", "兵工厂", "护国军政府", "地方议会",
+  "国会", "北京大学", "参战军", "临时拨款",
+  "奉军步兵", "装甲车队", "山地炮队", "滇军劲旅",
+  "桂军巡防营", "议会卫队", "号外", "公开讲演",
+]);
+// prettier-ignore
+sheet("campaign", 4, [
+  "北洋第三师", "第一次直奉战争", "大生纱厂", "招商局船队",
+  "北伐誓师", "讨逆军", "西原借款", "东北航空队",
+  "护国第一军", "棉花坡之战", "桂军第一师", "百色缴械",
+  "重开国会", "天坛宪草", "商务印书馆", "白话文运动",
+]);
+// prettier-ignore
+sheet("cities", 4, [
+  "西安", "太原", "长沙", "佛山",
+  "柳州", "襄阳", "九江", "镇江",
+  "南通", "成都", "扬州", "贵阳",
+  "哈尔滨", "蒙自", "兰州", "南昌",
+]);
+// prettier-ignore
+sheet("civic", 3, [
+  "上海商人", "街头募捐", "招商募股",
+  "学生", "教育章程", "乡团公约",
+]);
+// prettier-ignore
+sheet("oaths", 3, [
+  "严明军纪", "全民动员", "护国运动",
+  "东三省督军署", "侦骑", "学员",
+]);
+// prettier-ignore
+sheet("patrol", 2, [
+  "民兵", "护商队",
+  "民团", "警卫",
+]);
+// prettier-ignore
+sheet("columns", 2, [
+  "护国军", "革命军",
+  "卫戍营", "新编旅",
+]);
+// prettier-ignore
+sheet("yue", 3, [
+  "", "", "广州市政厅",
+  "粤军第一师", "海珠桥", "粤军回师",
+]);
+// prettier-ignore
+sheet("iron", 2, [
+  "", "",
+  "第四军", "汀泗桥之战",
+]);
+// prettier-ignore
+sheet("newgui", 3, [
+  "", "", "广西省政府",
+  "第七军", "广西大学", "龙潭之战",
+]);
 function art(n: string, extra = "") {
-  const campaign = campaignArt.indexOf(n);
-  if (campaign >= 0) return sprite("campaign", campaign, 4, 4, extra);
-  const city = cityArt.indexOf(n);
-  if (city >= 0) return sprite("cities", city, 4, 4, extra);
+  const tile = scenes.get(n);
+  if (tile) return sprite(...tile, extra);
   const site = cards.get(n)?.site;
   if (site != null)
     return sprite(
@@ -473,14 +436,17 @@ function art(n: string, extra = "") {
       4,
       extra,
     );
-  const id = artId[n] ?? 13;
-  if (typeof id === "string") {
-    const [width, x, y] = framing[id] ?? [100, 50, 22];
-    return `<span class="art historical ${extra}" style="background-image:url(web/art/${id}.jpg);background-size:${width}%;background-position:${x}% ${y}%"></span>`;
-  }
-  if (id >= 22) return sprite("expansion", id - 22, 4, 4, extra);
-  if (id >= 16) return sprite("factions", id - 16, 3, 2, extra);
-  return sprite("cards", id, 4, 4, extra);
+  const portrait = portraits[n];
+  if (portrait)
+    return sprite(
+      portrait.sheet,
+      portrait.tile,
+      portrait.columns,
+      2,
+      "illustration " + extra,
+      extra === "titled" ? legendTitle(n) : "",
+    );
+  return sprite("cards", 13, 4, 4, extra);
 }
 // Search and accessibility use plain text, never HTML or CSS class names.
 function description(n: string) {
@@ -505,7 +471,7 @@ function description(n: string) {
 function activeRule(name: string, text: string, limit = "", fee = "") {
   return `<p class="active-rule"><b>${icon("shine")}主动 · ${name}${cost(fee)}</b>${ruleIcons(text)}${limit ? `<small>${limit}</small>` : ""}</p>`;
 }
-function cardRules(n: string, unit?: Unit) {
+function cardRules(n: string, unit?: Unit, legendArmy = false) {
   const c = cards.get(n);
   const f = decks.findIndex((d) => d.name === n);
   if (f >= 0) return activeRule(skills[f], skillText[f], "每局限一次");
@@ -513,7 +479,8 @@ function cardRules(n: string, unit?: Unit) {
   const org = organization(n);
   if (org)
     return `<p>${ruleIcons(effects[n])}</p>${printedPowers(org)}<small>每个己方回合限一次 · 影响力归零时解散</small>`;
-  const rule = c?.rule || effects[n],
+  const rule =
+      legendArmy && c ? c.rule.replace(/^军队。?/, "") : c?.rule || effects[n],
     a = c?.ability,
     alt = c?.alternative;
   return (
@@ -548,8 +515,22 @@ let selected = 0,
   lesson: number | null = null,
   timer = 0,
   messageTimer = 0;
-const key = "roc-match-v7";
-let useAlternate = false;
+const matchVersion = 9;
+const key = "roc-match-v" + matchVersion;
+// A player's saved list is the first choice for its own faction. Switching
+// between theme decks never changes a saved list or a different faction.
+const rosters = decks.map((_, f) => f);
+const opponents = decks.flatMap((d, f) => [
+  { f, id: f, name: d.name },
+  ...d.variants.map((v) => ({ f, id: v.id, name: d.name + " · " + v.name })),
+]);
+function loadout(f: number) {
+  return decks[f].variants.find((v) => v.id === rosters[f]);
+}
+function randomOpponent(f: number, seed: number) {
+  const choices = opponents.filter((d) => d.f !== f);
+  return choices[seed % choices.length].id;
+}
 function load<T>(key: string): T | null {
   try {
     return JSON.parse(localStorage.getItem(key) || "null");
@@ -560,15 +541,19 @@ function load<T>(key: string): T | null {
 // A finished match writes null. Never resurrect an older game then.
 function previousMatch() {
   try {
-    for (const version of [7, 6, 5]) {
+    for (const version of [matchVersion, 8, 7, 6, 5]) {
       const slot = "roc-match-v" + version;
-      if (localStorage.getItem(slot) !== null)
-        return { version, match: load<Save>(slot) };
+      if (localStorage.getItem(slot) === null) continue;
+      const match = load<Save>(slot);
+      // Presets list home factions first, then variants. Keep each opponent
+      // from before the two new home factions were inserted.
+      if (match && version < 8 && match.enemy >= 9) match.enemy += 2;
+      return { version, match };
     }
   } catch {
     /* Private browsing may prohibit storage. */
   }
-  return { version: 7, match: null };
+  return { version: matchVersion, match: null };
 }
 const previous = previousMatch();
 let saved = previous.match;
@@ -619,7 +604,8 @@ function header() {
 }
 function deckFor(f: number) {
   const d = decks[f];
-  if (d.alternate && useAlternate) return d.alternate.slice();
+  const variant = loadout(f);
+  if (variant) return variant.counts.slice();
   const old = load<number[]>("roc-pool-v3-" + f);
   const named =
     load<Record<string, number>>("roc-pool-v4-" + f) ??
@@ -676,12 +662,12 @@ function lobby() {
           '<span class="tick">' +
           icon("check") +
           '</span><span class="info"><span class="style">' +
-          (d.alternate && useAlternate ? "粤军北伐" : archetypes[f]) +
+          (loadout(f)?.name ?? archetypes[f]) +
           '</span><span class="title">' +
           d.name +
           cost(colors(f)) +
           '</span><span class="desc">' +
-          (d.alternate && useAlternate ? "经营城市，以实业支援北伐" : bios[f]) +
+          (loadout(f)?.summary ?? bios[f]) +
           "</span></span></button>",
       )
       .join("") +
@@ -690,16 +676,10 @@ function lobby() {
     '</div><div class="actions">' +
     btn("edit", icon("cards") + "编辑牌组") +
     '<label>对手 <select aria-label="选择电脑对手" id="foe">' +
-    ["随机派系", ...decks.map((d) => d.name), "革命派 · 粤军北伐"]
+    [{ id: -1, name: "随机对手" }, ...opponents]
       .map(
-        (d, i) =>
-          '<option value="' +
-          (i - 1) +
-          '" ' +
-          (foe === i - 1 ? "selected" : "") +
-          ">" +
-          d +
-          "</option>",
+        ({ id, name }) =>
+          `<option value="${id}" ${foe === id ? "selected" : ""}>${name}</option>`,
       )
       .join("") +
     "</select></label>" +
@@ -750,6 +730,7 @@ function matchesFilter(c: Card, i: number) {
     return [
       c.name,
       c.affiliation,
+      portraits[c.name]?.title ?? "",
       c.cost,
       searchableRules(c.name),
       landmarks[c.name] ?? "",
@@ -784,7 +765,7 @@ function editor() {
           ),
         )
         .join("") +
-      '<input type="search" id="buildSearch" placeholder="搜全牌池 · 牌名、地标、技能" aria-label="在本派牌池搜索牌名、地标或技能" autocomplete="off"></div>' +
+      '<input type="search" id="buildSearch" placeholder="搜牌名、称号、地标、技能" aria-label="在本派牌池搜索牌名、称号、地标或技能" autocomplete="off"></div>' +
       '<div class="editor" id="buildCards"></div>' +
       '<div class="editorBottom"><small>' +
       "城市 " +
@@ -794,8 +775,11 @@ function editor() {
       " / 3　" +
       shortages(d) +
       '</small><div class="actions">' +
-      btn("defaults", d.alternate ? "革命再起" : "恢复预组") +
-      (d.alternate ? btn("loadAlternate", "粤军北伐") : "") +
+      (d.variants.length
+        ? `<select id="template" aria-label="套用预组"><option value="" selected disabled>套用预组</option>
+        <option value="${selected}">${archetypes[selected]}</option>
+        ${d.variants.map((v) => `<option value="${v.id}">${v.name}</option>`).join("")}</select>`
+        : btn("defaults", "恢复预组")) +
       btn(
         "saveDeck",
         n === 40 ? "保存牌组" : "需要 40 张",
@@ -805,6 +789,15 @@ function editor() {
       "</div></div>",
     true,
   );
+  const template = dialog.querySelector<HTMLSelectElement>("#template");
+  if (template)
+    template.onchange = () => {
+      const v = d.variants.find((v) => v.id === Number(template.value));
+      editing = v ? v.counts.slice() : d.cards.map((c) => c.n);
+      buildTerm = "";
+      filter = 0;
+      editor();
+    };
   const input = $("buildSearch") as HTMLInputElement;
   input.value = buildTerm;
   const showCards = () => {
@@ -864,7 +857,8 @@ const wealthRules = `<p>${wealthTip}</p>
    <p>己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合靠花费财富最多增加 2 点。组织技能的 ＋1 另计。对方回合花费财富不会增加影响力。</p>
    <p>发动领袖技能时可自由选择财富用量。例如孙文的「号召革命」要 ${cost("2红")}，能用三座城市（至少一座产红）、两座城市和一枚财富，也可以只花三枚财富。</p>
    <h3>怎样获得</h3>
-   <p>横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。</p>`;
+   <p>横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。</p>
+   <p>有些技能的效果取决于如何支付。宋子文的「中央银行」全用城市支付能积攒 3 枚财富，花费至少 1 枚财富则改为抽牌。</p>`;
 
 function help() {
   modal(
@@ -888,71 +882,14 @@ function help() {
       <p>系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。</p>` +
       keywordGuide() +
       "<h3>发展路线</h3><p>每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。</p>" +
-      `<h3>领袖演练</h3><p>选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。</p><h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。</p><h3>动员、筹备与增援</h3><p>动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。</p><h3>城市能力</h3><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。每回合限一座，每座整局一次。打勾表示能力已用，之后仍可照常产色。已横置的地要重置后才能发动能力。</p>` +
-      "<h3>卡牌图鉴</h3><p>点按卡牌查看规则与背景。可按牌名、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。</p>" +
+      `<h3>领袖演练</h3><p>选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。</p><h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。</p><h3>动员、筹备与增援</h3><p>动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。</p><h3>城市能力</h3><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。通常每回合可发动一座，每座整局一次。陈炯明在场时可发动两座不同的城市。用「民选县长」选定的城市盖有「自治」印，能力每个己方回合可用一次，陈炯明离场后仍保留。打勾表示次数已用，重置后仍可产色。已横置的地要重置后才能发动能力。</p>` +
+      "<h3>卡牌图鉴</h3><p>点按卡牌查看规则与背景。传奇人物的竖签写有别称或代表性职衔。可按牌名、称号、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。</p>" +
       btn("album", icon("cards") + "打开图鉴") +
       "<h3>财富怎么用</h3>" +
       wealthRules +
-      "<h3>进攻与阻挡</h3><p>亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。</p><h3>即时回应与分配伤害</h3><p>完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。</p><p>回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。</p><h3>美术来源</h3><p>派系代表与场景为原创生成插画，人物牌使用 Wikimedia Commons 的历史照片。" +
-      [
-        "Sun_Yat-sen_1924_Guangzhou",
-        "Huang_Xing",
-        "Sung_Chiao-jen",
-        "Wu_Peifu",
-        "Duan_Qirui",
-        "Zhang_Zuolin",
-        "Tang_Jiyao",
-        "Lu_Rongting",
-        "Liang_Qichao2",
-        "Cai_Yuanpei8",
-        "Chen_Jitang2",
-        "Zhang_Zongchang5_(cropped)",
-        "Yuan_Shikai_in_uniform",
-        "Cao_Kun",
-        "Zhang_Jian",
-        "1925_Xu_Shuzheng",
-        "Cai_E4",
-        "莫荣新",
-        "Kang_Yu-wei_cph.3a45114",
-        "Hu_Shih",
-        "Lin_Huiyin_portrait",
-        "Chiang_Kai-shek_when_he_was_Commandant_of_Whampoa_Academy_%28May%2C_12%2C_1924%29",
-        "胡展堂",
-      ]
-        .map(
-          (s, i) =>
-            '<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:' +
-            s +
-            '.jpg">' +
-            [
-              "孙文",
-              "黄兴",
-              "宋教仁",
-              "吴佩孚",
-              "段祺瑞",
-              "张作霖",
-              "唐继尧",
-              "陆荣廷",
-              "梁启超",
-              "蔡元培",
-              "陈济棠",
-              "张宗昌",
-              "袁世凯",
-              "曹锟",
-              "张謇",
-              "徐树铮",
-              "蔡锷",
-              "莫荣新",
-              "康有为",
-              "胡适",
-              "林徽因",
-              "蒋介石",
-              "胡汉民",
-            ][i] +
-            "</a>",
-        )
-        .join(" · ") +
-      '</p><p>徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可使用，游戏用样式适配画框。</p>',
+      "<h3>进攻与阻挡</h3><p>亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。</p><h3>即时回应与分配伤害</h3><p>完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。</p><p>回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。</p><h3>美术来源</h3><p>卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。" +
+      portraitCredits() +
+      '</p><p>徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可使用，插画参考原照重新绘制。</p>',
   );
 }
 function start(resume: boolean) {
@@ -961,10 +898,7 @@ function start(resume: boolean) {
     ? { ...saved!, actions: [] }
     : {
         f: selected,
-        enemy:
-          foe < 0
-            ? (selected + 1 + (seed % (decks.length - 1))) % decks.length
-            : foe,
+        enemy: foe < 0 ? randomOpponent(selected, seed) : foe,
         seed,
         cards: deckFor(selected),
         actions: [],
@@ -974,18 +908,36 @@ function start(resume: boolean) {
     next.cards.forEach((n, k) => engine.copies(next.f, k, n));
     g = read(engine.start(next.f, next.enemy, next.seed));
     if (resume) {
-      for (const index of saved!.actions) {
+      const version =
+        saved === previous.match ? previous.version : matchVersion;
+      const oldCount =
+        version < 9 ? saved!.actions.length : (saved!.v8Actions ?? 0);
+      if (oldCount) g = read(engine.replay_v8(true));
+      for (const [n, action] of saved!.actions.entries()) {
+        // 陈炯明 was already in the old pool, but did not yet have a
+        // paid action. Re-index only the old moves in a legacy replay.
+        let index = action;
+        if (version < 8) {
+          const old = g.moves.filter(
+            (m) =>
+              m.k !== "activate" ||
+              !g.p[g.actor].units.some(
+                (u) => u.id === m.a && u.name === "陈炯明",
+              ),
+          );
+          index = g.moves.indexOf(old[action]);
+        }
         next.actions.push(index);
         g = read(engine.step(index));
         // Previously a single blocker always took lethal and all overflow
         // went to the objective. Replay that exact default in old matches.
-        if (
-          previous.version === 5 &&
-          saved === previous.match &&
-          g.phase === "Assign"
-        ) {
+        if (version === 5 && g.phase === "Assign") {
           next.actions.push(g.best);
           g = read(engine.step(g.best));
+        }
+        if (n + 1 === oldCount) {
+          next.v8Actions = next.actions.length;
+          g = read(engine.replay_v8(false));
         }
       }
     }
@@ -1058,6 +1010,24 @@ function available(kind: string, a?: number) {
   return g.actor === 0 && g.winner === 2
     ? g.moves.filter((m) => m.k === kind && (a === undefined || m.a === a))
     : [];
+}
+function skillHint(p: Player) {
+  if (p.pending === "分进合击")
+    return "将至少两支军队派往同一目标，确认进攻时生效。";
+  if (p.pending) return "等待本回合的下一张对应牌。";
+  if (p.skill) return "本局已用。";
+  if (p.f === 9 && !p.lands.some(([, tapped]) => tapped))
+    return "先横置一座城市来支付费用或发动城市能力。";
+  if (p.f === 10) return "战前主阶段需要两支可进攻的军队。";
+  return "请在己方主阶段满足发动条件。";
+}
+function attackHint(p: Player) {
+  if (p.f !== 10 && !p.units.some((u) => u.name === "第七军"))
+    return hints.Attack;
+  const armies = p.units.filter((u) => u.army && u.aim);
+  if (armies.some((u) => armies.some((v) => u !== v && v.aim === u.aim)))
+    return "已形成合攻，力量已计入加成。";
+  return "两支军队进攻同一目标可合攻。";
 }
 function command(m: Move, label = m.label, cls = "") {
   return btn("do:" + g.moves.indexOf(m), label, cls);
@@ -1207,7 +1177,7 @@ function troops(i: number) {
                     : "就绪";
             return btn(
               "unit:" + u.id,
-              art(u.name) +
+              art(u.name, "titled") +
                 keywordRow(u.keywords, true, u) +
                 '<span class="unit-tag">' +
                 (skill ? skillBadge(u) : "#" + u.id + " " + label) +
@@ -1243,7 +1213,7 @@ function troops(i: number) {
 function cardBody(n: string, index: number) {
   const c = cards.get(n);
   return (
-    art(n) +
+    art(n, "titled") +
     '<span class="card-title">' +
     n +
     '</span><span class="type">' +
@@ -1307,7 +1277,7 @@ function hand() {
             ? "拖至目标单位"
             : moves[0].label
           : unavailableReason(k);
-        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${cards.get(n)?.land ? "" : "费用 " + g.p[0].fees[k] + " · "}${description(n)} · ${note}">
+        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${portraits[n] ? portraits[n].title + " · " : ""}${cards.get(n)?.land ? "" : "费用 " + g.p[0].fees[k] + " · "}${description(n)} · ${note}">
           ${cardBody(n, k)}
           ${exchange ? '<span class="swap">换掉</span>' : ""}
           ${!moves.length ? '<span class="locked">' + icon("lock") + "</span>" : ""}
@@ -1378,7 +1348,9 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
                   ? "暂无可出手牌"
                   : g.phase === "Block"
                     ? guardHint()
-                    : hints[g.phase];
+                    : g.phase === "Attack"
+                      ? attackHint(p)
+                      : hints[g.phase];
   const log = g.log.slice(-6).reverse().map(logText);
   const body =
     '<div class="battlefield">' +
@@ -1493,7 +1465,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     return;
   }
   if (change && g.revealed !== null) {
-    showReport(g.revealed);
+    showReport(g.revealed.source, g.revealed.hand);
     return;
   }
   if (change && g.draws.length) {
@@ -1505,7 +1477,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
   }
   scheduleAI();
 }
-function showReport(hand: string[]) {
+function showReport(source: string, hand: string[]) {
   const picture = (n: string) =>
     `<button class="report-card" data-do="album:${n}" aria-label="查看《${n}》">${art(n)}</button>`;
   const draws = g.draws
@@ -1523,7 +1495,7 @@ function showReport(hand: string[]) {
     )
     .join("");
   modal(
-    "报社记者 · 登场",
+    source + " · 登场",
     `<div class="dispatch">${draws}<h3>对方手牌 · ${hand.length} 张</h3>
     ${hand.length ? "<ul>" + list + "</ul>" : "<p>对方没有手牌。</p>"}
     <div class="actions">${btn("close", "继续对战", "primary")}</div></div>`,
@@ -1580,7 +1552,7 @@ function result() {
   );
 }
 function inspect(n: string, body: string, controls = "") {
-  return `<div class="inspect">${art(n)}<div>${body}</div></div>${controls}${inscription(n)}`;
+  return `<div class="inspect">${art(n, "titled")}<div>${body}</div></div>${controls}${inscription(n)}`;
 }
 function paymentList(plan: Payment) {
   return [
@@ -1718,7 +1690,7 @@ function act(action: string) {
         .forEach((b, j) => b.setAttribute("aria-pressed", String(j === k)));
       break;
     case "roster":
-      useAlternate = k === 1;
+      rosters[selected] = k;
       lobby();
       break;
     case "routes":
@@ -1754,11 +1726,6 @@ function act(action: string) {
       editing = decks[selected].cards.map((c) => c.n);
       editor();
       break;
-    case "loadAlternate":
-      if (decks[selected].alternate)
-        editing = decks[selected].alternate!.slice();
-      editor();
-      break;
     case "saveDeck":
       if (
         editing.reduce((a, b) => a + b, 0) !== 40 ||
@@ -1771,7 +1738,7 @@ function act(action: string) {
           decks[selected].cards.map((c, i) => [c.name, editing[i]]),
         ),
       );
-      useAlternate = false;
+      rosters[selected] = selected;
       dialog.close();
       lobby();
       toast("已保存 " + decks[selected].name + " 牌组");
@@ -1801,9 +1768,10 @@ function act(action: string) {
       if (!save) return;
       const counts = save.cards;
       selected = save.f;
-      useAlternate = !!decks[selected].alternate?.every(
-        (n, i) => counts[i] === n,
-      );
+      rosters[selected] =
+        decks[selected].variants.find((v) =>
+          v.counts.every((n, i) => (counts[i] ?? 0) === n),
+        )?.id ?? selected;
       foe = save.enemy;
       start(false);
       break;
@@ -1863,13 +1831,7 @@ function act(action: string) {
             : "") +
           (available("skill").length
             ? ""
-            : "<p>" +
-              (g.p[0].pending
-                ? "等待本回合的下一张对应牌。"
-                : g.p[0].skill
-                  ? "本局已用。"
-                  : "请在己方主阶段满足发动条件。") +
-              "</p>") +
+            : "<p>" + skillHint(g.p[0]) + "</p>") +
           inscription(decks[g.p[0].f].name) +
           '<div class="skill-options">' +
           available("skill")
@@ -1918,12 +1880,13 @@ function showLinkedPage() {
   }
   const deck = params.get("deck");
   if (menu && deck) {
-    const f = decks.findIndex((d) =>
-      deck === "expedition" ? !!d.alternate : d.name === deck,
+    const variant = (v: Variant) => v.slug === deck || v.name === deck;
+    const f = decks.findIndex(
+      (d) => d.name === deck || d.variants.some(variant),
     );
     if (f >= 0) {
       selected = f;
-      useAlternate = deck === "expedition";
+      rosters[f] = decks[f].variants.find(variant)?.id ?? f;
       album.close();
       lobby();
     }

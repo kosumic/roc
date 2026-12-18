@@ -1,0 +1,452 @@
+/* The large printed card is used in the gallery and the in-game preview. */
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-display: swap;
+  src: url(fonts/card-names.woff2) format("woff2");
+}
+/* The main brush face lacks 竑 in 黄绍竑. Keep its fallback offline too. */
+@font-face {
+  font-family: "LXGW WenKai TC";
+  font-display: swap;
+  src: url(fonts/wenkai.woff2) format("woff2");
+  unicode-range: U+7AD1;
+}
+:root {
+  --lettering:
+    "Ma Shan Zheng", "LXGW WenKai TC", "Kaiti SC", "KaiTi", var(--serif);
+  --rice-paper:
+    url(art/fibres.svg), linear-gradient(117deg, #f2e4c4, #faf2da 52%, #ebdbb8);
+}
+.print-card {
+  --dye: #433524;
+  width: min(100%, clamp(320px, 44dvh, 390px));
+  height: min(100%, clamp(490px, 71dvh, 622px));
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  position: relative;
+  isolation: isolate;
+  color: #261f18;
+  text-align: left;
+  background: var(--dye);
+  border-radius: 5px;
+  box-shadow:
+    0 1px 1px 1px #0b0907,
+    0 12px 24px #0007;
+}
+[data-ink="绿"] {
+  --dye: #183c32;
+}
+[data-ink="红"] {
+  --dye: #5b211a;
+}
+[data-ink="蓝"] {
+  --dye: #133044;
+}
+[data-ink="白"] {
+  --dye: #513d29;
+}
+[data-ink="黑"] {
+  --dye: #252331;
+}
+.print-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-image: url(art/keyline.svg) 42 / 33px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #29170485);
+}
+.print-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: 1 1 auto;
+  min-height: clamp(150px, 24dvh, 218px);
+  container: scene / size;
+  overflow: hidden;
+  color: #fff4d2;
+  background: var(--dye);
+}
+/* Keep the footnote and border together when the smallest screens
+   need to scroll a card with three separate influence abilities. */
+#plate .print-card {
+  min-height: min-content;
+}
+#plate .print-art {
+  aspect-ratio: auto;
+}
+.print-art > .art {
+  position: absolute;
+  width: max(100cqw, 100cqh);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.print-art .illustration {
+  top: 38%;
+  transform: translate(-50%, -38%);
+}
+.print-name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: end;
+  padding: 0 5cqw 3.5cqw;
+  background:
+    linear-gradient(0deg, var(--dye), transparent 27%),
+    linear-gradient(0deg, #0d0c09 2%, #0e0a07b5 15%, transparent 36%);
+  text-shadow:
+    0 2px 4px #070503,
+    0 0 10px #08040288;
+}
+.print-name h3 {
+  font: 400 min(12.6cqw, 18.5cqh, calc(86cqw / var(--letters))) / 1.15
+    var(--lettering);
+  color: #fff8db;
+  white-space: nowrap;
+  margin: 0 0 1cqw -0.03em;
+}
+.print-name b {
+  font: 600 min(4cqw, 6.2cqh) / 1.35 var(--serif);
+  letter-spacing: 0.075em;
+  color: #ffdda0;
+}
+.print-name strong {
+  position: absolute;
+  right: 3.2cqw;
+  bottom: 3cqw;
+  display: grid;
+  place-items: center;
+  width: 24cqw;
+  aspect-ratio: 94 / 50;
+  background: url(art/crest.svg) center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px #140f0c80);
+  color: #fff2c5;
+  font:
+    700 6cqw/1 Georgia,
+    var(--serif);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.03em;
+}
+.print-name .cost {
+  z-index: 1;
+  position: absolute;
+  top: 5.4cqw;
+  right: 5.4cqw;
+  gap: 1cqw;
+}
+.print-name .cost i {
+  width: 7.3cqw;
+  height: 7.3cqw;
+  font-size: 4.6cqw;
+  box-shadow:
+    inset 0 1px 3px #fff5,
+    inset 0 -2px 3px #1809064d,
+    0 0 0 1px #241b13,
+    0 0 0 2px #f2cf8d,
+    0 2px 6px 2px #170e07a3;
+}
+.print-copy {
+  position: relative;
+  flex: none;
+  padding: 13px 19px 16px;
+  background: var(--rice-paper);
+  border-top: 2px solid #bb9658;
+  box-shadow: inset 0 0 28px #94613323;
+}
+.print-copy::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--dye);
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow:
+    0 0 0 1px #e4c28a,
+    -5px 5px 0 -2px #bd9553,
+    5px -5px 0 -2px #bd9553;
+}
+.print-effect {
+  font:
+    400 15px/1.55 system-ui,
+    sans-serif;
+  text-wrap: pretty;
+}
+/* Compact colophon. The complete text stays on the face and the credit
+   remains accessible on the source link and in the enlarged view. */
+.print-card .inscription {
+  display: block;
+  border-color: #9778496b;
+  color: #604632;
+  margin: 7px 0 0;
+  padding: 6px 0 0;
+  font: 500 12px/1.46 var(--serif);
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
+.print-card .inscription .seal {
+  writing-mode: horizontal-tb;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  padding: 1px 4px;
+  vertical-align: 0.06em;
+  line-height: 1.35;
+  border: 0;
+  transform: rotate(-2deg);
+  margin: 0 2px 0 0;
+}
+.print-card .inscription div,
+.print-card .inscription small {
+  display: inline;
+}
+.print-card .inscription small {
+  margin: 0 0 0 0.5em;
+  font-size: 11px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.print-card small,
+.print-card a {
+  color: #763a24;
+}
+.print-card .inscription a {
+  color: #723317;
+  text-decoration: underline;
+  text-decoration-color: #88492255;
+  text-underline-offset: 3px;
+}
+.view-art {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  cursor: zoom-in;
+  border: none;
+  background: none;
+}
+.view-art:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .view-art:hover {
+    background: linear-gradient(138deg, #ffe6ad20, transparent 45%);
+  }
+}
+@media (max-height: 775px), (max-width: 680px) {
+  .print-copy {
+    padding: 10px 14px 12px;
+  }
+  .print-effect {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+@media (max-height: 555px) and (min-width: 535px) {
+  #plate .print-card {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: min(40%, 55dvh) minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
+  }
+  #plate .print-art {
+    min-height: 0;
+  }
+  #plate .print-copy {
+    border: 0;
+    border-left: 2px solid #bb9658;
+    align-content: center;
+  }
+  #plate .print-copy::before {
+    display: none;
+  }
+  #plate .print-name b {
+    font-size: min(4.45cqw, 6cqh);
+  }
+}
+@media (max-height: 655px) and (max-width: 534px), (max-height: 405px) {
+  #plate .print-copy {
+    padding: 7px 10px 9px;
+  }
+  #plate .print-effect {
+    line-height: 1.36;
+  }
+  #plate .active-rule {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  #plate .inscription {
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+}
+@media (min-width: 535px) and (max-height: 405px) {
+  #plate .active-rule b {
+    display: inline-flex;
+    margin-right: 7px;
+  }
+  #plate .print-card {
+    grid-template-columns: min(35%, 52dvh) minmax(0, 1fr);
+  }
+}
+.hover-preview .print-card {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  padding: 5px;
+}
+.hover-preview .print-card::after {
+  border-image-width: 25px;
+}
+.hover-preview .print-art {
+  min-height: 110px;
+}
+.hover-preview .print-copy {
+  padding: 8px 10px 10px;
+}
+.hover-preview .print-effect {
+  font-size: 13px;
+  line-height: 1.34;
+}
+.hover-preview .active-rule small {
+  font-size: 11px;
+}
+.hover-preview .inscription {
+  padding-top: 4px;
+  margin-top: 4px;
+  font-size: 11.5px;
+}
+
+/* Red bookplate. Keep it above the image yet clear of the hero's name. */
+.print-art .legend-rail {
+  /* Leave the name and type clear even when long rules shorten the art. */
+  bottom: clamp(29%, 25cqw, 35%);
+}
+.print-art .legend-title {
+  top: 7cqh;
+  left: 5.25cqw;
+  padding: 0.74em 0.38em;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  line-height: 1.06;
+  font-size: min(5.1cqw, calc((83cqh - 2px) / (var(--letters) * 1.16 + 1.48)));
+  color: #ffe6a8;
+  border-color: #542314;
+  outline-offset: -4px;
+  background:
+    url(art/fibres.svg), linear-gradient(90deg, #742219, #a63322 55%, #7f2117);
+  box-shadow:
+    inset 0 0 0 1px #efcf86,
+    0 1px 5px #250e06ad;
+}
+
+/* On short tables the preview can borrow 12px of the 18px column gap
+   and 24px of the outside margin. It stays clear of the battlefield. */
+@container preview (max-height: 460px) {
+  .hover-preview .print-card {
+    width: calc(100% + 36px);
+    left: 6px;
+  }
+  .hover-preview .print-card:has(.printed-powers) .print-art {
+    min-height: 60px;
+  }
+  .hover-preview .printed-powers {
+    gap: 2px;
+    margin: 3px 0 1px;
+  }
+  .hover-preview .printed-powers > span {
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .hover-preview .print-effect:has(.printed-powers) {
+    line-height: 1.28;
+  }
+}
+@container scene (min-aspect-ratio: 1.65/1) {
+  .hover-preview .legendary .print-name {
+    padding-left: 18cqw;
+  }
+  .hover-preview .legend-rail {
+    bottom: 4px;
+  }
+  .hover-preview .print-name b {
+    font-size: 10.5px;
+  }
+}
+@container scene (min-aspect-ratio: 2.5/1) {
+  .hover-preview .print-card:has(.printed-powers) .print-name {
+    background: linear-gradient(90deg, #0b0906dd, transparent);
+    padding-bottom: 6px;
+  }
+  .hover-preview .print-card:has(.printed-powers) h3 {
+    font-size: min(24px, calc(60cqw / var(--letters)));
+  }
+}
+
+#artwork {
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 95dvh;
+  padding: 16px 22px 20px;
+  background: #111b1c;
+  color: var(--pale);
+  overscroll-behavior: contain;
+}
+#artNote {
+  max-width: min(86vw, 76ch);
+  margin: auto;
+}
+#artNote .inscription {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+#artwork .top {
+  margin-bottom: 12px;
+}
+#artName {
+  font-size: 19px;
+}
+.artwork-body {
+  display: flex;
+  gap: 20px;
+}
+.artwork-body figure {
+  margin: 0;
+  text-align: center;
+}
+.artwork-body :is(.art, img) {
+  display: block;
+  margin-inline: auto;
+  object-fit: contain;
+  width: min(86vw, 70dvh, 630px);
+  aspect-ratio: 1;
+  background-color: #101615;
+}
+.artwork-body:has(img) :is(.art, img) {
+  width: min(43vw, 69dvh, 630px);
+}
+.artwork-body figcaption {
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 14px;
+}
+@media (max-width: 660px) and (orientation: portrait) {
+  #artwork {
+    padding: 10px;
+  }
+  .artwork-body {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .artwork-body:has(img) :is(.art, img) {
+    width: min(86vw, max(235px, 32dvh));
+  }
+}

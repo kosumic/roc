@@ -298,6 +298,20 @@ function feedback(
     );
     if (commit)
       burst(center(app.querySelector(player(actor) + " .route-chip")!), 85);
+    if (move.city !== undefined) {
+      const seal = app.querySelector(
+        `[data-do="land:${actor}:${move.city}"] .county-seal`,
+      );
+      if (seal && motionOn())
+        seal.animate(
+          [
+            { transform: "scale(1.8) rotate(-12deg)", opacity: 0 },
+            { transform: "scale(.9)", opacity: 1, offset: 0.65 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 320, easing: "ease-out" },
+        );
+    }
   }
   for (let i = 0; i < 2; i++) {
     const old = before.p[i],

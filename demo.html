@@ -95,6 +95,7 @@ header small{letter-spacing:.12em;margin-left:auto}
 nav{margin-left:auto;display:flex;gap:6px}
 #revolution .portrait{display:flex;align-items:center;gap:23px;padding:20px;background:var(--paper);border-block:1px solid var(--line)}
 .sun{width:104px;flex:none;color:#233e60}
+#revolution .legend-title{flex:none;align-self:flex-start;writing-mode:vertical-rl;letter-spacing:.15em;font-weight:bold;background:#8b2c1d;color:#fff1c7;outline:1px solid #eac585;outline-offset:-3px;padding:10px 4px 8px;margin-right:-12px}
 .titleline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
 .titleline h2{font-size:25px}
 .titleline em{margin-left:auto}
@@ -154,7 +155,9 @@ details p{margin-top:8px}
 .caption span{color:var(--red);font-size:12px;letter-spacing:.05em;margin-right:7px;white-space:nowrap}
 .caption a{color:var(--red);font:13px/1.5 var(--serif);text-underline-offset:3px}
 .caption a:before{content:"　"}
-article .caption{font-size:14px}
+.caption.footnote{margin-top:5px;padding-top:4px;font-size:12px;line-height:1.46}
+.footnote span,.footnote a{font-size:11px;white-space:nowrap}
+.footnote a:before{content:" ";margin-left:.25em}
 .compact-notes{display:none}
 .reveal{animation:ink .28s ease-out}
 @keyframes ink{from{opacity:.2;transform:translateY(4px)}}
@@ -255,6 +258,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 </div>
 <p class="warning"><em>你执掌革命派。</em> 对方统治力 9 点。把支部推到 7 点，下回合发动「各省响应」进攻。额外挑战是让孙文安全回手。</p>
 <div class="portrait">
+<span class="legend-title">国父</span>
 <svg class="sun" viewBox="-60 -60 120 120" aria-hidden="true">
 <defs><path id="ray" d="M-6-30L0-52L6-30Z" fill="currentColor"/></defs>
 <circle r="58" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -428,16 +432,17 @@ function soundLabel(){
 el('audio').onclick=()=>{audio.toggle();soundLabel()};
 soundLabel();
 const notes={"孙文":{"kind":"原文","text":"天下为公","credit":"孙文手书，语出《礼记·礼运》","url":"https://www.chnmuseum.cn/zp/zpml/gmww/202112/t20211209_252943.shtml"},"上海总商会":{"kind":"史事","text":"1912 年 2 月，上海商务总会与上海商务公所合为一会，取名上海总商会。","credit":"上海市档案馆 · 上海总商会全宗","url":"https://www.shda.gov.cn/daly/gczn/202509/t20250919_74644.html"},"革命党支部":{"kind":"史事","text":"1906 年，孙文在新加坡成立同盟会分会。副会长张永福把自己的晚晴园借给孙文居住、议事。","credit":"孙中山故居纪念馆 · 张永福","url":"https://sunyat-sen.org/portal/article/index.html?cid=23&id=25139"},"北洋步兵":{"kind":"史事","text":"1895 年，袁世凯在天津小站编练新建陆军。三年后，步队有了随营武备学堂。","credit":"湖北省文旅厅 · 刘承恩","url":"https://wlt.hubei.gov.cn/bmdt/ztzl/zshb/201912/t20191226_1799607.shtml"},"野战炮队":{"kind":"史事","text":"武昌起义时，南湖炮队从中和门进城，在蛇山等高处架起火炮，炮轰湖广总督署。","credit":"广东省档案馆 · 武昌首义旧影","url":"https://da.gd.gov.cn/portal_home/archives/viewImg/4217"},"直系混成旅":{"kind":"史事","text":"1918 年，冯玉祥率北洋第十六混成旅进驻常德。两年后直皖战争爆发，部队从常德开拔。","credit":"常德市政协 · 冯玉祥在常德","url":"https://www.cdzx.gov.cn/sqmy/content_525420"},"上海商人":{"kind":"史事","text":"1919 年 6 月 5 日，郑孝胥从上海大马路走到十六铺。他在当天的日记里记下了南北两市的罢市。","credit":"郑孝胥日记 · 1919 年 6 月 5 日","url":"https://wxs.sass.org.cn/2023/0523/c6911a542761/page.htm"},"革命军":{"kind":"原文","text":"革命者，世界之公理也。","credit":"邹容《革命军》","url":"https://dfz.cq.gov.cn/zqlswh/rwby_417819/202607/t20260724_15852172.html"},"穿插突击":{"kind":"原文","text":"攻其无备，出其不意。","credit":"《孙子兵法·始计》","url":"https://zh.wikisource.org/zh/%E5%AD%AB%E5%AD%90_%28%E5%9B%9B%E5%BA%AB%E5%85%A8%E6%9B%B8%E6%9C%AC%29"},"严明军纪":{"kind":"原文","text":"冻死不拆屋，饿死不掳掠。","credit":"岳家军军号 · 《续资治通鉴》卷一二四","url":"https://zh.wikisource.org/wiki/%E7%BA%8C%E8%B3%87%E6%B2%BB%E9%80%9A%E9%91%91/%E5%8D%B7124"},"撤军":{"kind":"史事","text":"1920 年，吴佩孚从衡阳撤兵北上。第三师经过武汉时，当地学生和报界前来欢迎。","credit":"湖南省文史研究馆 · 吴佩孚在湖南主和撤防","url":"https://css.hunan.gov.cn/css/tslm/hxws/wssy/201902/wssw_23mgce/202302/t20230222_29253535.html"},"临时约法":{"kind":"原文","text":"中华民国之主权属于国民全体。","credit":"《中华民国临时约法》第二条","url":"https://zh.wikisource.org/zh-hant/%E4%B8%AD%E8%8F%AF%E6%B0%91%E5%9C%8B%E8%87%A8%E6%99%82%E7%B4%84%E6%B3%95"},"侨界联络":{"kind":"史事","text":"1907 年，张永福、陈楚楠、林义顺等向南洋各埠募款，在新加坡办起《中兴日报》，与保皇派论战。","credit":"孙中山故居纪念馆 · 张永福","url":"https://sunyat-sen.org/portal/article/index.html?cid=23&id=25139"},"政治暗杀":{"kind":"史事","text":"1913 年 3 月 20 日，宋教仁在上海火车站遇刺。两天后，他在沪宁铁路医院去世。","credit":"湖南省档案馆 · 宋教仁","url":"https://sdaj.hunan.gov.cn/sdaj/wszt/xxsl/xxrw/200609/t20060928_1977864.html"},"直系":{"kind":"史事","text":"冯国璋去世后，曹锟和吴佩孚成为直系首领。1920 年 7 月，直系与奉系联手击败皖系，段祺瑞下台。","credit":"中国作家网 · 吴佩孚与直皖战争","url":"https://www.chinawriter.com.cn/2014/2014-05-13/203541.html"},"江浙商帮":{"kind":"史事","text":"1908 年，虞洽卿等旅沪宁波商人在上海创办四明银行，行址选在宁波路与江西路交口。","credit":"武汉市江汉区政府 · 江汉有栋「争气楼」","url":"https://www.jianghan.gov.cn/xwzx/gzdt/jddt/202101/t20210115_1597914.shtml"},"革命派":{"kind":"史事","text":"1905 年 8 月，孙文、黄兴、宋教仁等人在东京成立中国同盟会。三个月后，机关报《民报》创刊。","credit":"孙中山故居纪念馆 · 中国同盟会与《民报》","url":"https://www.sunyat-sen.org/index.php/portal/article/index.html?cid=11&id=67529"},"上海":{"kind":"史事","text":"1927 年 8 月，上海海关大钟从伦敦运抵上海。大钟吊上七十多米高的钟楼时，外滩的行人纷纷驻足观看。","credit":"《外滩海关大楼大钟》· 新浪转载","url":"https://news.sina.com.cn/o/2017-08-18/doc-ifykcqav9856979.shtml"}};
-function caption(name,showName=false){
+function caption(name,mode='detail'){
  const {kind,text,credit,url}=notes[name];
  const line=kind==='史事'?text:'“'+text+'”';
- const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+credit+' ↗</a>';
- return '<div class="caption">'+(showName?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
+ const compact=mode==='card';
+ const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'" title="'+credit+'" aria-label="查阅出处，'+credit+'">'+(compact?'出处':credit)+' ↗</a>';
+ return '<div class="caption'+(compact?' footnote':'')+'">'+(mode==='note'?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
 }
-el('sunLine').innerHTML=caption('孙文');
-el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,true)).join('');
-el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,true)).join(''));
-el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,true)).join(''));
+el('sunLine').innerHTML=caption('孙文','card');
+el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,'note')).join('');
+el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,'note')).join(''));
+el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,'note')).join(''));
 // @ts-check
 // Both games supply public, built-in text. Link to printed cards even
 // after they leave play, without looking at either player's current hand.
@@ -517,7 +522,7 @@ function setup(){
   targets.forEach((target,t)=>{
    const b=button(target,()=>{orders[i]=t;select()});b.dataset.go=t;card.querySelector('.switch').append(b);
   });
-  card.insertAdjacentHTML('beforeend',caption(name));
+  card.insertAdjacentHTML('beforeend',caption(name,'card'));
   el('troops').append(card);
  });
  stage('<div class="row"><div><h2>一　分配攻击目标</h2><p>每支部队可单独指定目标。宣攻后，你还能出一张即时牌。</p></div></div>');

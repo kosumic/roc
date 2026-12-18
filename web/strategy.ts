@@ -9,28 +9,42 @@ function groundText(c: Card) {
 function production(c: Card) {
   return `<p class="production"><span class="yield">${icon("tap")}横置产出</span>${cityColors(c, true)}${c.cost.length > 1 ? '<span class="enters">横置登场</span>' : ""}</p>`;
 }
-function citySkill(c: Card, spent = false) {
+function citySkill(c: Card, player?: Player, index?: number) {
   const a = c.ability!;
-  return activeRule(
-    a.name,
-    (a.detail ?? a.text) + "。",
-    spent ? "本局已用" : "每城限用一次，每回合限一城。",
-  );
+  let limit = "通常每城整局一次，每回合限一城。";
+  if (player && index !== undefined) {
+    const used = player.spent[index];
+    const frequency = player.autonomous[index]
+      ? "自治 · 每回合一次" + (used ? "，本回合已用" : "")
+      : used
+        ? "本局已用"
+        : "整局一次";
+    limit = `${frequency}　已发动 ${player.sitesUsed} / ${player.siteLimit} 城`;
+  }
+  return activeRule(a.name, (a.detail ?? a.text) + "。", limit);
 }
 function dossier(f: number) {
   const d = decks[f],
     counts = deckFor(f);
   const people = d.cards.filter((c, i) => counts[i] && !c.land && c.max === 1);
-  const pick = d.alternate
-    ? `<div class="loadout" role="group" aria-label="革命派出战牌组">
-    <button type="button" aria-pressed="${!useAlternate}" data-do="roster:0">${load("roc-pool-v4-" + f) || load("roc-pool-v3-" + f) ? "我的牌组" : "革命再起"}</button>
-    <button type="button" aria-pressed="${useAlternate}" data-do="roster:1">粤军北伐</button></div>`
+  const base =
+    load("roc-pool-v4-" + f) || load("roc-pool-v3-" + f)
+      ? "我的牌组"
+      : archetypes[f];
+  const pick = d.variants.length
+    ? `<div class="loadout" role="group" aria-label="${d.name}出战牌组">
+      ${[{ id: f, name: base }, ...d.variants]
+        .map(
+          ({ id, name }) =>
+            `<button type="button" aria-pressed="${rosters[f] === id}" data-do="roster:${id}">${name}</button>`,
+        )
+        .join("")}</div>`
     : "";
   return `<div class="muster">${pick}
       <div class="notables">${people.map((c) => btn("album:" + c.name, art(c.name) + "<span>" + c.name + "</span>", "notable")).join("")}
       ${people.length ? "" : "<small>当前牌组没有传奇人物</small>"}</div>
       ${btn("routes", icon("route") + "发展路线", "plans-link")}
-      ${btn("practice:" + (d.alternate && useAlternate ? decks.length : f), icon("shine") + "领袖演练", "plans-link lesson-link")}
+      ${btn("practice:" + rosters[f], icon("shine") + "领袖演练", "plans-link lesson-link")}
       ${btn("practice:" + (archive.lessons.length + archive.battles.length + f), icon("shield") + "组织演练", "plans-link council-link")}
     </div>
     <div class="identity"><b>${d.name} · ${skills[f]}</b><span>${ruleIcons(skillText[f])}</span></div>`;
@@ -173,19 +187,32 @@ function landPanel(side: number, index: number) {
   const moves = side ? [] : available("site", index);
   const reason = side
     ? p.spent[index]
-      ? "对方本局已发动过此地"
-      : "对方尚未发动此地"
+      ? p.autonomous[index]
+        ? "对方本回合已发动过此地"
+        : "对方本局已发动过此地"
+      : p.autonomous[index]
+        ? "对方本回合尚未发动此地"
+        : "对方本局尚未发动此地"
     : p.siteReasons[index];
-  const bonus =
-    p.units.some((u) => u.name === "陈济棠") && !p.spent[index]
-      ? "<p>陈济棠在场，发动后额外获得 1 枚财富。</p>"
-      : "";
+  const has = (name: string) =>
+    !p.spent[index] && p.units.some((u) => u.name === name);
+  const bonus = [
+    p.autonomous[index] && "民选县长 · 此地永久自治，陈炯明离场后仍然有效。",
+    has("陈炯明") &&
+      "联省自治 · 每回合可发动两座不同城市的能力。若发动两座且未进攻，回合结束时抽 1 张牌。",
+    has("陈济棠") && "陈济棠在场，发动后额外获得 1 枚财富。",
+    has("韩复榘") &&
+      `韩复榘在场，发动后生成${card === "济南" ? "两" : "一"}支 1/1 民团。`,
+  ]
+    .filter(Boolean)
+    .map((t) => "<p>" + t + "</p>")
+    .join("");
   modal(
     card,
     inspect(
       card,
       `<b>${side ? "对方" : "我方"}地牌 · 城市</b>${production(c)}<small>${state}</small>
-    ${citySkill(c, p.spent[index])}${bonus}`,
+    ${citySkill(c, p, index)}${bonus}`,
     ) +
       (moves.length
         ? orderButtons(moves)
@@ -203,19 +230,22 @@ function landRow(p: Player, side: number) {
             const c = cards.get(card)!,
               a = c.ability!;
             const status =
+              (p.autonomous[i] ? "自治 · " : "") +
               (tapped ? "已横置 · " : "") +
               "产 1 点" +
               [...c.cost].join("或") +
               "色资源";
             const power = p.spent[i]
-              ? "能力已用"
+              ? p.autonomous[i]
+                ? "本回合已用，下回合恢复"
+                : "本局已用"
               : ready
                 ? "可发动" + a.name
                 : a.name + (side ? "" : " · " + p.siteReasons[i]);
             return `<button class="land colors-${c.cost.length}${tapped ? " tapped" : ""}${ready ? " site-ready" : ""}" data-do="land:${side}:${i}" data-print="${card}"
         title="${card} · ${status} · ${power}" aria-label="${name} ${card} · ${status} · ${power}">
          ${art(card)}${cityColors(c)}${tapped ? icon("tap") : ready ? icon("shine") : p.spent[i] ? icon("check") : ""}
-         <span class="land-name">${card}</span></button>`;
+         <span class="land-name">${p.autonomous[i] ? '<b class="county-seal" aria-hidden="true">自治</b>' : ""}${card}</span></button>`;
           })
           .join("")
       : `<small>${icon("terrain")} 城市地牌区</small>`

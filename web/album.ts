@@ -56,23 +56,29 @@ const landmarks: Record<string, string> = {
 function albumTarget(name?: string) {
   if (!name || cards.has(name)) return name;
   return (
+    Object.keys(portraits).find((n) => portraits[n].title === name) ??
     Object.keys(landmarks).find((n) =>
       landmarks[n].split(" ").includes(name),
-    ) ?? name
+    ) ??
+    name
   );
 }
 
 // These are printed separately from effects. Only a verbatim extract receives
 // quotation marks. Reading a source is the sole network action in the reader.
-function inscription(name: string, links = true) {
+function inscription(
+  name: string,
+  mode: "detail" | "print" | "preview" = "detail",
+) {
   const { kind, text, credit, url } = archive.notes[name];
   const line = kind === "史事" ? text : "“" + text + "”";
-  const source = links
-    ? `<a href="${url}" target="_blank" rel="noopener noreferrer" title="查阅出处（在新标签页打开）">${credit} ↗</a>`
-    : credit;
+  const source =
+    mode === "preview"
+      ? ""
+      : `<small><a href="${url}" target="_blank" rel="noopener noreferrer" title="${credit}（在新标签页打开）" aria-label="查阅出处，${credit}">${mode === "print" ? "出处" : credit} ↗</a></small>`;
   const tip = { 文学: "诗文节选", 史事: "史料简述", 原文: "文献节选" }[kind];
   return `<figure class="inscription"><span class="seal" title="${tip}">${kind}</span>
-    <div>${line}<small>${source}</small></div></figure>`;
+    <div>${line}${source}</div></figure>`;
 }
 
 function cardArt(name: string) {
@@ -81,23 +87,69 @@ function cardArt(name: string) {
 }
 
 function printCard(name: string, links = true, unit?: Unit) {
-  const f = decks.findIndex((d) => d.name === name);
   const c = cards.get(name);
-  const kind = category(name);
-  const heading = c?.land
-    ? "地牌 · 城市"
-    : f < 0
-      ? kind + (c?.affiliation ? " · " + c.affiliation : "")
-      : kind;
-  return `<article class="print-card">
-    <div class="print-name"><h3>${name}</h3>${cardPrice(name)}</div>
-    <div class="print-art">${cardArt(name)}</div>
+  const legend = portraits[name];
+  const army = Boolean(legend && c?.rule.startsWith("军队"));
+  const heading = [
+    c?.land ? "地牌 · 城市" : category(name),
+    army ? "军队" : "",
+    c?.affiliation,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const stats = shown(name);
+  const view = links
+    ? `<button class="view-art" type="button" aria-label="欣赏${name}插画${legend ? "与原照" : ""}" title="放大插画${legend ? "，对照原照" : ""}"></button>`
+    : "";
+  return `<article class="print-card${legend ? " legendary" : ""}" data-ink="${c?.cost.at(-1) ?? ""}">
+    <div class="print-art">
+      ${cardArt(name)}${legendTitle(name)}
+      <div class="print-name">
+        <h3 style="--letters:${name.length}">${name}</h3>
+        <b>${heading}</b>
+        ${stats ? `<strong aria-label="力量和防御 ${stats}">${stats}</strong>` : ""}
+        ${cardPrice(name)}
+      </div>
+      ${view}
+    </div>
     <div class="print-copy">
-      <div class="row"><b>${heading}</b><strong>${shown(name)}</strong></div>
-      <div class="print-effect">${cardRules(name, unit)}</div>
-      ${inscription(name, links)}
+      <div class="print-effect">${cardRules(name, unit, army)}</div>
+      ${inscription(name, links ? "print" : "preview")}
     </div>
   </article>`;
+}
+
+// The image viewer sits above the book, leaving its page, search results,
+// and the match or deck editor underneath untouched.
+function bindArtwork() {
+  const viewer = document.createElement("dialog");
+  viewer.id = "artwork";
+  viewer.setAttribute("aria-labelledby", "artName");
+  viewer.innerHTML = `<div class="top"><h2 id="artName"></h2>
+    <button type="button" id="artClose" class="ghost" autofocus>关闭</button></div>
+    <div class="artwork-body"></div><div id="artNote"></div>`;
+  document.body.append(viewer);
+  $("artClose").onclick = () => viewer.close();
+  const body = viewer.querySelector<HTMLElement>(".artwork-body")!;
+  const note = $("artNote");
+  viewer.onclose = () => {
+    if (viewer.open) return;
+    body.replaceChildren();
+    note.replaceChildren();
+  };
+  return (name: string) => {
+    const portrait = portraits[name];
+    $("artName").textContent = portrait ? portrait.title + " · " + name : name;
+    body.innerHTML =
+      `<figure>${cardArt(name)}<figcaption>游戏插画 · AI 绘制</figcaption></figure>` +
+      (portrait
+        ? `<figure><img src="web/art/${portrait.file}" alt="${name}历史照片">
+        <figcaption><a href="${portrait.url}" target="_blank" rel="noopener noreferrer">历史原照 · 出处 ↗</a></figcaption></figure>`
+        : "");
+    note.innerHTML = inscription(name);
+    viewer.showModal();
+    viewer.scrollTop = 0;
+  };
 }
 
 function createLogRenderer() {
@@ -138,7 +190,7 @@ function bindAlbum() {
     <div class="reading-room">
       <div class="catalogue">
         <div class="find-card">
-          <input type="search" id="albumSearch" aria-label="搜索牌名、地标、技能、背景或出处" placeholder="搜牌名、技能、出处" autocomplete="off">
+          <input type="search" id="albumSearch" aria-label="搜索牌名、称号、地标、技能、背景或出处" placeholder="搜牌名、称号、技能、出处" autocomplete="off">
           <select id="albumKind" aria-label="按牌类或背景筛选"><option value="">全部</option>
             <optgroup label="牌类">${kinds.map((k) => `<option value="${k}">${k === "地牌" ? "城市地牌" : k}</option>`).join("")}</optgroup>
             <optgroup label="卡牌背景"><option>文学</option><option>史事</option><option>原文</option></optgroup>
@@ -160,6 +212,11 @@ function bindAlbum() {
   const kind = $("albumKind") as HTMLSelectElement;
   const list = $("albumList");
   const page = $("plate");
+  const showArtwork = bindArtwork();
+  page.onclick = (event) => {
+    if ((event.target as Element).closest(".view-art"))
+      showArtwork(matches[index]);
+  };
   const jump = $("jumpPage") as HTMLSelectElement;
   const back = $("prevPage") as HTMLButtonElement;
   const next = $("nextPage") as HTMLButtonElement;
@@ -206,6 +263,7 @@ function bindAlbum() {
           note.kind === kind.value) &&
         [
           name,
+          portraits[name]?.title ?? "",
           landmarks[name] ?? "",
           note.text,
           note.credit,
@@ -217,12 +275,12 @@ function bindAlbum() {
       );
     });
     // A name may also occur in another card's rules or historical background.
-    const exact = matches.indexOf(term);
+    const exact = matches.indexOf(albumTarget(term) ?? term);
     if (exact > 0) matches.unshift(...matches.splice(exact, 1));
     list.innerHTML = matches
       .map(
         (name, i) =>
-          `<button type="button" tabindex="-1" data-page="${i}">${cardArt(name)}<b>${name}</b><small>${category(name)}</small></button>`,
+          `<button type="button" tabindex="-1" data-page="${i}">${cardArt(name)}<b>${name}</b><small>${portraits[name]?.title ?? category(name)}</small></button>`,
       )
       .join("");
     jump.innerHTML = matches
@@ -291,8 +349,10 @@ function bindAlbum() {
     const dx = e.clientX - touch.x,
       dy = e.clientY - touch.y;
     touch = undefined;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy))
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
+      // Detaching the pressed button prevents a swipe from also opening the image.
       turn(index + (dx < 0 ? 1 : -1));
+    }
   };
   book.addEventListener("close", () => {
     if (!menu && !dialog.open && g.actor === 1 && g.winner === 2) scheduleAI();

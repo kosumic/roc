@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <!-- Nine-slice key line. Only the straight middle portions stretch. -->
+  <defs>
+    <g id="corner" stroke="#f3d394" stroke-width="1">
+      <path d="M0 60V0H60" stroke="#a77638" stroke-width="3"/>
+      <path d="M2.5 60V2.5H60M6.5 60V30.5l3-3v-6h-3v5h7v-4h-1v-5h-6v-11h11v6h5v1h4v-7h-5v3h6l3-3H60"/>
+      <path d="M8 12l4-4 4 4-4 4zM14.5 18.5h4v-4M17 17l8 8" stroke-width=".8"/>
+      <path d="M12 9l3 3-3 3-3-3zm5 11 3-3 2 5zm7 9 5-5 8-1-4 4-9 2 3-3zm5-5-5 5-1 8 4-4z" fill="#efd190" stroke="none"/>
+    </g>
+  </defs>
+  <use xlink:href="#corner"/>
+  <use xlink:href="#corner" transform="translate(120 0) scale(-1 1)"/>
+  <use xlink:href="#corner" transform="translate(0 120) scale(1 -1)"/>
+  <use xlink:href="#corner" transform="translate(120 120) scale(-1 -1)"/>
+</svg>

@@ -145,6 +145,25 @@ function paymentSummary(p: Payment) {
 function forecast(m: Move) {
   return read<string>(engine.preview(g.moves.indexOf(m)));
 }
+function countyRule(index: number) {
+  const city = cards.get(g.p[0].lands[index][0])!;
+  const a = city.ability!;
+  return `<b>${city.name} · ${a.name}</b>　${ruleIcons(a.detail ?? a.text)}`;
+}
+function countyOptions(moves: Move[]) {
+  const first = moves[0];
+  if (first.city === undefined) return "";
+  const labels = moves
+    .filter((m) => m.b === first.b)
+    .map((m) => {
+      const [city] = g.p[0].lands[m.city!];
+      return `<label><input type="radio" name="county" value="${m.city}" ${m === first ? "checked" : ""}>
+      <span>${art(city)}<b>${city}</b></span></label>`;
+    });
+  return `<fieldset><legend>选择自治城市</legend>
+    <div class="county-picks">${labels.join("")}</div>
+    <div class="county-rule" aria-live="polite">${countyRule(first.city)}</div></fieldset>`;
+}
 function activationPanel(u: Unit) {
   const a = cards.get(u.name)?.ability;
   if (!a) return "";
@@ -154,7 +173,8 @@ function activationPanel(u: Unit) {
   if (!moves.length) return "";
   const first = moves[0];
   const targeting = first.targets?.length;
-  let options = "";
+  const prices = moves.filter((m) => m.city === first.city);
+  let options = countyOptions(moves);
   if (targeting) {
     const ids = new Set(moves.flatMap((m) => m.targets!));
     options =
@@ -167,13 +187,13 @@ function activationPanel(u: Unit) {
         )
         .join("") +
       "</div></fieldset>";
-  } else if (moves.length > 1) {
-    options =
+  } else if (prices.length > 1) {
+    options +=
       `<fieldset><legend>选择支付方式</legend><div class="pay-picks">` +
-      moves
+      prices
         .map(
           (m, i) =>
-            `<label><input type="radio" name="payment" value="${i}" ${i === 0 ? "checked" : ""}><span>${paymentSummary(m.payment!)}</span></label>`,
+            `<label><input type="radio" name="payment" value="${m.b}" ${i === 0 ? "checked" : ""}><span>${paymentSummary(m.payment!)}</span></label>`,
         )
         .join("") +
       "</div></fieldset>";
@@ -182,13 +202,19 @@ function activationPanel(u: Unit) {
   const cta = targeting
     ? btn("", "还需选 " + targeting + " 个目标", "primary", true)
     : command(first, "发动 · " + a.name, "primary");
+  const guidance =
+    first.city !== undefined &&
+    g.p[0].sitesUsed === 1 &&
+    !g.p[0].autonomous.some(Boolean)
+      ? "已发动一城。试选福州或南宁，再点带印的城市发动。"
+      : "可继续对战，不影响普通存档。";
   const tip =
     lesson !== null && archive.lessons[lesson] === u.name
-      ? '<div class="lesson-note">领袖演练 · 可继续对战，不影响普通存档。</div>'
+      ? `<div class="lesson-note">领袖演练 · ${guidance}</div>`
       : "";
   return `<section class="activation" data-unit="${u.id}">${tip}${options}
     ${targeting ? "" : `<div class="forecast"><small>本次效果</small><span aria-live="polite">${ruleIcons(forecast(first))}</span></div>`}
-    <div class="confirm-order"><div><small>${targeting || moves.length === 1 ? paymentSummary(pay) : "将使用"}</small>
+    <div class="confirm-order"><div><small>${targeting || prices.length === 1 ? paymentSummary(pay) : "将使用"}</small>
       <strong aria-live="polite">${paymentList(pay)}</strong></div>${cta}</div>
     </section>`;
 }
@@ -215,17 +241,26 @@ function updateActivation(event: Event) {
     if (!chosen)
       button.textContent = "还需选 " + (limit - ids.length) + " 个目标";
   } else {
-    const choice = panel.querySelector<HTMLInputElement>(
+    const payment = panel.querySelector<HTMLInputElement>(
       'input[name="payment"]:checked',
-    )!;
-    chosen = moves[Number(choice.value)];
+    );
+    const county = panel.querySelector<HTMLInputElement>(
+      'input[name="county"]:checked',
+    );
+    const coins = payment ? Number(payment.value) : moves[0].b;
+    const city = county ? Number(county.value) : undefined;
+    chosen = moves.find((m) => m.b === coins && m.city === city);
+    if (city !== undefined)
+      panel.querySelector(".county-rule")!.innerHTML = countyRule(city);
   }
   button.disabled = !chosen;
   button.dataset.do = chosen ? "do:" + g.moves.indexOf(chosen) : "";
   if (chosen) {
     const effect = panel.querySelector(".forecast span");
     if (effect) effect.innerHTML = ruleIcons(forecast(chosen));
-    panel.querySelector("strong")!.textContent = paymentList(chosen.payment!);
+    panel.querySelector(".confirm-order strong")!.textContent = paymentList(
+      chosen.payment!,
+    );
     button.textContent = "发动 · " + cards.get(u.name)!.ability!.name;
   }
 }
@@ -239,7 +274,7 @@ function startLesson(index: number) {
   save = null;
   lesson = index;
   selected = g.p[0].f;
-  useAlternate = index === decks.length;
+  if (index < archive.lessons.length) rosters[selected] = index;
   menu = false;
   album.close();
   dialog.close();

@@ -39,6 +39,12 @@ enum Effect {
     Lecture,
     Telegram,
     Protest,
+    Commerce,
+    Patrol,
+    Guangdong,
+    Treasury,
+    Seventh,
+    NorthernExpedition,
 }
 use Effect::*;
 
@@ -171,6 +177,32 @@ pub fn org_skills(f: usize) -> [OrgSkill; 3] {
                 Protest,
             ),
         ],
+        "广州市政厅" => [
+            plus(
+                "开辟商埠",
+                "恢复 1 点统治力。本回合发动过城市能力时，改为抽 1 张牌。",
+                Commerce,
+            ),
+            minus(
+                "维持治安",
+                "生成一支 2/2 警卫。本回合发动过城市能力时，改为两支。",
+                Patrol,
+            ),
+            ultimate(
+                "全粤动员",
+                "生成两支 4/4 警戒粤军第一师。己方每有一座已发动过能力的城市，对方失去 1 统治力，最多 5 点。",
+                Guangdong,
+            ),
+        ],
+        "广西省政府" => [
+            plus("筹集军费", "获得 1 枚财富。", Treasury),
+            minus("整编第七军", "生成一支 3/4 第七军。", Seventh),
+            ultimate(
+                "挥师北伐",
+                "生成两支 3/4 第七军。它们本回合获得迅捷与铁蹄。",
+                NorthernExpedition,
+            ),
+        ],
         _ => unreachable!(),
     }
 }
@@ -250,7 +282,10 @@ impl Duel {
         // spend it. Keep the organization alive unless an emergency calls.
         let danger = p.life <= 7 || e.units.len() > p.units.len() + 1;
         if s.change > 0 {
-            if s.effect == Budget && p.pile.is_empty() && p.assets.iter().any(|&c| policy(c)) {
+            if p.pile.is_empty()
+                && ((s.effect == Budget && p.assets.iter().any(|&c| policy(c)))
+                    || (s.effect == Commerce && p.sites_used > 0))
+            {
                 return -1;
             }
             return if p.org == 1 {
@@ -267,6 +302,7 @@ impl Duel {
             Raid if self.phase == Second => return -1,
             Raid => p.power(target.unwrap()) + if target.unwrap().fresh { 4 } else { 0 },
             Brigade if p.has_factory() => 7,
+            Patrol if p.sites_used > 0 => 6,
             Telegram if e.life <= 4 => 10,
             _ => 2,
         };
@@ -446,6 +482,31 @@ impl Duel {
             Protest => {
                 let students = self.p[i].units.iter().filter(|v| v.card == "学生").count();
                 self.lose_authority(j, 5 + students as i32);
+            }
+            Commerce if self.p[i].sites_used > 0 => self.draw(i, Some(skill.name)),
+            Commerce => self.recover_authority(i, 1),
+            Patrol if self.p[i].sites_used > 0 => self.pair(i, "警卫"),
+            Patrol => self.spawn(i, "警卫", false),
+            Treasury => self.p[i].wealth += 1,
+            Seventh => self.deploy(i, "第七军", false, true),
+            NorthernExpedition => {
+                for _ in 0..2 {
+                    self.deploy(i, "第七军", false, true);
+                    let u = self.p[i].units.last_mut().unwrap();
+                    u.grant_haste();
+                    u.breakthrough = true;
+                }
+            }
+            Guangdong => {
+                for _ in 0..2 {
+                    self.deploy(i, "粤军第一师", false, true);
+                }
+                let damage = self.p[i].spent_sites.count_ones().min(5) as i32;
+                self.note(
+                    i,
+                    format!("全粤动员 · 两支粤军第一师登场，对方失去 {damage} 统治力"),
+                );
+                self.lose_authority(j, damage);
             }
         }
     }

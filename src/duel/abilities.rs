@@ -58,6 +58,26 @@ pub(crate) fn unit_ability(c: Card) -> Option<Ability> {
             "1红",
             "生成一支 2/2 警卫。若本回合用过城市能力，再生成一名 1/1 工兵",
         ),
+        "陈炯明" => (
+            "民选县长",
+            "2绿",
+            "重置一座未自治的己方城市，使其永久自治。该城的能力每回合可发动一次",
+        ),
+        "黄绍竑" => (
+            "招考学员",
+            "1白",
+            "生成一名 1/1 学员。若己方有广西大学、李宗仁或白崇禧，改为两名",
+        ),
+        "李济深" => (
+            "整编第四军",
+            "2白",
+            "生成一支 2/3 迅捷第四军。己方有李济深或张发奎时，其力量 +1",
+        ),
+        "张发奎" => (
+            "铁军突击",
+            "1红",
+            "己方军队本回合力量 +1。若己方有第四军或李济深，这些军队再获得铁蹄",
+        ),
         "黄兴" => ("举义", "2红", "生成两支 1/1 临时迅捷民兵"),
         "袁世凯" => (
             "拱卫京师",
@@ -70,6 +90,56 @@ pub(crate) fn unit_ability(c: Card) -> Option<Ability> {
             "失去 2 统治力，生成一支 3/3 新编旅。统治力须超过 2",
         ),
         "蔡锷" => ("督战", "2红", "己方力量至少为 3 的军队本回合获得铁蹄"),
+        "陈廉伯" => (
+            "商团联防",
+            "1绿",
+            "生成一支 1/1 民团。若本次支付了财富，改为生成一支 2/4 护商队",
+        ),
+        "宋子文" => (
+            "中央银行",
+            "1蓝",
+            "全用城市支付时，获得 3 枚财富。若本次支付了财富，改为抽 1 张牌",
+        ),
+        "黎元洪" => (
+            "鄂军起义",
+            "2白",
+            "生成一支 1/1 迅捷民兵。若己方已部署武汉，改为生成两支",
+        ),
+        "汪精卫" => (
+            "改组国府",
+            "1蓝",
+            "收回己方最近登场的一张政策，令对方组织影响力 −1。若对方没有组织，改为收回该政策并抽 1 张牌",
+        ),
+        "李宗仁" => (
+            "第七军北上",
+            "2红",
+            "生成一支 2/2 临时迅捷革命军。己方革命军与第七军本回合力量 +1 并获得铁蹄",
+        ),
+        "张勋" => (
+            "丁巳复辟",
+            "2白",
+            "生成一支 2/2 警卫。若己方溥仪在场，所有己方警卫本回合力量 +2 并获得迅捷",
+        ),
+        "冯玉祥" => (
+            "回师北京",
+            "1白",
+            "须本回合进攻过。重置所有己方军队，令对方组织影响力 −2",
+        ),
+        "阎锡山" => (
+            "晋造军械",
+            "2红",
+            "生成一名 1/1 工兵。若己方已部署太原或有兵工厂，改为生成一支 3/3 野战炮队",
+        ),
+        "孙传芳" => (
+            "五省联军",
+            "3白",
+            "生成一支 2/2 警卫。若己方已部署至少五座城市，改为生成两支",
+        ),
+        "龙云" => (
+            "滇缅公路",
+            "3绿",
+            "生成一名 2/2 筑路工程师，获得其登场的 1 枚财富。若己方已部署昆明，再抽 1 张牌",
+        ),
         "野战炮队" => ("火力压制", "3红", "横置本单位，横置两个未横置的敌方单位"),
         "山地炮队" => ("山炮掩护", "2红", "横置本单位，横置一个未横置的敌方单位"),
         "桂军巡防营" => ("征募乡勇", "2白", "横置本单位，生成一支 1/1 民团"),
@@ -78,8 +148,14 @@ pub(crate) fn unit_ability(c: Card) -> Option<Ability> {
     Some(Ability { name, fee, text })
 }
 
-pub(crate) fn before_combat(c: Card) -> bool {
-    matches!(c, "黄兴" | "蔡锷" | "野战炮队" | "山地炮队")
+pub(crate) fn ability_phase(c: Card) -> Option<Phase> {
+    match c {
+        "黄兴" | "蔡锷" | "野战炮队" | "山地炮队" | "李宗仁" | "张勋" | "张发奎" => {
+            Some(Main)
+        }
+        "冯玉祥" => Some(Second),
+        _ => None,
+    }
 }
 fn taps_to_activate(c: Card) -> bool {
     guns(c) || matches!(c, "上海商人" | "桂军巡防营")
@@ -111,8 +187,18 @@ impl Duel {
         }
     }
 
+    // A v8 replay used two resources to draw after a city order. Keep those
+    // payments and hand changes only for moves that have already happened.
+    fn activation(&self, c: Card) -> Option<Ability> {
+        let mut a = unit_ability(c)?;
+        if self.replaying_v8 && c == "陈炯明" {
+            a.fee = "1绿";
+        }
+        Some(a)
+    }
+
     pub(crate) fn ability_block(&self, i: usize, u: &Unit) -> Option<String> {
-        let a = unit_ability(u.card)?;
+        let a = self.activation(u.card)?;
         let p = &self.p[i];
         if let Some(reason) = self.check_main(i) {
             return Some(reason);
@@ -120,8 +206,10 @@ impl Duel {
         if p.used_abilities.contains(&u.card) {
             return Some("本回合已发动，下个己方回合恢复".into());
         }
-        if before_combat(u.card) && self.phase != Main {
-            return Some("仅限战前主阶段".into());
+        match ability_phase(u.card) {
+            Some(Main) if self.phase != Main => return Some("仅限战前主阶段".into()),
+            Some(Second) if self.phase != Second => return Some("仅限战后主阶段".into()),
+            _ => {}
         }
         if taps_to_activate(u.card) {
             if u.tapped {
@@ -138,9 +226,18 @@ impl Duel {
             }
         }
         let reason = match u.card {
+            "陈炯明" if self.replaying_v8 && p.sites_used == 0 => "本回合尚未发动城市能力",
+            "陈炯明" if (0..p.lands.len()).all(|k| p.autonomous(k)) => "没有尚未自治的己方城市",
             "袁世凯" if p.org == 0 => "需要己方组织的 1 点影响力",
             "张宗昌" if p.life <= 2 => "统治力须超过 2",
             "梁启超" if !p.pile.iter().any(|&c| policy(c)) => "牌库中已没有政策",
+            "汪精卫" if !p.assets.iter().any(|&c| policy(c)) => "需要一张在场的己方政策",
+            "冯玉祥" if !p.attacked => "本回合尚未进攻",
+            "冯玉祥"
+                if self.p[1 - i].org == 0 && !p.units.iter().any(|v| army(v.card) && v.tapped) =>
+            {
+                "没有已横置的己方军队或敌方组织"
+            }
             "蔡锷"
                 if !p
                     .units
@@ -186,18 +283,18 @@ impl Duel {
             return None;
         }
         let p = &self.p[self.actor];
-        let a = unit_ability(p.unit(m.1)?.card)?;
+        let a = self.activation(p.unit(m.1)?.card)?;
         if m.0 == "suppress" {
             p.plan(a.fee)
         } else {
             p.ability_plan(a.fee, m.2)
         }
     }
-    pub(super) fn activation_choices(&self, add: &mut impl FnMut(Card, usize, usize, String, i32)) {
+    pub(super) fn activation_choices(&self, out: &mut Vec<Choice>) {
         let p = &self.p[self.actor];
         let enemy = &self.p[1 - self.actor];
         for u in &p.units {
-            let Some(a) = unit_ability(u.card) else {
+            let Some(a) = self.activation(u.card) else {
                 continue;
             };
             if a.fee.is_empty() || self.ability_block(self.actor, u).is_some() {
@@ -230,7 +327,14 @@ impl Duel {
                     } else {
                         -1
                     };
-                    add("suppress", u.id, j, format!("{} · {names}", a.name), score);
+                    out.push(Choice(
+                        "suppress",
+                        u.id,
+                        j,
+                        format!("{} · {names}", a.name),
+                        score,
+                        None,
+                    ));
                 }
                 continue;
             }
@@ -238,12 +342,52 @@ impl Duel {
             let max = p.wealth.min(cities.len() + min);
             // Faction-specific preferences only affect the AI. All legal mixes
             // of wealth and cities remain available to a human player.
-            let prefer = if p.faction == 1 && p.org > 0 {
-                max
-            } else {
-                min
+            let prefer = match u.card {
+                "宋子文" if p.pile.is_empty() || p.wealth < 2 && p.hand.len() > 1 => min,
+                "宋子文" | "陈廉伯" => 1.clamp(min, max),
+                _ if p.faction == 1 && p.org > 0 => max,
+                _ => min,
             };
+            if u.card == "陈炯明" && !self.replaying_v8 {
+                for (k, &(city, _)) in p.lands.iter().enumerate() {
+                    if p.autonomous(k) {
+                        continue;
+                    }
+                    let score = self.autonomy_score(k);
+                    for coins in min..=max {
+                        out.push(Choice(
+                            "activate",
+                            u.id,
+                            coins,
+                            format!("{} · 《{city}》", a.name),
+                            if coins == prefer { score } else { -1 },
+                            Some(k),
+                        ));
+                    }
+                }
+                continue;
+            }
             let score = match u.card {
+                "黄绍竑"
+                    if p.has("李宗仁") || p.has("白崇禧") || p.assets.contains(&"广西大学") =>
+                {
+                    28
+                }
+                "李济深" if self.phase == Main => 36,
+                "张发奎" => {
+                    let attackers = p
+                        .units
+                        .iter()
+                        .filter(|v| army(v.card) && !v.tapped && !v.fresh)
+                        .count();
+                    if attackers == 0 {
+                        -1
+                    } else if attackers >= 3 {
+                        43
+                    } else {
+                        21
+                    }
+                }
                 "张宗昌" if p.life <= 5 => -1,
                 "袁世凯" if p.org >= 5 => -1,
                 "黄兴" if enemy.units.iter().all(|v| v.tapped) => 32,
@@ -251,17 +395,30 @@ impl Duel {
                 "梁启超" if p.hand.len() >= 6 => -1,
                 "孙文" if p.org >= 6 => 48,
                 "张作霖" if p.assets.contains(&"兵工厂") => 26,
+                "龙云" if p.pile.is_empty() && p.controls_city("昆明") => -1,
+                "龙云" if p.controls_city("昆明") => 38,
+                "孙传芳" if p.lands.len() >= 5 => 37,
+                "阎锡山" if p.has_factory() || p.controls_city("太原") => 36,
+                "冯玉祥" if enemy.org >= 5 => 65,
+                "冯玉祥" => 40,
+                "宋子文" if min > 0 && (p.pile.is_empty() || p.hand.len() >= 7) => -1,
+                "陈廉伯" if prefer > 0 => 31,
+                "汪精卫" if enemy.org == 0 && (p.pile.is_empty() || p.hand.len() > 5) => -1,
+                "汪精卫" if enemy.org >= 5 => 44,
+                "李宗仁" if p.has("革命军") || p.has("第七军") => 43,
+                "张勋" if p.has("溥仪") => 45,
                 "桂军巡防营" => 8,
                 _ => 16,
             };
             for coins in min..=max {
-                add(
+                out.push(Choice(
                     "activate",
                     u.id,
                     coins,
                     a.name.into(),
                     if coins == prefer { score } else { -1 },
-                );
+                    None,
+                ));
             }
         }
     }
@@ -341,6 +498,44 @@ impl Duel {
                 changes.push(format!("原有 {pierce} 个单位获得铁蹄"));
             }
         }
+        if m.0 == "activate" {
+            let source = before.unit(m.1)?.card;
+            if let Some(k) = m.city_target() {
+                if !after.autonomous(k) {
+                    return Some("支付财富会触发空库抽牌，统治力归零，自治无法生效".into());
+                }
+                let city = after.lands[k].0;
+                let order = site(city);
+                let status = if after.site_exhausted(k) || after.sites_used >= after.site_limit() {
+                    "仍可产色，下回合恢复发动次数".to_owned()
+                } else if let Some(reason) = next.site_block(0, k) {
+                    reason
+                } else {
+                    format!("可立即发动「{}」", order.title)
+                };
+                changes.push(format!("重置《{city}》并实行自治 · {status}"));
+            }
+            if source == "汪精卫" {
+                let policy = before.assets.iter().rfind(|&&c| policy(c))?;
+                changes.push(format!("收回《{policy}》"));
+            }
+            let reset = before
+                .units
+                .iter()
+                .filter(|v| v.tapped && after.unit(v.id).is_some_and(|u| !u.tapped))
+                .count();
+            if reset > 0 {
+                changes.push(format!("重置 {reset} 支军队"));
+            }
+            let income = after.wealth + m.2 - before.wealth;
+            if income > 0 {
+                changes.push(format!("财富 +{income}"));
+            }
+            let lost = self.p[1].org - next.p[1].org;
+            if lost > 0 {
+                changes.push(format!("对方影响力 −{lost}"));
+            }
+        }
         if m.0 == "influence" {
             let paid = before.org + org_skills(before.faction)[m.1].change;
             if after.org != paid {
@@ -396,7 +591,7 @@ impl Duel {
     pub(super) fn activate(&mut self, m: &Choice) {
         let i = self.actor;
         let c = self.p[i].unit(m.1).unwrap().card;
-        let a = unit_ability(c).unwrap();
+        let a = self.activation(c).unwrap();
         let payment = self.activation_payment(m).unwrap();
         let info = format!("{} 座城市、{} 枚财富", payment.0.len(), payment.1);
         self.pay_plan(i, payment);
@@ -419,7 +614,51 @@ impl Duel {
             return;
         }
         let (card, n) = match c {
-            "孙文" => ("革命军", 1),
+            "宋子文" => {
+                if m.2 == 0 {
+                    self.p[i].wealth += 3;
+                    self.note(i, "中央银行 · 获得 3 枚财富");
+                } else {
+                    self.draw(i, Some(c));
+                }
+                return;
+            }
+            "汪精卫" => {
+                let k = self.p[i].assets.iter().rposition(|&v| policy(v)).unwrap();
+                let policy = self.p[i].assets.remove(k);
+                self.p[i].hand.push(policy);
+                self.note(i, format!("改组国府 · 收回《{policy}》"));
+                if self.p[1 - i].org > 0 {
+                    self.weaken(1 - i, 1);
+                } else {
+                    self.draw(i, Some(c));
+                }
+                return;
+            }
+            "冯玉祥" => {
+                let mut reset = 0;
+                for v in &mut self.p[i].units {
+                    if army(v.card) && v.tapped {
+                        v.tapped = false;
+                        reset += 1;
+                    }
+                }
+                self.note(i, format!("回师北京 · 重置 {reset} 支军队"));
+                self.weaken(1 - i, 2);
+                return;
+            }
+            "阎锡山" if self.p[i].controls_city("太原") || self.p[i].has_factory() => {
+                ("野战炮队", 1)
+            }
+            "阎锡山" => ("工兵", 1),
+            "孙传芳" => ("警卫", if self.p[i].lands.len() >= 5 { 2 } else { 1 }),
+            "龙云" => ("筑路工程师", 1),
+            "陈廉伯" if m.2 > 0 => ("护商队", 1),
+            "陈廉伯" => ("民团", 1),
+            "黎元洪" if self.p[i].controls_city("武汉") => ("民兵", 2),
+            "黎元洪" => ("民兵", 1),
+            "张勋" => ("警卫", 1),
+            "李宗仁" | "孙文" => ("革命军", 1),
             "张作霖" if self.p[i].has_factory() => ("新编旅", 1),
             "张作霖" => ("奉军步兵", 1),
             "吴佩孚" => ("北洋步兵", 1),
@@ -443,8 +682,43 @@ impl Duel {
                 self.find_card(i, c, "事件", event);
                 ("学生", 1)
             }
+            "陈炯明" if self.replaying_v8 => {
+                self.draw(i, Some(c));
+                if self.winner.is_some() || self.p[i].sites_used < 2 {
+                    return;
+                }
+                ("民团", 1)
+            }
+            "陈炯明" => {
+                let k = m.city_target().unwrap();
+                let p = &mut self.p[i];
+                p.lands[k].1 = false;
+                p.autonomous_sites |= 1 << k;
+                let city = p.lands[k].0;
+                self.note(
+                    i,
+                    format!("《{city}》实行自治，重置后每回合可发动一次城市能力"),
+                );
+                return;
+            }
+            "黄绍竑" => {
+                let p = &self.p[i];
+                let extra = p.has("李宗仁") || p.has("白崇禧") || p.assets.contains(&"广西大学");
+                ("学员", 1 + usize::from(extra))
+            }
+            "李济深" => ("第四军", 1),
+            "张发奎" => {
+                let pierce = self.p[i].has("第四军") || self.p[i].has("李济深");
+                for u in self.p[i].units.iter_mut().filter(|u| army(u.card)) {
+                    u.boost += 1;
+                    u.breakthrough |= pierce;
+                }
+                let bonus = if pierce { "并获得铁蹄" } else { "" };
+                self.note(i, format!("铁军突击 · 己方军队本回合力量 +1{bonus}"));
+                return;
+            }
             "陈济棠" => {
-                if self.p[i].site_used {
+                if self.p[i].sites_used > 0 {
                     self.spawn(i, "工兵", false);
                     self.note(i, "城市动员 · 工兵登场");
                 }
@@ -479,11 +753,30 @@ impl Duel {
             _ => unreachable!(),
         };
         for _ in 0..n {
-            self.deploy(i, card, c == "黄兴", true);
-            if c == "唐继尧" && self.p[1 - i].org > self.p[i].org {
+            self.deploy(i, card, matches!(c, "黄兴" | "李宗仁"), true);
+            if c == "黎元洪" || c == "唐继尧" && self.p[1 - i].org > self.p[i].org {
                 self.p[i].units.last_mut().unwrap().grant_haste();
             }
         }
         self.note(i, format!("{} · {card} ×{n} 登场", a.name));
+        if c == "龙云" && self.p[i].controls_city("昆明") {
+            self.draw(i, Some(c));
+        } else if c == "李宗仁" {
+            for u in self.p[i]
+                .units
+                .iter_mut()
+                .filter(|u| matches!(u.card, "革命军" | "第七军"))
+            {
+                u.boost += 1;
+                u.breakthrough = true;
+            }
+            self.note(i, "第七军北上 · 革命军与第七军本回合力量 +1 并获得铁蹄");
+        } else if c == "张勋" && self.p[i].has("溥仪") {
+            for u in self.p[i].units.iter_mut().filter(|u| u.card == "警卫") {
+                u.boost += 2;
+                u.grant_haste();
+            }
+            self.note(i, "溥仪 · 警卫本回合力量 +2 并获得迅捷");
+        }
     }
 }

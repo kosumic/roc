@@ -29,6 +29,7 @@ enum Gate {
     Rich,
     PassedLaw,
     Published,
+    UsedCity,
     Minority,
     Fortified,
 }
@@ -298,6 +299,46 @@ pub(crate) fn routes(f: usize) -> [Route; 3] {
                 order("上街", Have("学生"), Funds("1"), Rally),
             ),
         ],
+        "救粤军" => [
+            path(
+                "县政自治",
+                "陈炯明",
+                Mandate,
+                order("联县议事", UsedCity, Funds("2"), Teach),
+            ),
+            path(
+                "兴办省营",
+                "海珠桥",
+                Forge,
+                order("筹办实业", HasWorks, Funds("2"), Levy),
+            ),
+            path(
+                "铁军先遣",
+                "第四军",
+                Troops("警卫", 1),
+                order("前线增援", HasArmy, Funds("1"), Surge),
+            ),
+        ],
+        "新桂系" => [
+            path(
+                "两广统一",
+                "白崇禧",
+                Transit,
+                order("两广联防", HasColor, Funds("1"), Relay),
+            ),
+            path(
+                "桂省建设",
+                "广西大学",
+                Mandate,
+                order("延揽人才", HasHero, Funds("2"), Teach),
+            ),
+            path(
+                "北伐先锋",
+                "第七军",
+                Troops("民兵", 1),
+                order("接防", AtWar, Funds("2"), Troops("警卫", 1)),
+            ),
+        ],
         _ => unreachable!(),
     }
 }
@@ -402,6 +443,7 @@ impl Gate {
             Rich => "有至少 2 枚财富",
             PassedLaw => "本回合已打出政策",
             Published => "本回合已结算事件",
+            UsedCity => "本回合已发动城市能力",
             Minority => "己方影响力低于对方",
             Fortified => "跳过进攻后，有兵工厂且影响力至少 4 点",
         }
@@ -432,6 +474,7 @@ impl Gate {
             Rich => p.wealth >= 2,
             PassedLaw => p.policy,
             Published => p.event_played,
+            UsedCity => p.sites_used > 0,
             Minority => p.org < e.org,
             Fortified => peaceful && p.org >= 4 && p.assets.contains(&"兵工厂"),
         }
@@ -660,8 +703,25 @@ impl Order {
 }
 
 impl Player {
+    pub(super) fn controls_city(&self, city: Card) -> bool {
+        self.lands.iter().any(|&(name, _)| name == city)
+    }
+
+    pub fn site_limit(&self) -> u8 {
+        if self.has("陈炯明") { 2 } else { 1 }
+    }
     pub fn spent(&self, k: usize) -> bool {
         self.spent_sites & (1 << k) != 0
+    }
+    pub fn autonomous(&self, k: usize) -> bool {
+        self.autonomous_sites & (1 << k) != 0
+    }
+    pub fn site_exhausted(&self, k: usize) -> bool {
+        if self.autonomous(k) {
+            self.used_sites_this_turn & (1 << k) != 0
+        } else {
+            self.spent(k)
+        }
     }
     pub fn plan_name(&self) -> Card {
         self.route.map_or("", |k| routes(self.faction)[k].name)
@@ -687,6 +747,8 @@ impl Player {
                 | "君主立宪"
                 | "地方自治"
                 | "教育救国"
+                | "县政自治"
+                | "桂省建设"
         )
     }
 }
@@ -704,14 +766,18 @@ impl Duel {
 
     pub fn site_block(&self, i: usize, k: usize) -> Option<String> {
         let p = &self.p[i];
-        if p.spent(k) {
-            return Some("此地的能力本局已用，仍能正常产色".into());
+        if p.site_exhausted(k) {
+            return Some(if p.autonomous(k) {
+                "自治城市本回合已发动，下个己方回合可再用".into()
+            } else {
+                "此地的能力本局已用，仍能正常产色".into()
+            });
         }
         if let Some(s) = self.check_main(i) {
             return Some(s);
         }
-        if p.site_used {
-            return Some("本回合已发动过一座城市的能力".into());
+        if p.sites_used >= p.site_limit() {
+            return Some(format!("本回合已发动过 {} 座城市的能力", p.sites_used));
         }
         if p.lands[k].1 {
             return Some("此地已横置，下个己方回合重置".into());
@@ -762,7 +828,7 @@ impl Duel {
                 }
             }
         }
-        if !p.site_used {
+        if p.sites_used < p.site_limit() {
             for (k, &(c, tapped)) in p.lands.iter().enumerate() {
                 if !tapped && self.site_block(i, k).is_none() {
                     self.offer_order("site", k, site(c), add)
@@ -777,7 +843,30 @@ impl Duel {
         order: Order,
         add: &mut impl FnMut(Card, usize, usize, String, i32),
     ) {
-        let score = self.order_score(order);
+        let mut score = self.order_score(order);
+        if kind == "site" {
+            let p = &self.p[self.actor];
+            if p.sites_used == 1 && !p.attacked && !self.replaying_v8 {
+                if p.pile.len() <= 1 {
+                    score = -90;
+                } else if score > 0 && p.hand.len() < 7 {
+                    score += 20;
+                }
+            }
+            if FACTIONS[p.faction] == "救粤军" && score > 0 {
+                // A bridge refunds the first activation. Setting up a cheaper
+                // division or a charge can also be worth more than one mana.
+                let free = p.sites_used == 0 && p.assets.contains(&"海珠桥");
+                let combo = p.sites_used == 0
+                    && (p.hand.contains(&"粤军回师")
+                        || p.hand.contains(&"粤军第一师") && p.spent_sites.count_ones() < 3);
+                if free || combo || !p.skill {
+                    score += 42;
+                } else if p.org > 0 || p.has("陈炯明") {
+                    score += 10;
+                }
+            }
+        }
         order.targets(self, |target, name, bonus| {
             let label = if name.is_empty() || matches!(order.price, DiscardOne) && self.actor == 1 {
                 order.title.to_owned()
@@ -805,8 +894,9 @@ impl Duel {
         let p = &mut self.p[i];
         let (source, order) = if is_site {
             let c = p.lands[k].0;
-            p.site_used = true;
+            p.sites_used += 1;
             p.spent_sites |= 1 << k;
+            p.used_sites_this_turn |= 1 << k;
             p.lands[k].1 = true;
             (c, site(c))
         } else {
@@ -814,6 +904,9 @@ impl Duel {
             p.governed = true;
             (r.name, r.order)
         };
+        if is_site && p.sites_used == 2 {
+            self.note(i, "陈炯明 · 联省自治，发动第二座城市");
+        }
         // Record the price as well as the payoff. A concealed discard stays
         // anonymous in the public report, as in the choice label.
         let paid = match order.price {
@@ -843,7 +936,28 @@ impl Duel {
             return;
         }
         self.apply_effect(order.effect, target, source);
-        if is_site && self.p[i].has("陈济棠") && self.winner.is_none() {
+        if !is_site || self.winner.is_some() {
+            return;
+        }
+        if FACTIONS[self.p[i].faction] == "救粤军" {
+            self.grow(i, 1);
+            if self.p[i].sites_used == 1 && self.p[i].org >= 4 {
+                self.p[i].wealth += 1;
+                self.note(i, "广州市政厅 · 首次发动城市能力，获得 1 枚财富");
+            }
+        }
+        if self.p[i].sites_used == 1 && self.p[i].assets.contains(&"海珠桥") {
+            self.p[i].lands[k].1 = false;
+            self.note(i, format!("海珠桥 · 重置《{source}》，仍可产色"));
+        }
+        if self.p[i].has("韩复榘") {
+            let n = if source == "济南" { 2 } else { 1 };
+            for _ in 0..n {
+                self.spawn(i, "民团", false);
+            }
+            self.note(i, format!("韩复榘 · 联庄，民团 ×{n} 登场"));
+        }
+        if self.p[i].has("陈济棠") {
             self.p[i].wealth += 1;
             self.note(i, "陈济棠 · 省营实业获得 1 枚财富");
         }
@@ -1128,9 +1242,71 @@ impl Duel {
             }
             "舆论动员" => held(event) + if e.org > 0 { 7 } else { 1 },
             "学生运动" => 3 + p.units.iter().filter(|u| u.generated).count() as i32,
+            "县政自治" => {
+                if p.has("陈炯明") || p.hand.contains(&"陈炯明") {
+                    9
+                } else if !assembly {
+                    7
+                } else {
+                    3
+                }
+            }
+            "兴办省营" => {
+                if works > 0 {
+                    7 + works
+                } else {
+                    1
+                }
+            }
+            "铁军先遣" => (2 * armed).min(8) + if defensive { 2 } else { 0 },
+            "两广统一" => {
+                if !places {
+                    9
+                } else if armed >= 3 {
+                    7
+                } else {
+                    3
+                }
+            }
+            "桂省建设" => {
+                if !assembly || held(legend) > 0 {
+                    8
+                } else {
+                    3
+                }
+            }
+            "北伐先锋" => {
+                if defensive || armed <= 2 {
+                    7
+                } else {
+                    5
+                }
+            }
             _ => unreachable!(),
         };
         56 + score.min(15)
+    }
+    // Restore a useful order now in preference to speculative future income.
+    pub(super) fn autonomy_score(&self, k: usize) -> i32 {
+        let p = &self.p[self.actor];
+        let (city, tapped) = p.lands[k];
+        let order = site(city);
+        let available = p.used_sites_this_turn & (1 << k) == 0
+            && p.sites_used < p.site_limit()
+            && order.blocked(self).is_none();
+        let value = self.order_score(order).clamp(0, 42);
+        if available && (p.spent(k) || tapped) {
+            20 + value / 2
+                + if p.sites_used == 1 && !p.attacked {
+                    12
+                } else {
+                    0
+                }
+        } else if p.spent(k) {
+            10 + value / 2
+        } else {
+            5 + value / 3
+        }
     }
     fn order_score(&self, order: Order) -> i32 {
         let p = &self.p[self.actor];

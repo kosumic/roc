@@ -8,8 +8,8 @@ const NO_BLOCK: Card = "不能阻挡";
 
 pub(crate) fn printed_keywords(card: Card) -> &'static [Card] {
     match card {
-        "北洋步兵" => &[VIGILANCE],
-        "侦骑" => &[HASTE],
+        "北洋步兵" | "李宗仁" | "粤军第一师" => &[VIGILANCE],
+        "侦骑" | "冯玉祥" | "第四军" => &[HASTE],
         "敢死队" => &[NO_BLOCK],
         _ => &[],
     }
@@ -39,21 +39,33 @@ impl Player {
     /// the choice stands even if a response subsequently removes an attacker.
     pub(super) fn assign_attack(&mut self, id: usize, target: usize) {
         self.get(id).unwrap().attack = target;
-        if !self.has("吴佩孚") {
+        let defend = self.has("冯国璋");
+        let coordinate = self.has("吴佩孚");
+        let flank = self.pending == Some("分进合击");
+        if !coordinate
+            && !defend
+            && !flank
+            && FACTIONS[self.faction] != "新桂系"
+            && !self.has("第七军")
+        {
             return;
         }
+        // Resting units (index 0) never contribute to either attack.
         let mut counts = [0; 3];
-        for u in &mut self.units {
-            u.rallied = false;
+        for u in &self.units {
             if u.attack != 0 && army(u.card) {
                 counts[u.attack] += 1;
             }
         }
-        if let Some(u) = self
-            .units
-            .iter_mut()
-            .find(|u| counts[u.attack] >= 2 && army(u.card) && !u.vigilant())
-        {
+        for u in &mut self.units {
+            u.joint = counts[u.attack] >= 2 && army(u.card);
+            u.flanking = flank && u.joint;
+            u.rallied = defend
+                && u.attack == 2
+                && army(u.card)
+                && !printed_keywords(u.card).contains(&VIGILANCE);
+        }
+        if coordinate && let Some(u) = self.units.iter_mut().find(|u| u.joint && !u.vigilant()) {
             u.rallied = true;
         }
     }

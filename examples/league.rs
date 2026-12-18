@@ -22,6 +22,12 @@ struct Stats {
     reinforced: usize,
     expensive: usize,
     activations: std::collections::BTreeMap<Card, usize>,
+    // Count matches, not the number of activations a long game allows.
+    chen_played: usize,
+    elected: usize,
+    second_city: usize,
+    reused_city: usize,
+    peace: usize,
     picks: [usize; 3],
     names: [Card; 3],
     cities: BTreeSet<Card>,
@@ -59,6 +65,11 @@ impl Stats {
         let mut prepared = false;
         let mut reinforced = false;
         let mut expensive = false;
+        let mut chen_played = false;
+        let mut elected = false;
+        let mut second_city = false;
+        let mut reused_city = false;
+        let mut peace = false;
         for _ in 0..2500 {
             if game.winner.is_some() {
                 break;
@@ -88,15 +99,20 @@ impl Stats {
                     "damage" => split_damage = true,
                     "site" => {
                         self.cities.insert(p.lands[action.1].0);
+                        second_city |= p.sites_used == 1;
+                        reused_city |= p.spent(action.1);
                     }
+                    "end" => peace |= game.peace_bonus(),
                     "activate" | "suppress" => {
                         activated = true;
                         paid |= game.activation_payment(action).unwrap().1 > 0;
                         let source = p.unit(action.1).unwrap();
+                        elected |= source.card == "陈炯明";
                         *self.activations.entry(source.card).or_default() += 1;
                     }
                     "play" | "prepare" | "reinforce" => {
                         let c = p.hand[action.1];
+                        chen_played |= c == "陈炯明";
                         if legend(c) {
                             self.people.insert(c);
                         }
@@ -136,6 +152,11 @@ impl Stats {
         self.prepared += usize::from(prepared);
         self.reinforced += usize::from(reinforced);
         self.expensive += usize::from(expensive);
+        self.chen_played += usize::from(chen_played);
+        self.elected += usize::from(elected);
+        self.second_city += usize::from(second_city);
+        self.reused_city += usize::from(reused_city);
+        self.peace += usize::from(peace);
         let p = &game.p[seat];
         if let Some(k) = p.route {
             self.picks[k] += 1;
@@ -233,6 +254,12 @@ fn main() {
                 );
                 for (card, n) in &s.activations {
                     print!("{card} {n}　");
+                }
+                if s.chen_played > 0 {
+                    print!(
+                        "陈炯明登场 {}　民选县长 {}　联省自治 {}　城市复用 {}　保境安民 {}　",
+                        s.chen_played, s.elected, s.second_city, s.reused_city, s.peace
+                    );
                 }
             }
             games += s.games;

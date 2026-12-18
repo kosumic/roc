@@ -19,6 +19,7 @@ header small{letter-spacing:.12em;margin-left:auto}
 nav{margin-left:auto;display:flex;gap:6px}
 #revolution .portrait{display:flex;align-items:center;gap:23px;padding:20px;background:var(--paper);border-block:1px solid var(--line)}
 .sun{width:104px;flex:none;color:#233e60}
+#revolution .legend-title{flex:none;align-self:flex-start;writing-mode:vertical-rl;letter-spacing:.15em;font-weight:bold;background:#8b2c1d;color:#fff1c7;outline:1px solid #eac585;outline-offset:-3px;padding:10px 4px 8px;margin-right:-12px}
 .titleline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
 .titleline h2{font-size:25px}
 .titleline em{margin-left:auto}
@@ -78,7 +79,9 @@ details p{margin-top:8px}
 .caption span{color:var(--red);font-size:12px;letter-spacing:.05em;margin-right:7px;white-space:nowrap}
 .caption a{color:var(--red);font:13px/1.5 var(--serif);text-underline-offset:3px}
 .caption a:before{content:"　"}
-article .caption{font-size:14px}
+.caption.footnote{margin-top:5px;padding-top:4px;font-size:12px;line-height:1.46}
+.footnote span,.footnote a{font-size:11px;white-space:nowrap}
+.footnote a:before{content:" ";margin-left:.25em}
 .compact-notes{display:none}
 .reveal{animation:ink .28s ease-out}
 @keyframes ink{from{opacity:.2;transform:translateY(4px)}}
@@ -179,6 +182,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 </div>
 <p class="warning"><em>你执掌革命派。</em> 对方统治力 9 点。把支部推到 7 点，下回合发动「各省响应」进攻。额外挑战是让孙文安全回手。</p>
 <div class="portrait">
+<span class="legend-title">国父</span>
 <svg class="sun" viewBox="-60 -60 120 120" aria-hidden="true">
 <defs><path id="ray" d="M-6-30L0-52L6-30Z" fill="currentColor"/></defs>
 <circle r="58" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -244,16 +248,17 @@ function soundLabel(){
 el('audio').onclick=()=>{audio.toggle();soundLabel()};
 soundLabel();
 const notes=@NOTES@;
-function caption(name,showName=false){
+function caption(name,mode='detail'){
  const {kind,text,credit,url}=notes[name];
  const line=kind==='史事'?text:'“'+text+'”';
- const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+credit+' ↗</a>';
- return '<div class="caption">'+(showName?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
+ const compact=mode==='card';
+ const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'" title="'+credit+'" aria-label="查阅出处，'+credit+'">'+(compact?'出处':credit)+' ↗</a>';
+ return '<div class="caption'+(compact?' footnote':'')+'">'+(mode==='note'?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
 }
-el('sunLine').innerHTML=caption('孙文');
-el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,true)).join('');
-el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,true)).join(''));
-el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,true)).join(''));
+el('sunLine').innerHTML=caption('孙文','card');
+el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,'note')).join('');
+el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,'note')).join(''));
+el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,'note')).join(''));
 @REPORT@
 // Show the rules used in these two standalone puzzles, including their fixed unit sizes.
 const effects=new Map([
@@ -299,7 +304,7 @@ function setup(){
   targets.forEach((target,t)=>{
    const b=button(target,()=>{orders[i]=t;select()});b.dataset.go=t;card.querySelector('.switch').append(b);
   });
-  card.insertAdjacentHTML('beforeend',caption(name));
+  card.insertAdjacentHTML('beforeend',caption(name,'card'));
   el('troops').append(card);
  });
  stage('<div class="row"><div><h2>一　分配攻击目标</h2><p>每支部队可单独指定目标。宣攻后，你还能出一张即时牌。</p></div></div>');

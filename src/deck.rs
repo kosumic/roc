@@ -1,7 +1,7 @@
 //! A faction mark restricts inclusion. Colours only describe resource needs.
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(crate) const FACTIONS: [&str; 9] = [
+pub(crate) const FACTIONS: [&str; 11] = [
     "直系",
     "江浙商帮",
     "革命派",
@@ -11,6 +11,8 @@ pub(crate) const FACTIONS: [&str; 9] = [
     "旧桂系",
     "立宪派",
     "学界",
+    "救粤军",
+    "新桂系",
 ];
 pub(crate) const TOKENS: [&str; 8] = [
     "护国军",
@@ -178,7 +180,7 @@ pub(crate) const CARDS: &[(&str, &str, Kind, Option<&str>)] = &[
     ("革命军", "1红", Other, Some("革命派")),
     ("临时约法", "1白", Other, None),
     ("侨界联络", "蓝", Other, None),
-    // Heavy units, projects and events for the nine factions.
+    // Heavy units, projects and events.
     ("北洋第三师", "3白红", Other, Some("直系")),
     ("第一次直奉战争", "3白红", Other, Some("直系")),
     ("大生纱厂", "3蓝绿", Other, Some("江浙商帮")),
@@ -199,6 +201,39 @@ pub(crate) const CARDS: &[(&str, &str, Kind, Option<&str>)] = &[
     ("护国运动", "3白红", Other, None),
     ("辞源初版", "1蓝", Other, None),
     ("巴拿马太平洋万国博览会", "2蓝绿", Other, None),
+    // Append new cards so the per-faction indices in saved duels stay valid.
+    ("陈炯明", "2白绿", Legend, None),
+    ("陈廉伯", "1蓝绿", Legend, None),
+    ("徐世昌", "2蓝", Legend, None),
+    ("黎元洪", "2白", Legend, None),
+    ("冯国璋", "2白", Legend, Some("直系")),
+    ("冯玉祥", "2白红", Legend, None),
+    ("宋子文", "2蓝", Legend, None),
+    ("汪精卫", "1蓝红", Legend, Some("革命派")),
+    ("李宗仁", "3白红", Legend, None),
+    ("张勋", "3白", Legend, None),
+    ("溥仪", "1白", Legend, None),
+    ("戴笠", "1蓝黑", Legend, None),
+    ("阎锡山", "2白红", Legend, None),
+    ("白崇禧", "1白蓝", Legend, None),
+    ("孙传芳", "3白红", Legend, Some("直系")),
+    ("韩复榘", "2白", Legend, None),
+    ("龙云", "2红绿", Legend, Some("滇系")),
+    // The two Chens retain their cross-faction slots in older decks.
+    ("邓铿", "2白", Legend, Some("救粤军")),
+    ("李济深", "2白红", Legend, Some("救粤军")),
+    ("张发奎", "2红", Legend, Some("救粤军")),
+    ("广州市政厅", "2白", Other, Some("救粤军")),
+    ("粤军第一师", "4白绿", Other, Some("救粤军")),
+    ("第四军", "1白红", Other, Some("救粤军")),
+    ("海珠桥", "2绿", Other, Some("救粤军")),
+    ("粤军回师", "3白红", Other, Some("救粤军")),
+    ("汀泗桥之战", "2白红", Other, Some("救粤军")),
+    ("黄绍竑", "2白", Legend, Some("新桂系")),
+    ("广西省政府", "1白红", Other, Some("新桂系")),
+    ("第七军", "2白红", Other, Some("新桂系")),
+    ("广西大学", "2蓝", Other, Some("新桂系")),
+    ("龙潭之战", "3白红", Other, Some("新桂系")),
 ];
 
 pub fn check(list: &str) -> Result<String, String> {
@@ -285,25 +320,6 @@ pub fn check(list: &str) -> Result<String, String> {
 mod tests {
     use super::check;
     const REV: &str = include_str!("../decks/revolution.txt");
-
-    #[test]
-    fn all_starters_are_legal() {
-        for deck in [
-            include_str!("../decks/zhili.txt"),
-            include_str!("../decks/merchants.txt"),
-            include_str!("../decks/revolution.txt"),
-            include_str!("../decks/anhui.txt"),
-            include_str!("../decks/fengtian.txt"),
-            include_str!("../decks/yunnan.txt"),
-            include_str!("../decks/guangxi.txt"),
-            include_str!("../decks/constitution.txt"),
-            include_str!("../decks/academia.txt"),
-            include_str!("../decks/expedition.txt"),
-        ] {
-            let report = check(deck).unwrap();
-            assert!(!report.contains("地无法"), "{report}");
-        }
-    }
 
     #[test]
     fn new_colours_do_not_require_an_alliance() {

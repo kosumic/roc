@@ -36,7 +36,8 @@ fn player(g: &Duel, i: usize) -> String {
             }
         })
         .collect();
-    let spent: Vec<_> = (0..p.lands.len()).map(|k| p.spent(k)).collect();
+    let spent: Vec<_> = (0..p.lands.len()).map(|k| p.site_exhausted(k)).collect();
+    let autonomous: Vec<_> = (0..p.lands.len()).map(|k| p.autonomous(k)).collect();
     let units:Vec<String>=p.units.iter().map(|u|{
         let reason=if hide{String::new()}else{g.ability_block(i,u).unwrap_or_default()};
         let blocking = if !hide && g.phase == Phase::Block && g.actor == i {
@@ -72,9 +73,10 @@ fn player(g: &Duel, i: usize) -> String {
         None
     });
     format!(
-        r#"{{"fees":{fees:?},"preparing":{preparations},"route":{route},"routeReason":{route_reason:?},"routePayment":{route_payment},"governed":{},"siteUsed":{},"siteReasons":{site_reasons:?},"spent":{spent:?},"f":{},"life":{},"gold":{},"hand":{:?},"payments":[{}],"size":{},"pile":{},"units":[{}],"lands":[{}],"assets":{:?},"org":{},"orgUsed":{used},"orgReasons":{org_reasons:?},"fatigue":{fatigue},"skill":{},"placed":{},"pending":{:?},"policies":{:?}}}"#,
+        r#"{{"fees":{fees:?},"preparing":{preparations},"route":{route},"routeReason":{route_reason:?},"routePayment":{route_payment},"governed":{},"sitesUsed":{},"siteLimit":{},"siteReasons":{site_reasons:?},"spent":{spent:?},"autonomous":{autonomous:?},"f":{},"life":{},"gold":{},"hand":{:?},"payments":[{}],"size":{},"pile":{},"units":[{}],"lands":[{}],"assets":{:?},"org":{},"orgUsed":{used},"orgReasons":{org_reasons:?},"fatigue":{fatigue},"skill":{},"placed":{},"pending":{:?},"policies":{:?}}}"#,
         p.governed,
-        p.site_used,
+        p.sites_used,
+        p.site_limit(),
         p.faction,
         p.life,
         p.wealth,
@@ -100,7 +102,7 @@ fn render(g: &Duel) -> String {
     let moves = actions
         .iter()
         .map(|m| {
-            let Choice(k, a, b, s, _) = m;
+            let Choice(k, a, b, s, ..) = m;
             let quote = if g.actor == 0 {
                 match *k {
                     "activate" | "suppress" => g.activation_payment(m),
@@ -115,6 +117,9 @@ fn render(g: &Duel) -> String {
             } else {
                 String::new()
             };
+            if let Some(city) = m.city_target() {
+                write!(extra, r#","city":{city}"#).unwrap();
+            }
             if g.actor == 0 && *k == "suppress" {
                 let card = g.p[0].unit(*a).unwrap().card;
                 let ids = targets
@@ -145,10 +150,10 @@ fn render(g: &Duel) -> String {
             )
         })
         .collect::<Vec<_>>();
-    let revealed = g
-        .revealed
-        .as_ref()
-        .map_or_else(|| "null".to_owned(), |hand| format!("{hand:?}"));
+    let revealed = g.revealed.as_ref().map_or_else(
+        || "null".to_owned(),
+        |(source, hand)| format!(r#"{{"source":{source:?},"hand":{hand:?}}}"#),
+    );
     format!(
         r#"{{"active":{},"actor":{},"turn":{},"phase":"{:?}","winner":{},"why":{:?},"p":[{},{}],"log":{:?},"stack":{:?},"strikes":{:?},"splits":[{splits}],"revealed":{},"draws":{:?},"swaps":{:?},"moves":[{}],"best":{}}}"#,
         g.active,
@@ -191,7 +196,7 @@ fn pool(f: usize) -> Vec<Card> {
         .collect()
 }
 fn card_option(c: Card, n: usize) -> String {
-    let (index, &(_, cost, card_type, _)) = deck::CARDS
+    let (index, &(_, cost, card_type, mark)) = deck::CARDS
         .iter()
         .enumerate()
         .find(|(_, entry)| entry.0 == c)
@@ -214,7 +219,7 @@ fn card_option(c: Card, n: usize) -> String {
         ""
     };
     let (atk, hp) = stats(c);
-    let (affiliation, rule) = biography(c).unwrap_or(("", ""));
+    let (affiliation, rule) = biography(c).unwrap_or((mark.unwrap_or(""), ""));
     let rule = campaign_rule(c).unwrap_or(rule);
     let alt = alternative(c).map_or_else(
         || "null".into(),
@@ -236,10 +241,12 @@ fn card_option(c: Card, n: usize) -> String {
     } else if let Some(a) = unit_ability(c) {
         let limit = if a.fee.is_empty() {
             ""
-        } else if before_combat(c) {
-            "战前主阶段，同名每回合一次"
         } else {
-            "己方主阶段，同名每回合一次"
+            match ability_phase(c) {
+                Some(Phase::Main) => "战前主阶段，同名每回合一次",
+                Some(Phase::Second) => "战后主阶段，同名每回合一次",
+                _ => "己方主阶段，同名每回合一次",
+            }
         };
         format!(
             r#"{{"name":{:?},"text":{:?},"fee":{:?},"limit":{limit:?}}}"#,
@@ -272,16 +279,26 @@ fn catalog() -> String {
                 r.order.text()
             )
         });
-        let alternate = if *name == "革命派" {
-            let expedition = deck_cards(EXPEDITION);
-            let counts: Vec<_> = pool(f)
-                .into_iter()
-                .map(|c| expedition.iter().filter(|&&n| n == c).count())
-                .collect();
-            format!("{counts:?}")
-        } else {
-            "null".into()
-        };
+        let variants = VARIANTS
+            .iter()
+            .enumerate()
+            .filter(|(_, v)| v.faction() == f)
+            .map(|(index, v)| {
+                let cards = deck_cards(v.list);
+                let counts: Vec<_> = pool(f)
+                    .into_iter()
+                    .map(|c| cards.iter().filter(|&&n| n == c).count())
+                    .collect();
+                format!(
+                    r#"{{"id":{},"slug":{:?},"name":{:?},"summary":{:?},"counts":{counts:?}}}"#,
+                    DECKS.len() + index,
+                    v.slug,
+                    v.name,
+                    v.summary
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(",");
         let powers = org_skills(f)
             .map(|s| {
                 format!(
@@ -291,7 +308,7 @@ fn catalog() -> String {
             })
             .join(",");
         decks.push(format!(
-            r#"{{"name":{name:?},"org":{:?},"powers":[{powers}],"routes":[{}],"chooseAt":{CHOOSE_AT},"governAt":{GOVERN_AT},"alternate":{alternate},"cards":[{}]}}"#,
+            r#"{{"name":{name:?},"org":{:?},"powers":[{powers}],"routes":[{}],"chooseAt":{CHOOSE_AT},"governAt":{GOVERN_AT},"variants":[{variants}],"cards":[{}]}}"#,
             ORGS[f],paths.join(","),
             options.join(",")
         ));
@@ -390,6 +407,20 @@ pub extern "C" fn preview(index: usize) -> *const u8 {
         s.output.as_ptr()
     })
 }
+// Keep the original action order and effects while replaying an old save.
+// At the boundary, render the same position with the current legal actions.
+#[unsafe(no_mangle)]
+pub extern "C" fn replay_v8(enabled: bool) -> *const u8 {
+    SESSION.with_borrow_mut(|s| {
+        let Some(g) = s.game.as_mut() else {
+            return std::ptr::null();
+        };
+        g.replaying_v8 = enabled;
+        s.output = render(g);
+        s.output.as_ptr()
+    })
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn step(index: usize) -> *const u8 {
     SESSION.with_borrow_mut(|s| {
