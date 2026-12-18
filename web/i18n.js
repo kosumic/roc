@@ -37,24 +37,40 @@ function regexLiteral(s) {
   return s.replace(/[.*+?^$%{}()|[\]\\]/g, "\\$&");
 }
 
-/** @param {string | null} code */
+/** @param {string | null | undefined} code */
 function languageIndex(code) {
-  return languages.indexOf((code ?? "").toLowerCase().split("-")[0]);
+  return languages.indexOf((code ?? "").trim().toLowerCase().split(/[-_]/)[0]);
 }
 
-function initialLanguage() {
+function languageOverride() {
   const query = languageIndex(new URLSearchParams(location.search).get("lang"));
   if (query >= 0) return query;
   try {
-    const stored = languageIndex(localStorage.getItem(languageKey));
-    if (stored >= 0) return stored;
+    return languageIndex(localStorage.getItem(languageKey));
   } catch {
-    /* Fall back to the offline document's language. */
+    return -1;
   }
-  return Math.max(0, languageIndex(document.documentElement.lang));
 }
 
-let language = initialLanguage();
+function preferredLanguage() {
+  // Only a puzzle explicitly generated with --lang has a preset.
+  const preset = languageIndex(document.documentElement.dataset.defaultLang);
+  if (preset >= 0) return preset;
+  const browser = globalThis.navigator;
+  const preferences = [...(browser?.languages ?? []), browser?.language];
+  if (!preferences.some(Boolean))
+    preferences.push(
+      globalThis.Intl?.DateTimeFormat().resolvedOptions().locale,
+    );
+  for (const tag of preferences) {
+    const index = languageIndex(tag);
+    if (index >= 0) return index;
+  }
+  return languageIndex("zh");
+}
+
+let languageChoice = languageOverride();
+let language = languageChoice >= 0 ? languageChoice : preferredLanguage();
 
 /** @param {string} original */
 function tr(original) {
@@ -128,7 +144,7 @@ function listSeparator() {
 
 /** @param {string} url */
 function inLanguage(url) {
-  return url + "?lang=" + languages[language];
+  return languageChoice >= 0 ? url + "?lang=" + languages[language] : url;
 }
 
 /** @param {() => void} refresh */
@@ -136,25 +152,51 @@ function bindLanguage(refresh) {
   const select = /** @type {HTMLSelectElement} */ (
     document.getElementById("language")
   );
+  const auto = new Option("", "auto");
+  select.add(auto);
   const apply = () => {
     const code = languages[language];
     document.documentElement.lang = language === 0 ? "zh-CN" : code;
     document.title = tr("民国风云 · 逐鹿");
+    auto.text = tr("自动");
+    auto.hidden = languageChoice < 0;
     select.value = code;
     select.setAttribute("aria-label", tr("语言"));
     select.title = tr("语言");
   };
   apply();
+
+  function followBrowser() {
+    if (languageChoice >= 0) return;
+    const next = preferredLanguage();
+    if (next === language) return;
+    // An open editor or card dialog can have unconfirmed input.
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) {
+      dialog.addEventListener("close", followBrowser, { once: true });
+      return;
+    }
+    language = next;
+    apply();
+    refresh();
+  }
+  window.addEventListener("languagechange", followBrowser);
+
   select.onchange = () => {
-    language = languageIndex(select.value);
+    languageChoice = languageIndex(select.value);
+    language = languageChoice >= 0 ? languageChoice : preferredLanguage();
     try {
-      localStorage.setItem(languageKey, languages[language]);
+      if (languageChoice >= 0)
+        localStorage.setItem(languageKey, languages[language]);
+      else localStorage.removeItem(languageKey);
     } catch {
       /* A private file:// tab can still change languages. */
     }
     try {
       const url = new URL(location.href);
-      url.searchParams.set("lang", languages[language]);
+      if (languageChoice >= 0)
+        url.searchParams.set("lang", languages[language]);
+      else url.searchParams.delete("lang");
       history.replaceState(history.state, "", url);
     } catch {
       /* Some file:// browsers disallow replaceState. */

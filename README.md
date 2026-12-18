@@ -6,7 +6,7 @@
 
 离线游玩可直接双击 `index.html`，保留同目录下的 `web/` 和 `demo.html`。预编译版包含 Rust WebAssembly、本地 AI、音效和图片，无须安装开发工具或连接外网。
 
-右上角可选中文、English 或日本語，切换时保留牌组、手牌和对局进度。首次打开默认中文。页面优先采用链接中的 `?lang=zh`、`?lang=en` 或 `?lang=ja`，没有指定时沿用上次手动选择的语言。图鉴和牌组编辑器支持跨语言检索，例如输入 `Sun Yat-sen`、`孫文` 或 `孙文` 都能找到同一张牌。也可以直达[英文孙文演练](https://roc.kosumi.dev/?lang=en#practice=Sun+Yat-sen)和[日文张作霖图鉴](https://roc.kosumi.dev/?lang=ja#album=張作霖)。
+右上角可选中文、English 或日本語，切换时保留牌组、手牌和对局进度。首次打开时按浏览器的语言偏好顺序，采用第一种支持的语言。浏览器未提供语言列表时，尝试使用浏览器或系统的默认语言。都不支持时显示中文。链接中的 `?lang=zh`、`?lang=en` 或 `?lang=ja` 优先于上次手动选择的语言。选择「自动」可清除手动设置，重新跟随浏览器。图鉴和牌组编辑器支持跨语言检索，例如输入 `Sun Yat-sen`、`孫文` 或 `孙文` 都能找到同一张牌。也可以直达[英文孙文演练](https://roc.kosumi.dev/?lang=en#practice=Sun+Yat-sen)和[日文张作霖图鉴](https://roc.kosumi.dev/?lang=ja#album=張作霖)。
 
 从十一个派系、二十一套预组中选择一套，电脑对手可指定或随机。每副 40 张，**地牌以城市为单位，同一座城市最多 1 张**。点「编辑牌组」按颜色、称号、城市名、地标或技能挑牌。开局点选要换掉的牌，再确认起手。
 
@@ -267,6 +267,8 @@ cargo run --quiet -- --lang en story "Sun Yat-sen"
 cargo run --quiet -- --lang ja story 張作霖
 cargo run --quiet -- --lang en check decks/revolution.txt
 ```
+
+命令行的 `story` 和 `check` 默认读取系统语言，依次检查 `LC_ALL`、`LC_MESSAGES`、`LANGUAGE`、`LANG`。传入 `--lang zh`、`--lang en` 或 `--lang ja` 可指定语言。默认生成的 `demo.html` 跟随游玩者的浏览器，生成时传入 `--lang` 可预设页面语言。
 
 牌表首行填写主派系和可选的盟派，用空格分隔。其余各行写张数和牌名，例如 `1 孙文`。可混用三种语言的印刷名，例如 `1 Sun Yat-sen` 和 `1 孫文` 都计作孙文。英文派系和牌名可以包含空格。地标只用于网页检索，牌表应写城市名。检查器会拒绝同名地牌重复、张数、印记或传奇数量违规的牌表。缺色只提示，因为财富也能支付有色费用。它不会模拟抽牌概率。
 

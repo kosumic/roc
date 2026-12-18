@@ -74,15 +74,56 @@ for (const id of tutorials.keys()) {
 }
 
 const TRANSLATIONS = loadTranslations();
+const reader =
+  readFile("i18n.js") +
+  "\n" +
+  readFile("report.js") +
+  "\n({tr,eventText,sameLabel,reportLinks})";
+
+// Check the label visible to a player, including private/offline browser contexts.
+function label({
+  languages,
+  language,
+  search = "",
+  saved,
+  system,
+  defaultLang,
+}) {
+  const { tr } = runInNewContext(reader, {
+    TRANSLATIONS,
+    URLSearchParams,
+    location: { search },
+    document: { documentElement: { dataset: { defaultLang } } },
+    navigator: { languages, language },
+    localStorage: saved === undefined ? undefined : { getItem: () => saved },
+    Intl: {
+      DateTimeFormat: () => ({ resolvedOptions: () => ({ locale: system }) }),
+    },
+  });
+  return tr("语言");
+}
+assert.equal(label({ languages: ["fr-FR", "ja-JP", "en-US"] }), "言語");
+assert.equal(label({ languages: ["zh-Hant-TW", "en-GB"] }), "语言");
+assert.equal(label({ language: "en-GB" }), "Language");
+assert.equal(label({ languages: [], system: "ja-JP" }), "言語");
+assert.equal(label({ languages: ["es", "fr"] }), "语言");
+assert.equal(label({ languages: ["en"], defaultLang: "ja" }), "言語");
+assert.equal(
+  label({ language: "en", saved: "ja", search: "?lang=fr" }),
+  "言語",
+);
+assert.equal(
+  label({ language: "en", saved: "ja", search: "?lang=zh" }),
+  "语言",
+);
+
 for (const lang of ["en", "ja"]) {
   // The same reader is embedded in both offline HTML and the game.
-  const { tr, eventText, sameLabel, reportLinks } = runInNewContext(
-    readFile("i18n.js") +
-      "\n" +
-      readFile("report.js") +
-      "\n({tr,eventText,sameLabel,reportLinks})",
-    { TRANSLATIONS, location: { search: "?lang=" + lang }, URLSearchParams },
-  );
+  const { tr, eventText, sameLabel, reportLinks } = runInNewContext(reader, {
+    TRANSLATIONS,
+    location: { search: "?lang=" + lang },
+    URLSearchParams,
+  });
   for (const term of catalogue) {
     const label = tr(term);
     assert(label && !/^(note|credit):/.test(label), term);

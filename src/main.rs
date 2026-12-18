@@ -128,14 +128,15 @@ fn main() -> ExitCode {
                 eprintln!("--lang zh | en | ja");
                 return ExitCode::FAILURE;
             };
-            (lang, rest)
+            (Some(lang), rest)
         }
-        rest => (Language::Chinese, rest),
+        rest => (None, rest),
     };
     if args.is_empty() {
         render(lang);
         return ExitCode::SUCCESS;
     }
+    let lang = lang.unwrap_or_else(Language::system);
     let reader = Reader::new(lang);
     match args {
         [command, name] if command == "story" => {
@@ -176,7 +177,7 @@ fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn render(lang: Language) {
+fn render(lang: Option<Language>) {
     let mut data = String::new();
     // A ternary digit per unit, in display order. The UI uses matching button values.
     for n in 0..27 {
@@ -209,11 +210,13 @@ fn render(lang: Language) {
     let template = include_str!("battle.html");
     // The puzzles use a small subset of the same offline catalogue as the duel.
     let notes = flavor::catalog(|name| UNITS.contains(&name) || template.contains(name));
+    // A normal build must follow the player's browser, never the build host.
+    let root = lang.map_or_else(
+        || r#"<html lang="zh-CN">"#.to_owned(),
+        |lang| format!(r#"<html lang="{0}" data-default-lang="{0}">"#, lang.tag()),
+    );
     let page = template
-        .replace(
-            "<html lang=\"zh-CN\">",
-            &format!("<html lang=\"{}\">", lang.tag()),
-        )
+        .replace(r#"<html lang="zh-CN">"#, &root)
         .replace("@I18N@", include_str!("../web/i18n.js"))
         .replace("@NOTES@", &notes)
         .replace("@REVOLUTION@", &revolution::positions())

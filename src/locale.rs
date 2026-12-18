@@ -2,6 +2,7 @@
 //! Keep this module in the CLI, outside the WebAssembly engine.
 use crate::{deck, flavor};
 use std::collections::HashMap;
+use std::env;
 
 pub const NAMES: &str = include_str!("../locales/names.tsv");
 pub const UI: &str = include_str!("../locales/ui.tsv");
@@ -16,12 +17,34 @@ pub enum Language {
 
 impl Language {
     pub fn parse(code: &str) -> Option<Self> {
-        match code.split('-').next()?.to_ascii_lowercase().as_str() {
+        match code
+            .trim()
+            .split(['-', '_', '.', '@'])
+            .next()?
+            .to_ascii_lowercase()
+            .as_str()
+        {
             "zh" => Some(Self::Chinese),
             "en" => Some(Self::English),
             "ja" => Some(Self::Japanese),
             _ => None,
         }
+    }
+
+    pub fn system() -> Self {
+        // Use the message locale for terminal output. An explicit LC_ALL
+        // overrides the category setting, even for an unsupported locale.
+        for key in ["LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"] {
+            if let Ok(value) = env::var(key)
+                && !value.trim().is_empty()
+            {
+                return value
+                    .split(':')
+                    .find_map(Self::parse)
+                    .unwrap_or(Self::Chinese);
+            }
+        }
+        Self::Chinese
     }
 
     pub fn tag(self) -> &'static str {
