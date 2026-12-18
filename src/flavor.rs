@@ -9,10 +9,16 @@ enum Note {
 }
 use Note::*;
 
+pub(crate) fn fields_for(name: &str) -> Option<[Line; 4]> {
+    NOTES
+        .iter()
+        .find(|(card, _)| *card == name)
+        .map(|(_, note)| note.fields())
+}
+
 pub fn read(name: &str) -> Option<String> {
-    let (_, note) = NOTES.iter().find(|(card, _)| *card == name)?;
-    let [kind, text, credit, url] = note.fields();
-    let text = if matches!(note, Quote(..) | Literature(..)) {
+    let [kind, text, credit, url] = fields_for(name)?;
+    let text = if kind != "史事" {
         format!("“{text}”")
     } else {
         text.to_owned()

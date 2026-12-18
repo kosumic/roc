@@ -1,0 +1,405 @@
+# 界面
+民国风云 · 逐鹿	Rivals of the Republic	民国風雲・逐鹿
+民国风云，返回主菜单	Rivals of the Republic, main menu	民国風雲、メインメニューに戻る
+民国风云	Rivals of the Republic	民国風雲
+逐鹿	ROC	逐鹿
+语言	Language	言語
+关闭音效	Mute	消音
+开启音效	Enable sound	音声をオン
+图鉴	Collection	図鑑
+战斗演练	Drills	戦闘演習
+战报	Battle log	戦闘記録
+规则	Rules	ルール
+主菜单	Menu	メニュー
+关闭	Close	閉じる
+人机对战	Play against the AI	コンピューター対戦
+选择你的派系	Choose your faction	陣営を選択
+编辑牌组	Edit deck	デッキ編集
+对手	Opponent	対戦相手
+选择电脑对手	Choose an AI opponent	対戦相手を選択
+随机对手	Random	ランダム
+开始对局	Start match	対戦開始
+继续上局	Resume	続きから
+40 张牌　·　20 点统治力　·　归零即败	40 cards · 20 Authority · Lose at zero	デッキ40枚 ・ 統治力20 ・ 0で敗北
+我的牌组	My deck	マイデッキ
+发展路线	Paths	発展路線
+领袖演练	Leader drill	指導者演習
+组织演练	Organization drill	組織演習
+每局限一次	Once per match	1ゲームに1回
+主动	Activate	起動
+每个己方回合限一次 · 影响力归零时解散	Once on your turn · Disbands at 0 Influence	自分のターンに1回・影響力が0になると解散
+战前主阶段，同名每回合一次	Precombat main phase, once per turn per name	戦闘前メインのみ。同名につき毎ターン1回
+战后主阶段，同名每回合一次	Postcombat main phase, once per turn per name	戦闘後メインのみ。同名につき毎ターン1回
+己方主阶段，同名每回合一次	Your main phase, once per turn per name	自分のメインのみ。同名につき毎ターン1回
+地牌 · 城市	Land · City	土地・都市
+地牌	Land	土地
+组织	Organization	組織
+政权	Government	政権
+单位	Unit	ユニット
+传奇	Legend	伝説
+政策	Policy	政策
+事件	Event	イベント
+设施	Facility	施設
+即时	Instant	インスタント
+派系	Faction	陣営
+衍生单位	Token	トークン
+文学	Literature	文学訳
+史事	History	史実
+原文	Excerpt	引用訳
+诗文节选	Literary translation	詩文の訳文
+史料简述	Historical note	史料に基づく解説
+文献节选	Translated excerpt	史料の訳文
+出处	Source	出典
+查阅出处，{0}	View source, {0}	出典を見る、{0}
+{0}（在新标签页打开）	{0} (opens in a new tab)	{0}（新しいタブで開く）
+卡牌图鉴	Card collection	カード図鑑
+搜索牌名、称号、地标、技能、背景或出处	Search names, titles, landmarks, abilities, history or sources	カード名、異名、名所、能力、背景、出典で検索
+搜牌名、称号、技能、出处	Search cards…	カードを検索…
+按牌类或背景筛选	Filter by type or background	種類または背景で絞り込む
+全部	All	すべて
+牌类	Card type	カードの種類
+卡牌类型	Card type	カードの種類
+卡牌背景	Background	背景
+卡牌目录	Card index	カード一覧
+上一张	Previous card	前のカード
+下一张	Next card	次のカード
+跳到指定卡牌	Jump to card	カードへ移動
+没有匹配的牌。试试其他牌名或类别。	No matches. Try another name or card type.	一致するカードがありません。別の名前や種類をお試しください。
+欣赏{0}插画	View art for {0}	{0}のイラストを表示
+欣赏{0}插画与原照	View art and photograph of {0}	{0}のイラストと写真を表示
+放大插画	Enlarge art	イラストを拡大
+放大插画，对照原照	Compare illustration and photo	イラストと写真を比較
+力量和防御 {0}	Power and defense {0}	パワーと防御力 {0}
+游戏插画 · AI 绘制	Game illustration · AI-generated	ゲームイラスト・AI生成
+{0}历史照片	Historical photograph of {0}	{0}の当時の写真
+历史原照 · 出处	Original photograph · Source	当時の写真・出典
+查看《{0}》的效果	Read the effect of {0}	「{0}」の効果を見る
+查看《{0}》	View {0}	「{0}」を見る
+技能图标	Ability icons	能力アイコン
+悬停、点按图标或用 Tab 键聚焦，查看技能说明。	Hover, tap or use Tab to focus an icon for its rules.	アイコンにカーソルを合わせるか、タップまたはTabキーで選択すると説明を読めます。
+吴佩孚 · 本次进攻	Wu Pei-fu · This attack	呉佩孚・今回の攻撃
+白	White	白
+蓝	Blue	青
+红	Red	赤
+黑	Black	黒
+绿	Green	緑
+或	or	または
+{0} 点通用费用	Generic cost of {0}	不特定コスト{0}
+{0}色资源	{0} resource	{0}の資源
+{0}每次产 1 点{1}色资源	{0} produces 1 resource of {1}.	{0}は{1}の資源を1つ生む。
+当前浏览器禁止存档，本局仅在内存中保留	Saving is blocked. This match will last only in this tab.	保存が許可されていません。このタブを閉じると対戦が失われます。
+无法读取牌组或存档，请恢复预组后开始	Couldn’t read the deck or save. Restore a starter deck to play.	デッキかセーブを読み込めません。初期デッキに戻してください。
+演练暂时无法载入	This drill could not be loaded.	演習を読み込めません。
+已保存{0}牌组	Saved the {0} deck.	{0}のデッキを保存しました。
+# 城市与发展路线
+横置登场，	Enters tapped. 	タップ状態で出る。
+横置产 1 点{0}色资源	Tap for 1 {0} resource.	タップで{0}の資源を1つ生む。
+横置此地，{0}	Tap this city. {0}	この都市をタップする。{0}
+横置产出	Tap for	タップで生成
+横置登场	Enters tapped	タップイン
+通常每城整局一次，每回合限一城。	Normally once per city per match, one city per turn.	通常は各都市につき1ゲームに1回、毎ターン1都市まで。
+自治 · 每回合一次	Autonomous · Once a turn	自治・毎ターン1回
+自治 · 每回合一次，本回合已用	Autonomous · Used this turn	自治・毎ターン1回、使用済み
+本局已用	Used this match	この対戦で使用済み
+整局一次	Once per match	1ゲームに1回
+{0}　已发动 {1} / {2} 城	{0} · Cities used {1}/{2}	{0}・都市の起動 {1}/{2}
+{0}出战牌组	{0} decks	{0}のデッキ
+当前牌组没有传奇人物	No legends in this deck	このデッキには伝説の人物がいません
+尚未定策	Undecided	未選択
+选择路线	Choose path	路線を選択
+路线	Path	路線
+对方发展路线	Enemy path	相手の発展路線
+我方发展路线	Your path	自分の発展路線
+选择发展路线	Choose a path	発展路線を選択
+城市	Cities	都市
+本回合已用	Used this turn	使用済み
+可施行	Ready	実行可能
+查看条件	Conditions	条件を見る
+拥有 {0} 座城市后，可在己方主阶段选定一条路线。本局不能更换，双方可见。拥有 {1} 座城市后，每个己方回合可施行一次。	At {0} cities, choose a path in your main phase. Both players see your choice, which lasts all match. At {1} cities, issue its order once on each of your turns.	都市が{0}つあれば自分のメインに路線を1つ選べます。選択は公開され、この対戦中は変更できません。都市が{1}つあれば自分のターンごとに1回、命令を実行できます。
+对方已选定此路线。施行限己方主阶段，每回合一次。	Your opponent chose this path. They can issue its order once per turn in their main phase.	相手はこの路線を選びました。相手のメインに毎ターン1回だけ実行できます。
+我方已选定此路线。施行限己方主阶段，每回合一次。	You chose this path. Issue its order once per turn in your main phase.	この路線を選択しました。自分のメインに毎ターン1回だけ実行できます。
+{0} 座城市	Cities held {0}	都市数 {0}
+已定策	Chosen	選択済み
+{0} 城	{0} cities	都市{0}つ
+定策时	On selection	選択時
+定策	On selection	選択時
+~选定{0}	Choose {0}	{0}を選択
+施行将使用 {0}	Payment for this order · {0}	実行時の支払い・{0}
+对方本回合已施行	Order issued this turn	相手はこのターンに実行済み
+对方本回合未施行	No order issued this turn	相手はこのターンに未実行
+发动	Activate	起動
+已横置 · 下个己方回合重置	Tapped · Untaps on the controller’s next turn	タップ状態・次の自ターンにアンタップ
+未横置 · 付费时可自动使用	Untapped · Available for automatic payment	アンタップ状態・自動支払いに使用可能
+对方本回合已发动过此地	Your opponent used this city this turn.	相手はこのターンこの都市を使用済み
+对方本局已发动过此地	Your opponent used this city this match.	相手はこの対戦でこの都市を使用済み
+对方本回合尚未发动此地	Your opponent hasn’t used this city this turn.	相手はこのターンまだこの都市を使用していない
+对方本局尚未发动此地	Your opponent hasn’t used this city this match.	相手はこの対戦でまだこの都市を使用していない
+民选县长 · 此地永久自治，陈炯明离场后仍然有效。	Elect a Magistrate · This city keeps its autonomy even after Ch’en Chiung-ming leaves play.	県長公選・この都市の自治は陳炯明が場を離れても続く。
+联省自治 · 每回合可发动两座不同城市的能力。若发动两座且未进攻，回合结束时抽 1 张牌。	Federalism · Activate two different cities each turn. If you activate both and skip your attack, draw a card at end of turn.	連省自治・毎ターン別々の都市を2つまで起動できる。2つ起動し攻撃しなければ、ターン終了時に1枚引く。
+陈济棠在场，发动后额外获得 1 枚财富。	With Ch’en Chi-t’ang in play, gain 1 extra Wealth after activation.	陳済棠がいるため、起動後に追加で財力を1得る。
+韩复榘在场，发动后生成两支 1/1 民团。	With Han Fu-chü in play, create two 1/1 Militia after activation.	韓復榘がいるため、起動後に1/1の民団を2体生成する。
+韩复榘在场，发动后生成一支 1/1 民团。	With Han Fu-chü in play, create a 1/1 Militia after activation.	韓復榘がいるため、起動後に1/1の民団を1体生成する。
+对方地牌	Enemy lands	相手の土地
+我方地牌	Your lands	自分の土地
+自治	Autonomy	自治
+已横置	Tapped	タップ状態
+产 1 点{0}色资源	Produces 1 {0} resource	{0}の資源を1つ生む
+本回合已用，下回合恢复	Used this turn. Ready next turn.	使用済み。次のターンに再使用可能。
+可发动{0}	Activate {0}	{0}を起動可能
+城市地牌区	City row	都市の土地置き場
+# 组织
+影响力增加{0}点	Gain {0} Influence	影響力を{0}得る
+影响力减少{0}点	Spend {0} Influence	影響力を{0}支払う
+影响力	Influence	影響力
+本回合已发动	Activated this turn	このターン起動済み
+对方组织	Enemy organization	相手の組織
+己方主阶段 · 每回合限一次	Your main phase · Once per turn	自分のメイン・毎ターン1回
+仅限己方主阶段	Only during your main phase	自分のメインのみ
+影响力上限 8 点。降到 0 时组织解散，已发动的技能仍会结算。	Influence is capped at 8. At 0 the organization disbands. Its activated ability still resolves.	影響力の上限は8。0になると組織は解散するが、起動した能力は解決される。
+技能目标	Ability target	能力の対象
+选一个单位	Choose a unit	ユニットを選択
+选好目标后可查看本次效果。	Choose a target to preview the effect.	対象を選ぶと効果を確認できます。
+积蓄至 {0} 点	Build up to {0} Influence	影響力が{0}に増加
+支付后 {0} 点	{0} Influence left	支払い後の影響力 {0}
+请先选目标	Choose a target first	対象を選んでください
+# 手牌与领袖
+立即打出	Play now	今すぐ出す
+原价	Base	基本
+当前	Now	現在
+即出	Now	即時
+正筹备《{0}》	Already preparing {0}	「{0}」を準備中
+可用资源不足或颜色不符	Not enough resources of the right colors	必要な資源または色が不足
+我方下个	your next	あなたの次の
+对方下个	your opponent’s next	相手の次の
+我方接下来第二个	your second upcoming	あなたの次の次の
+对方接下来第二个	your opponent’s second upcoming	相手の次の次の
+筹备中 · 还需 {0} 回合	Preparing · Turns left {0}	準備中・残り{0}ターン
+在{0}回合开始时自动完成，无须再付费用。	Completes automatically at the start of {0} turn at no extra cost.	{0}ターン開始時に追加コストなしで完成します。
+1 地	1 land	土地1
+{0} 地	{0} lands	土地{0}
+{0} 财富	{0} Wealth	財力{0}
+选择自治城市	Choose a city for autonomy	自治都市を選択
+选择 {0} 个压制目标	Suppress · Choose {0}	制圧する対象を{0}体選ぶ
+选择支付方式	Choose payment	支払い方法を選択
+还需选 {0} 个目标	Targets still needed · {0}	残り{0}体を選択
+已发动一城。试选福州或南宁，再点带印的城市发动。	One city used. Choose Foochow or Nanning, then activate the city with the seal.	すでに1都市の能力を起動しました。福州か南寧を選び、印の付いた都市の能力を起動しましょう。
+可继续对战，不影响普通存档。	Keep playing without overwriting your saved match.	通常のセーブを上書きせずに対戦を続けられます。
+本次效果	Effect preview	効果の確認
+将使用	Payment	支払い
+# 牌组编辑
+地牌缺少 {0}，须靠财富补足。	Use Wealth to cover missing colors {0}.	不足する色 {0} は財力で補います。
+已选	In deck	選択済み
+非地牌	Nonland	土地以外
+城市地牌	City land	都市の土地
+多色	Multicolor	多色
+每座城市限 1 张。传奇最多 3 位，每人限 1 张。点牌名查看能力和背景。	One copy per city or legend. Up to three legends. Select a name to see abilities and history.	同じ都市・伝説は各1枚、伝説は合計3人まで。カード名を選ぶと能力と背景が表示されます。
+搜牌名、称号、地标、技能	Search cards…	カードを検索…
+在本派牌池搜索牌名、称号、地标或技能	Search this faction by name, title, landmark or ability	この陣営のカード名、異名、名所、能力を検索
+城市 {0} 座　传奇 {1} / 3	Cities {0} · Legends {1}/3	都市{0}枚・伝説{1}/3
+套用预组	Load starter	初期デッキを選択
+恢复预组	Restore starter	初期デッキに戻す
+保存牌组	Save deck	デッキを保存
+需要 40 张	Need 40 cards	40枚必要
+查看卡牌与背景	View card and history	カードと背景を見る
+本派牌池中没有匹配的牌。	No matching cards in this faction.	この陣営に一致するカードがありません。
+# 战斗
+分配伤害	Assign damage	ダメージ割り振り
+调动两支守军，拦住讨逆军。	Use two blockers to stop the Punitive Army.	2体で討逆軍をブロックする。
+4 点伤害，集中打击徐树铮还是卫戍营？	Deal 4 damage to Hsü Shu-cheng or the Garrison Battalion?	4点を徐樹錚と衛戍営のどちらに集中させる？
+两支步兵各挡 2 点，剩下 1 点打向政权。	Each infantry unit absorbs 2. Send the last point through to the government.	歩兵2体が2点ずつ受け、残る1点を政権に通す。
+派李宗仁和第七军进攻同一目标，比较合攻前后的力量。	Send Li Tsung-jen and the Seventh Army to the same target and compare their power.	李宗仁と第七軍で同じ対象を攻撃し、連携攻撃の前後のパワーを比べる。
+接手实战中的一刻。可继续对战，不覆盖普通存档。	Take over mid-battle. Play on without overwriting your saved match.	戦闘の途中から開始します。通常のセーブを上書きせずに続けられます。
+独立残局 · 商会危局与革命再起	Puzzles · Chamber in Crisis and Revolution Renewed	詰め問題・商会の危機と革命再起
+反击 {0} 点，可击败	{0} counterdamage · lethal	反撃{0}点・撃破可能
+反击 {0} 点，还差 {1} 点	{0} counterdamage · {1} short	反撃{0}点・あと{1}点
+已指派 {0} 支守军，点进攻者调整阻挡。	Blockers assigned · {0}. Select an attacker to adjust.	{0}体を指定。攻撃者を選んでブロックを調整。
+{0} 支合挡{1}　{2}	{0} blocking {1} · {2}	{0}体で{1}を複数ブロック・{2}
+{0} 支阻挡{1}　{2}	{0} blocking {1} · {2}	{0}体で{1}をブロック・{2}
+已阻挡	Blocking	ブロック中
+改挡	Switch	変更
+加入合挡	Join block	加勢
+阻挡	Block	ブロック
+阻挡时	Blocking stats	ブロック時
+正阻挡	Blocking	ブロック中
+没有可用的阻挡单位。	No units can block.	ブロックできるユニットがいません。
+铁蹄最多还能对{0}造成 {1} 点伤害。	Trample can still deal up to {1} damage to {0}.	トランプルで{0}に最大{1}点のダメージが通ります。
+指派守军	Assign blockers	ブロッカーを指定
+可选多支	Choose one or more	複数選択可
+再次点按可取消。回到战场后，点「完成阻挡」确认所有部署。	Select again to cancel. Return to the field and choose Confirm blocks to lock in all assignments.	もう一度選ぶと解除。戦場に戻り「ブロック確定」で全配置を確定します。
+回到战场	Back to battle	戦場に戻る
+进攻者已离场。	The attacker has left play.	攻撃者は場を離れました。
+阻挡者均已离场。	All blockers have left play.	すべてのブロッカーが場を離れました。
+阻挡者	Blockers	ブロッカー
+对方政权	Enemy government	相手の政権
+{0}，收回 1 点伤害	{0}, remove 1 damage	{0}へのダメージを1点戻す
+{0}，分配 1 点伤害	{0}, assign 1 damage	{0}にダメージを1点割り振る
+将阵亡	Lethal	撃破
+余 {0} 防御	{0} defense left	防御力が{0}残る
+受到 {0} 点反击，{1}	{0} counterdamage · {1}	反撃{0}点・{1}
+待分 {0} 点	{0} left	残り{0}点
+已分 {0} 点	{0} assigned	{0}点配分済み
+分配战斗伤害	Assign combat damage	戦闘ダメージの割り振り
+用 − 收回点数，再用 + 分配。所有守军同时反击。	Use − to take back damage and + to reassign it. All blockers strike back together. 	−で点数を戻し、＋で割り振ります。すべてのブロッカーが同時に反撃します。
+铁蹄须给每支守军分够致命伤害，才能打到原目标。	Trample reaches the original target only after each blocker has been assigned lethal damage.	トランプルは各ブロッカーに致死ダメージを割り振った後で元の対象に通ります。
+请分完伤害	Assign all damage	全ダメージを配分
+# 拖拽
+松开选择出牌方式	Release to choose how to play	離して出し方を選択
+拖到对方政权或组织	Drag to the enemy government or organization	相手の政権か組織へドラッグ
+拖到进攻者，可与其他守军合挡	Drag to an attacker to block, alone or together	攻撃者へドラッグ。複数ブロックも可能
+松开保留这张牌	Release to keep	離してキープ
+松开标记换牌	Release to replace	離して交換に指定
+松开弃置这张手牌	Release to discard	離して捨てる
+拖到高亮单位	Drag to a highlighted unit	光るユニットへドラッグ
+松开{0}	Release · {0}	離すと{0}
+拖至战场 · 移回取消	Drop on field · Drag back to cancel	戦場へドラッグ・戻して解除
+{0} · 消耗 {1} 枚财富	{0} · Spend {1} Wealth	{0}・財力{1}を支払う
+已取消	Canceled	キャンセルしました
+# 回合与操作
+财富	Wealth	財力
+地	Lands	土地
+可用地牌 / 地牌总数	Available lands / total lands	使用可能な土地 / 土地総数
+统治力	Authority	統治力
+对方	Opponent	相手
+我方	You	自分
+电脑	AI	CPU
+费用	Cost	コスト
+我方财富 {0} 枚，查看用途	Your Wealth {0}, view uses	自分の財力{0}、使い方を見る
+对方财富 {0} 枚，查看用途	Enemy Wealth {0}, view uses	相手の財力{0}、使い方を見る
+《{0}》需用 {1} 枚财富	{0} costs {1} Wealth	「{0}」に財力{1}が必要
+需用 {0} 枚财富	Costs {0} Wealth	財力{0}が必要
+可用 {0} 至 {1} 枚财富	Spend {0}–{1} Wealth	財力{0}～{1}を支払い可能
+{0}《{1}》需用 {2} 枚财富	{0} {1} for {2} Wealth	「{1}」の{0}に財力{2}が必要
+对方财富 · {0} 枚	Enemy Wealth · {0}	相手の財力・{0}
+我方财富 · {0} 枚	Your Wealth · {0}	自分の財力・{0}
+当前可以使用财富的行动	Ways to spend Wealth now	今、財力を使える行動
+{0}待触发	{0} pending	{0}待機中
+手牌 {0}　牌库 {1}	Hand {0} · Deck {1}	手札{0}　山札{1}
+再抽 −{0} 统治力	Next draw −{0} Authority	次のドローで統治力−{0}
+{0}·{1}挡	{0} · Blocked ×{1}	{0}・{1}体防御
+{0}·已挡	{0} · Blocked	{0}・防御済み
+攻{0}	→ {0}	{0}へ
+横置	Tapped	タップ
+新兵	New	新兵
+就绪	Ready	待機
+暂无单位	No units	ユニットなし
+起手换牌	Opening hand	初手の交換
+第一主阶段	First main	第1メイン
+宣告进攻	Attack	攻撃宣言
+选择阻挡	Block	ブロック指定
+即时回应	Responses	対応
+第二主阶段	Second main	第2メイン
+弃置手牌	Discard	手札を捨てる
+点选换牌，长按或右键看牌。建议留 2–3 张地。	Select cards to replace. Hold or right-click to inspect. Keep 2–3 lands.	交換するカードを選択。長押し・右クリックで詳細を表示。土地は2～3枚がおすすめ。
+拖亮起的手牌到战场，或点按查看。	Drag a lit card to the field or select it to inspect.	光る手札を戦場にドラッグするか、タップして詳細を見る。
+拖动单位到敌方政权或组织。	Drag units to the enemy government or organization.	敵の政権か組織にユニットをドラッグ。
+点进攻者选守军，或拖多支守军合挡。	Select an attacker or drag several blockers onto it.	攻撃者を選んでブロックするか、複数の味方をドラッグして加勢。
+分完伤害后，所有部队同时交战。	All units fight together once damage is assigned.	ダメージを割り振ると全部隊が同時に戦います。
+将即时牌拖到目标单位，或让对方行动。	Drag an instant to its target or pass.	インスタントを対象にドラッグするか、パス。
+继续出牌，或留资源应对敌方。	Play more cards or save resources to respond.	続けてカードを出すか、相手に備えて資源を残す。
+点击一张手牌弃置。	Choose a card to discard.	手札を1枚選んで捨てる。
+将至少两支军队派往同一目标，确认进攻时生效。	Send at least two armies to the same target. Takes effect when you confirm the attack.	2体以上の軍隊を同じ対象へ。攻撃確定時に有効になります。
+等待本回合的下一张对应牌。	Waiting for the next eligible card this turn.	このターンの次の該当カードを待っています。
+本局已用。	Already used this match.	この対戦で使用済みです。
+先横置一座城市来支付费用或发动城市能力。	First tap a city to pay a cost or activate its ability.	まず都市をタップしてコストを支払うか都市能力を起動してください。
+战前主阶段需要两支可进攻的军队。	Requires two armies able to attack in the first main phase.	戦闘前メインに攻撃可能な軍隊が2体必要です。
+请在己方主阶段满足发动条件。	Meet the requirements during your main phase.	自分のメインで起動条件を満たしてください。
+已形成合攻，力量已计入加成。	Joint Attack active. Power includes the bonus.	連携攻撃成立。パワーにボーナスを反映済みです。
+两支军队进攻同一目标可合攻。	Aim two armies at one target for Joint Attack.	同じ対象に軍隊2体で攻撃すると連携攻撃になります。
+对局已结束	Match over	対戦終了
+等待对方完成行动	Waiting for your opponent	相手の行動待ち
+先完成攻防部署	Finish combat assignments first	まず攻撃とブロックを確定してください
+当前只能用即时牌	Only instants can be played now	今はインスタントのみ使用可能
+本回合已部署地牌	Land already played this turn	このターンはすでに土地を出しました
+场上已有同名组织	This organization is already in play	同名の組織がすでに場にあります
+等待即时回应阶段	Wait for the response window	対応のタイミングを待ってください
+统治力须超过 2 才能征召张宗昌	Recruiting Chang Tsung-ch’ang requires more than 2 Authority	張宗昌の召集には統治力が3以上必要
+统治力须超过 2 才能借款	Borrowing requires more than 2 Authority	借款には統治力が3以上必要
+当前没有合法目标	No legal targets	適正な対象がありません
+拖至目标单位	Drag onto a target unit	対象ユニットへドラッグ
+换掉	Replace	交換
+查看结果	View result	結果を見る
+对方行动中…	Opponent acting…	相手の行動中…
+全军进攻	Attack all	総攻撃
+对局结束	Match over	対戦終了
+第 {0} 回合　{1}	Turn {0} · {1}	第{0}ターン・{1}
+我方先手	You go first	自分が先攻
+对方先手	Opponent goes first	相手が先攻
+对方正在行动	Opponent’s turn to act	相手が行動中
+点{0}发动「{1}」	Select {0} to use {1}.	{0}を選んで「{1}」を起動
+点{0}，选择组织技能。	Select {0} to choose an ability.	{0}を選び、組織能力を選択。
+可选发展路线，点派系名下方定策。	Choose a path below your faction name.	陣営名の下から発展路線を選べます。
+可施行「{0}」。	Order ready · {0}	「{0}」を実行できます。
+点带星光的城市可发动能力。	Select a sparkling city to use its ability.	光る都市を選ぶと能力を起動できます。
+暂无可出手牌	No playable cards	出せる手札がありません
+演练	Drill	演習
+派系行动	Faction action	陣営行動
+发动{0}	Use {0}	{0}を起動
+待结算	On the stack	解決待ち
+选好起手牌后开始。	Choose your opening hand to begin.	初手を決めて開始。
+由《{0}》触发	Triggered by {0}	「{0}」で誘発
+抽到《{0}》	Drew {0}	「{0}」を引いた
+登场	On entry	登場時
+对方手牌 · {0} 张	Opponent’s hand · {0}	相手の手札・{0}枚
+对方没有手牌。	Your opponent’s hand is empty.	相手の手札はありません。
+继续对战	Continue match	対戦を続ける
+胜利 · {0}	Victory · {0}	勝利・{0}
+落败 · {0}获胜	Defeat · {0} wins	敗北・{0}の勝利
+我方 · {0}　对方 · {1}	Your path · {0} / Opponent · {1}	自分・{0}　相手・{1}
+第 {0} 回合结束。统治力 {1} 比 {2}，组织影响力 {3} 比 {4}。	Ended on turn {0}. Authority {1} to {2}. Influence {3} to {4}.	第{0}ターンで終了。統治力は{1}対{2}、組織の影響力は{3}対{4}。
+选择派系	Choose faction	陣営選択
+查看战报	View battle log	戦闘記録を見る
+再来一局	Rematch	再戦
+重新演练	Retry drill	演習をやり直す
+{0} 枚财富	{0} Wealth	財力{0}
+出牌将使用 {0}	Payment · {0}	支払い・{0}
+衍生	Token	トークン
+开启新对局？	Start a new match?	新しい対戦を開始しますか？
+新对局会替换当前自动存档。	A new match will replace your autosave.	新しい対戦で現在の自動セーブを上書きします。
+开始新对局	New match	新しい対戦
+本局战报	Battle log	今回の戦闘記録
+等待双方开局	Waiting for play to begin	対戦開始待ち
+每局限用一次。	Once per match.	1ゲームに1回のみ。
+弃牌堆中的政策	Policies in discard pile	捨て札の政策
+暂无	None	なし
+对战规则	Game rules	対戦ルール
+减少动态效果	Reduce motion	動きを減らす
+已跟随系统减少动态效果	Reduced motion follows system settings	システム設定に従って動きを軽減中
+开启动效	Enable motion	動きをオン
+打开图鉴	Open collection	図鑑を開く
+1 枚财富能支付任意颜色的 1 点费用，也能支付 1 点通用费用。发动领袖技能时可以选择花多少财富。剩余财富会留到下一回合。	One Wealth pays for one resource of any color or one generic cost. When activating a leader, you decide how much Wealth to spend. Unspent Wealth carries over to the next turn.	財力1で好きな色の資源1つ、または不特定コスト1を支払えます。指導者の能力を起動するときは、使う財力を選べます。残りは次のターンに持ち越せます。
+例如《撤军》需要 {0}。若只有一座产 {1} 的城市和 1 枚财富，城市支付 {2}，财富补上 {3}。	Recall costs {0}. If you have one city producing {1} and 1 Wealth, the city covers {2} and Wealth covers {3}.	「撤兵」のコストは{0}。{1}を生む都市1つと財力1があれば、都市で{2}、財力で{3}を支払えます。
+什么时候会花掉	When Wealth is spent	財力を使うタイミング
+出牌时系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。	Cards automatically use lands of the required colors first. Wealth covers missing colors. Lands usually pay generic costs first, too. The Shanghai General Chamber of Commerce gives Wealth priority for generic costs.	カードを出すときは、必要な色の土地から自動で使い、不足する色を財力で補います。不特定コストも通常は土地から支払います。上海総商会があると不特定コストには財力を優先します。
+己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合靠花费财富最多增加 2 点。组织技能的 ＋1 另计。对方回合花费财富不会增加影响力。	On your turn, the Shanghai General Chamber of Commerce gains 1 Influence per Wealth spent, up to 2 per turn. Its +1 ability is separate. Spending Wealth on the opponent’s turn adds no Influence.	自分のターンに財力を1使うごとに、上海総商会は影響力を1得ます。毎ターン最大2で、＋1能力は別枠です。相手のターンに使っても影響力は増えません。
+发动领袖技能时可自由选择财富用量。例如孙文的「号召革命」要 {0}，能用三座城市（至少一座产红）、两座城市和一枚财富，也可以只花三枚财富。	Choose the mix when using a leader. Sun Yat-sen’s Call for Revolution costs {0}. You could tap three cities including a red source, tap two cities and spend 1 Wealth, or pay 3 Wealth alone.	指導者の能力では支払いの内訳を選べます。孫文の「革命の呼びかけ」は{0}。赤を出せる都市を含む3都市、2都市と財力1、または財力3だけでも支払えます。
+怎样获得	How to earn Wealth	財力の得方
+横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。	Tap a Shanghai Merchant, play a Road Engineer or use the merchants’ Call Money action. Shanghai’s Bund Credit trades 1 Authority for 2 Wealth. With Ch’en Chi-t’ang in play, each city activation brings 1 extra Wealth.	上海商人をタップして資金を集めたり、道路技師を出したり、江浙商人の「短期借入」を使ったりします。上海の「外灘為替」は統治力1と財力2を交換します。陳済棠がいると、都市能力を起動するたびに追加で財力を1得ます。
+有些技能的效果取决于如何支付。宋子文的「中央银行」全用城市支付能积攒 3 枚财富，花费至少 1 枚财富则改为抽牌。	Some abilities depend on how you pay. Fund T. V. Soong’s Central Bank entirely with cities to gain 3 Wealth. Spend at least 1 Wealth and you draw a card instead.	支払い方で効果が変わる能力もあります。宋子文の「中央銀行」は都市だけで支払うと財力を3得ます。財力を1以上使うと、代わりにカードを引きます。
+如何取胜	How to win	勝利条件
+双方各有 20 点统治力。让对方统治力降到 0 即获胜。牌库抽空后，每次需要抽牌却无牌可抽时，依次失去 1、2、3… 点统治力。	Each side starts with 20 Authority. Reduce the opponent’s Authority to 0 to win. If your deck runs out, each failed draw costs you 1, then 2, then 3 Authority and so on.	双方とも統治力20で開始。相手の統治力を0にすれば勝利です。山札が尽きて引けないたびに、統治力を1、2、3…と失います。
+组织与影响力	Organizations and Influence	組織と影響力
+组织以 1 点影响力登场，可被进攻。每个组织在己方两个主阶段共用一次发动机会，登场回合也能用。点组织，选择技能，再确认发动。加点技能积蓄影响力，消耗技能以影响力支付，无需横置城市或花费财富。	Organizations enter with 1 Influence and can be attacked. Activate one ability per organization on your turn in either main phase, even on the turn it enters. Select the organization, pick an ability and confirm. Positive abilities build Influence. Negative ones spend it. Neither requires cities or Wealth.	組織は影響力1で場に出て、攻撃対象になります。登場ターンから、自分の2つのメインを通して各組織につき1回だけ能力を使えます。組織を選んで能力を指定し、起動を確定します。プラス能力は影響力を貯め、マイナス能力は影響力を支払います。都市のタップも財力も不要です。
+每个己方回合，按牌面条件自然增长至多 2 点。＋1 技能单独计算。首次到 2 点有奖励，达到 4 点开启常驻效果，跌破 4 点失效。8 点是上限。影响力降到 0 时组织解散，技能仍会结算。再次打出同名牌视为新组织。可以先试主菜单的「组织演练」。	Meet the printed conditions to gain up to 2 Influence each of your turns, plus any +1 ability. First reaching 2 grants a reward. At 4 or more, a continuous effect applies. The maximum is 8. At 0 the organization disbands, but its ability still resolves. Replaying it starts fresh. Try an Organization drill from the menu.	カードの条件を満たすと自分のターンごとに最大2の影響力を得ます。＋1能力は別枠です。初めて2に達すると報酬があり、4以上の間は常在効果が有効になります。上限は8。0になると組織は解散しますが、能力は解決されます。同名カードを再び出すと新しい組織になります。メニューの「組織演習」で試せます。
+出牌与资源	Cards and resources	カードと資源
+每个彩色符号代表 1 点对应颜色的资源。数字可用任意颜色支付。出牌费用 {0} 共需 2 点，其中至少 1 点是 {1}。	Each colored symbol requires one resource of its color. Numbers accept any color. A cost of {0} needs two resources in all, including at least one {1}.	色のシンボルはその色の資源1つを表します。数字は好きな色で支払えます。{0}なら合計2つ、うち少なくとも1つは{1}が必要です。
+开局可换任意张一次。每回合可放一张地，每副牌同一座城市限 1 张。单色地可立即使用，多色地通常横置登场。多色地的符号表示可选颜色，如广州可产 {0}，每次只能选一种，产 1 点。	Once at the start, replace any number of cards. Play one land per turn, with only one copy of each city in your deck. Single-color lands are usable immediately. Multicolor lands usually enter tapped. Their symbols show options. Canton offers {0}, but only one resource of one color at a time.	開始時に1回、好きな枚数を交換できます。土地は毎ターン1枚までで、同じ都市はデッキに1枚までです。単色土地はすぐ使え、多色土地は通常タップ状態で出ます。多色土地のシンボルは選べる色です。広州は{0}のいずれか1色を1つだけ生みます。
+系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。	Lands tap automatically to pay. Among cities of the same color, those that have already used their abilities are tapped first. You also have one faction action per match.	支払い時は土地が自動でタップされます。同色ならこの対戦ですでに能力を使った都市から先にタップされます。陣営行動は1ゲームに1回です。
+每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。	Each faction has three paths. After playing your third city, choose one for an immediate reward, or close the window to decide later. Both sides can see your choice, and it lasts the match. With five cities, issue its order once on each of your turns. Select the path under your faction name for progress and conditions. To skip attacking, choose Plan attack, leave all units unassigned and choose Skip attack. Your once-per-match faction action is separate.	各陣営に3つの路線があります。3つ目の都市を出すと路線を選んで即座に報酬を得られます。画面を閉じて後で選ぶこともできます。選択は公開され、この対戦中は変更できません。都市が5つあれば、自分のターンごとに1回、路線の命令を実行できます。陣営名の下で進捗と条件を確認できます。攻撃を見送るには「攻撃準備」を選び、攻撃者を指定せず「攻撃しない」を選択します。陣営行動は別に1回使えます。
+选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。	Choose a faction and select Leader drill to take over mid-match. Your leader is already on the field with cities and Wealth to use. Drills use starter decks and leave your normal save intact.	陣営を選び「指導者演習」を押すと、対戦の途中から始められます。指導者は場に出ており、都市と財力も使えます。演習は初期デッキを使い、通常のセーブを上書きしません。
+主动技能	Activated abilities	起動型能力
+{0} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。	You choose when to use abilities marked {0}. Select a unit, city or faction action to see its requirements and targets.	{0}印の能力は自分で起動します。ユニット、都市、陣営行動を選ぶと条件と対象を確認できます。
+在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。	In your main phase, select a lit leader. Choose how many cities to tap and how much Wealth to spend, then confirm. Leaders can use paid abilities immediately, once per name across both main phases of each turn. Units that tap themselves must wait for your next turn. Reinforcements can block immediately but need Haste to attack right away. Tokens disappear when Recall returns them to hand.	自分のメインに光る指導者を選び、タップする都市数と使う財力を選んで確定します。指導者の有料能力は登場ターンから使え、同名につき戦闘前後のメインを合わせて毎ターン1回です。自身をタップするユニットは次の自ターンまで待ちます。呼び出した部隊はすぐブロックできますが、すぐ攻撃するには速攻が必要です。トークンは「撤兵」で手札に戻ると消えます。
+动员、筹备与增援	Mobilize, Prepare and Reinforce	動員・準備・増援
+动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。	Mobilize discounts the cost according to the board. Your hand shows the actual price. Prepare costs less up front and finishes automatically at the start of your second following turn. Only one card can be in preparation per player. Reinforce costs more and adds the printed bonus. Each price shown is the full price for that option.	動員は戦場の状況に応じてコストを減らします。手札には実際のコストが表示されます。準備は少ない支払いで始め、次の次の自ターン開始時に追加コストなしで完成します。準備できるのは各プレイヤー1枚ずつ。増援は多めに支払って追加効果を得ます。各表示はその選択肢の総額です。
+城市能力	City abilities	都市能力
+64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。通常每回合可发动一座，每座整局一次。陈炯明在场时可发动两座不同的城市。用「民选县长」选定的城市盖有「自治」印，能力每个己方回合可用一次，陈炯明离场后仍保留。打勾表示次数已用，重置后仍可产色。已横置的地要重置后才能发动能力。	Each of the 64 cities has its own ability. During your main phase, select a sparkling city to tap it and activate its ability. Normally you can use one city per turn, each once per match. Ch’en Chiung-ming allows two different cities per turn. Elect a Magistrate marks a city as autonomous, letting you use it once each of your turns even after he leaves play. A check means the ability is spent. Untap the city to produce resources again. Tapped cities cannot activate abilities.	64の都市には固有の能力があります。自分のメインに光る都市を選ぶと、タップして能力を起動します。通常は毎ターン1都市、各都市は1ゲームに1回です。陳炯明がいれば異なる2都市を起動できます。「県長公選」で選んだ都市には「自治」の印が付き、陳炯明が場を離れた後も自分のターンごとに1回使えます。チェックは使用済みの印です。アンタップすれば資源を生めます。タップ状態では能力を使えません。
+点按卡牌查看规则与背景。传奇人物的竖签写有别称或代表性职衔。可按牌名、称号、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。	Select a card for rules and background. Legendary portraits bear an epithet or office. Search by name, title, quotation or source. Use the arrow keys or swipe to turn pages. Literature and Excerpt entries are translations of Chinese texts. History entries summarize records. Follow the source link to read the original.	カードを選ぶとルールと背景を確認できます。伝説の人物には異名や役職の札が付きます。カード名、異名、詩句、出典で検索し、左右キーかスワイプでページを送れます。「文学訳」は詩文や対聯、「引用訳」は書簡、演説、文献の翻訳です。「史実」は史料に基づく要約です。出典から原文を確認できます。
+财富怎么用	Using Wealth	財力の使い方
+进攻与阻挡	Attacking and blocking	攻撃とブロック
+亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。	Drag a lit card onto the field or its highlighted target. Select a dim card to see why it is unavailable. Hover to preview payment. Drag back to your hand or press Esc to cancel. New units need Haste to attack immediately. The New Kwangsi Clique excels at Joint Attack. Send at least two armies to the same target. Government and organization attacks count separately. Adjust targets to preview bonuses. Once confirmed, bonuses last the turn even if an attacker leaves. Drag attackers to the enemy portrait or organization. To block, drag defenders onto an attacker or select it and choose blockers. Several units can block together. Each blocks one attacker and may switch or cancel before confirmation. Attacking taps a unit unless it has Vigilance. Tapped units cannot block. Both sides deal damage together. Damage equal to defense defeats a unit.	光る手札を戦場か光る対象にドラッグします。暗いカードを選ぶと使えない理由が分かります。カーソルを合わせると支払いを確認でき、手札に戻すかEscで取り消せます。登場直後に攻撃するには速攻が必要です。新広西派は連携攻撃が得意です。同じ対象に軍隊2体以上で攻撃すると成立し、政権と組織は別に数えます。対象変更で効果を確認できます。確定後は誰かが離れてもターン終了まで有効です。相手の肖像か組織へドラッグして攻撃します。防御時は攻撃者に複数の味方をドラッグするか、攻撃者を選びブロッカーを指定します。各ブロッカーが守れるのは1か所で、確定前なら変更や解除が可能です。警戒がなければ攻撃でタップし、タップ状態ではブロックできません。ダメージは同時に与え、防御力以上で撃破します。
+即时回应与分配伤害	Responses and damage assignment	対応とダメージの割り振り
+完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。	After blocks, both sides can play instants. The last card played resolves first. The window closes automatically if neither side can respond. An attacker stays blocked even if all its blockers leave.	ブロックの後はインスタントを出せます。後から出したカードから解決します。双方に使えるカードがなければ自動で進みます。ブロッカーが全員場を離れても攻撃者はブロックされたままです。
+回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。	After responses, the attacker divides each unit’s power among its blockers. Every blocker strikes back at the same time, even those assigned zero damage. Trample lets excess damage reach the original target after each remaining blocker has been assigned lethal damage. If all blockers leave play, all Trample damage goes through.	対応後、攻撃側は各ユニットのパワーをブロッカーに自由に割り振ります。0点を割り振られたブロッカーも含め全員が同時に反撃します。トランプルは場に残る各ブロッカーに致死ダメージを割り振ってから、余りを元の対象に通せます。全員が場を離れれば全ダメージが通ります。
+美术来源	Artwork and sources	イラストと出典
+卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。	AI-generated illustrations place historical portraits in imagined settings. Select the art in the collection to compare it with the reference photo. Photos come from Wikimedia Commons and the Library of Congress. Select a name to view the original.	カードはAI生成のイラストです。伝説の人物は当時の写真を参考にし、背景は場面を想像して描いています。図鑑の絵を選ぶと拡大して写真と比べられます。写真はウィキメディア・コモンズと米国議会図書館から。名前を選ぶと原資料を確認できます。
+徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 {0} 许可使用，插画参考原照重新绘制。	Georges Chevalier photographed Hsü Shu-cheng in 1925. The original, held by the Musée Albert-Kahn, is licensed under {0}. The illustration was redrawn from the photograph.	徐樹錚の写真は1925年にジョルジュ・シュヴァリエが撮影し、アルベール・カーン博物館が所蔵しています。原資料のライセンスは{0}です。イラストは写真を参考に描き直しました。

@@ -6,10 +6,10 @@ function organization(name: string) {
   return decks.find((d) => d.org === name);
 }
 function changeMark(n: number) {
-  return `<span class="influence-mark ${n > 0 ? "raise" : n === -7 ? "ultimate" : "spend"}" aria-label="影响力${n > 0 ? "增加" : "减少"}${Math.abs(n)}点">${n > 0 ? "+" : "−"}${Math.abs(n)}</span>`;
+  return `<span class="influence-mark ${n > 0 ? "raise" : n === -7 ? "ultimate" : "spend"}" aria-label="${fmt(n > 0 ? "影响力增加{0}点" : "影响力减少{0}点", Math.abs(n))}">${n > 0 ? "+" : "−"}${Math.abs(n)}</span>`;
 }
 function printedPowers(d: Faction, compact = false) {
-  return `<span class="printed-powers${compact ? " compact" : ""}">${d.powers.map((s) => `<span>${changeMark(s.change)}<span><b>${s.name}</b>${compact ? "" : ruleIcons(s.text)}</span></span>`).join("")}</span>`;
+  return `<span class="printed-powers${compact ? " compact" : ""}">${d.powers.map((s) => `<span>${changeMark(s.change)}<span><b>${tr(s.name)}</b>${compact ? "" : ruleIcons(s.text)}</span></span>`).join("")}</span>`;
 }
 function orgChip(i: number) {
   const p = g.p[i],
@@ -19,7 +19,7 @@ function orgChip(i: number) {
   return btn(
     "org:" + i,
     (ready ? icon("shine") : "") +
-      d.org +
+      tr(d.org) +
       ` <b>${p.org}/8</b>` +
       (p.orgUsed ? icon("check") : ""),
     "org" + (ready ? " ready" : "") + (p.org >= 7 ? " danger" : ""),
@@ -34,7 +34,7 @@ function influenceMeter(value: number, amount: number) {
       then = k < next;
     return `<i class="${now ? (then ? "filled" : "spent-point") : then ? "new-point" : ""}"></i>`;
   });
-  return `<div class="influence-meter"><div class="row"><span>影响力</span><strong>${value}${amount ? " → " + next : ""} / 8</strong></div><div class="influence-track" aria-hidden="true">${bars.join("")}</div></div>`;
+  return `<div class="influence-meter"><div class="row"><span>${tr("影响力")}</span><strong>${value}${amount ? " → " + next : ""} / 8</strong></div><div class="influence-track" aria-hidden="true">${bars.join("")}</div></div>`;
 }
 function organizationPanel(side: number) {
   const p = g.p[side],
@@ -55,11 +55,11 @@ function organizationPanel(side: number) {
       const selectable = !side && ready && !why;
       const reason =
         why && why !== "仅限己方主阶段" && why !== "本回合已发动组织技能"
-          ? `<small>${why}</small>`
+          ? `<small>${eventText(why)}</small>`
           : "";
       const content =
         changeMark(s.change) +
-        `<span class="power-copy"><span><b>${s.name}</b>${reason}</span><span>${ruleIcons(s.text, selectable)}</span></span>`;
+        `<span class="power-copy"><span><b>${tr(s.name)}</b>${reason}</span><span>${ruleIcons(s.text, selectable)}</span></span>`;
       return selectable
         ? `<button data-power="${k}" type="button" aria-pressed="false" class="power-row">${content}</button>`
         : `<div class="power-row${why && ready ? " unavailable" : ""}">${content}</div>`;
@@ -68,11 +68,11 @@ function organizationPanel(side: number) {
   modal(
     name,
     `<div class="org-sheet">
-     <div class="org-summary">${art(name)}<div><span>${status}</span><div id="orgMeter">${influenceMeter(p.org, 0)}</div></div></div>
+     <div class="org-summary">${art(name)}<div><span>${tr(status)}</span><div id="orgMeter">${influenceMeter(p.org, 0)}</div></div></div>
      <p class="org-passive">${ruleIcons(effects[name])}</p>
      <div class="power-rows">${actions}</div>
      ${ready ? '<div id="orgOrder"></div>' : ""}
-     <p class="org-note">影响力上限 8 点。降到 0 时组织解散，已发动的技能仍会结算。</p>
+     <p class="org-note">${tr("影响力上限 8 点。降到 0 时组织解散，已发动的技能仍会结算。")}</p>
      </div>${inscription(name)}`,
   );
   dialog.classList.add("org-panel");
@@ -90,12 +90,12 @@ function organizationPanel(side: number) {
     $("orgMeter").innerHTML = influenceMeter(p.org, skill.change);
     const targeted = !!moves[0].b;
     const select = targeted
-      ? `<label class="power-target">技能目标<select id="orgTarget"><option value="">选一个单位</option>${moves
+      ? `<label class="power-target">${tr("技能目标")}<select id="orgTarget"><option value="">${tr("选一个单位")}</option>${moves
           .map((m, j) => {
             const unit = g.p
               .flatMap((side) => side.units)
               .find((u) => u.id === m.b)!;
-            return `<option value="${j}">${unit.name} #${unit.id}　${unit.atk}/${unit.hp}</option>`;
+            return `<option value="${j}">${tr(unit.name)} #${unit.id}　${unit.atk}/${unit.hp}</option>`;
           })
           .join("")}</select></label>`
       : "";
@@ -103,13 +103,17 @@ function organizationPanel(side: number) {
       select + '<div class="org-result" aria-live="polite"></div>';
     const result = order.querySelector<HTMLElement>(".org-result")!;
     const show = (m?: Move) => {
-      const note = m ? ruleIcons(forecast(m)) : "选好目标后可查看本次效果。";
-      const label =
-        skill.change > 0 ? `积蓄至 ${value} 点` : `支付后 ${value} 点`;
+      const note = m
+        ? ruleIcons(forecast(m))
+        : tr("选好目标后可查看本次效果。");
+      const label = fmt(
+        skill.change > 0 ? "积蓄至 {0} 点" : "支付后 {0} 点",
+        value,
+      );
       result.innerHTML =
         `<div><small class="${value === 0 ? "warning" : ""}">${label}</small><div>${note}</div></div>` +
         (m
-          ? command(m, "发动 · " + skill.name, "primary")
+          ? command(m, tr("发动") + " · " + tr(skill.name), "primary")
           : btn("", "请先选目标", "primary", true));
     };
     if (!targeted) return show(moves[0]);

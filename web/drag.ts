@@ -43,7 +43,7 @@ function dragHint(m: Move) {
     case "discard":
       return "松开弃置这张手牌";
     default:
-      return m.b ? "拖到高亮单位" : "松开" + m.label;
+      return m.b ? "拖到高亮单位" : fmt("松开{0}", eventText(m.label));
   }
 }
 
@@ -105,9 +105,11 @@ function bindBoardGestures() {
     const label = ghost.querySelector("strong")!;
     const hint =
       drop && d.precise
-        ? "松开" +
-          drop.move.label +
-          (drop.move.k === "guard" ? " #" + drop.move.b : "")
+        ? fmt(
+            "松开{0}",
+            eventText(drop.move.label) +
+              (drop.move.k === "guard" ? " #" + drop.move.b : ""),
+          )
         : drop
           ? d.hint
           : d.precise
@@ -118,7 +120,9 @@ function bindBoardGestures() {
       isCast(drop.move) &&
       !needsChoice(drop.move) &&
       castPayment(drop.move)?.gold;
-    const message = gold ? hint + " · 消耗 " + gold + " 枚财富" : hint;
+    const message = gold
+      ? fmt("{0} · 消耗 {1} 枚财富", tr(hint), gold)
+      : tr(hint);
     if (label.textContent !== message) label.textContent = message;
     const left = Math.max(
       4,

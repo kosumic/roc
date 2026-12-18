@@ -53,31 +53,95 @@ const landmarks: Record<string, string> = {
   蒙自: "碧色寨 滇越铁路",
   南宁: "南宁邕江",
 };
-function albumTarget(name?: string) {
-  if (!name || cards.has(name)) return name;
+// Lookups accept names and epithets in any language, including old links.
+function localAlbumTarget(term: string) {
+  if (term === "践踏" || term === "突破") return "铁蹄";
+  if (term === "敏捷") return "迅捷";
   return (
-    Object.keys(portraits).find((n) => portraits[n].title === name) ??
+    [
+      ...Object.keys(archive.notes),
+      ...keywordNames,
+      "城市",
+      "地牌",
+      ...decks.flatMap((d) => d.powers.map((s) => s.name)),
+    ].find((id) => sameLabel(term, id)) ?? term
+  );
+}
+function matchesCard(name: string, term: string, history = false) {
+  if (!term) return true;
+  const c = cards.get(name),
+    note = archive.notes[name];
+  const faction = decks.findIndex((d) => d.name === name);
+  const keys = [
+    name,
+    portraits[name]?.title,
+    c?.cost,
+    category(name),
+    ...(c?.affiliation.split(" · ") ?? []),
+    ...(landmarks[name]?.split(" ") ?? []),
+    c?.ability?.name,
+    c?.ability?.text,
+    c?.rule,
+    effects[name],
+    c?.alternative?.text,
+    ...(c?.keywords ?? []),
+    ...(organization(name)?.powers.flatMap((p) => [p.name, p.text]) ?? []),
+    ...(faction >= 0 ? [skills[faction], skillText[faction]] : []),
+    searchableRules(name),
+    ...(history
+      ? [
+          note.text,
+          note.credit,
+          note.kind,
+          ...aliases("note:" + name).slice(1),
+          ...aliases("credit:" + name).slice(1),
+        ]
+      : []),
+  ];
+  const key = searchKey(term);
+  return keys.some(
+    (s) =>
+      !!s &&
+      aliases(s).some((value) =>
+        key ? searchKey(value).includes(key) : value.includes(term),
+      ),
+  );
+}
+function albumTarget(name?: string) {
+  if (!name) return name;
+  const label = localAlbumTarget(name);
+  if (cards.has(label)) return label;
+  return (
+    Object.keys(portraits).find((n) => sameLabel(label, portraits[n].title)) ??
     Object.keys(landmarks).find((n) =>
-      landmarks[n].split(" ").includes(name),
+      landmarks[n].split(" ").some((place) => sameLabel(label, place)),
     ) ??
-    name
+    label
   );
 }
 
-// These are printed separately from effects. Only a verbatim extract receives
-// quotation marks. Reading a source is the sole network action in the reader.
+// Quotations are translated excerpts. Historical summaries stay unquoted.
+// Opening a source link is the only network action in the reader.
 function inscription(
   name: string,
   mode: "detail" | "print" | "preview" = "detail",
 ) {
-  const { kind, text, credit, url } = archive.notes[name];
-  const line = kind === "史事" ? text : "“" + text + "”";
+  const note = archive.notes[name];
+  const { kind, url } = note;
+  const text = language ? tr("note:" + name) : note.text;
+  const credit = language ? tr("credit:" + name) : note.credit;
+  const line =
+    kind === "史事"
+      ? text
+      : language === 2
+        ? "「" + text + "」"
+        : "“" + text + "”";
   const source =
     mode === "preview"
       ? ""
-      : `<small><a href="${url}" target="_blank" rel="noopener noreferrer" title="${credit}（在新标签页打开）" aria-label="查阅出处，${credit}">${mode === "print" ? "出处" : credit} ↗</a></small>`;
+      : `<small><a href="${url}" target="_blank" rel="noopener noreferrer" title="${fmt("{0}（在新标签页打开）", credit)}" aria-label="${fmt("查阅出处，{0}", credit)}">${mode === "print" ? tr("出处") : credit} ↗</a></small>`;
   const tip = { 文学: "诗文节选", 史事: "史料简述", 原文: "文献节选" }[kind];
-  return `<figure class="inscription"><span class="seal" title="${tip}">${kind}</span>
+  return `<figure class="inscription"><span class="seal" title="${tr(tip)}">${tr(kind)}</span>
     <div>${line}${source}</div></figure>`;
 }
 
@@ -91,23 +155,23 @@ function printCard(name: string, links = true, unit?: Unit) {
   const legend = portraits[name];
   const army = Boolean(legend && c?.rule.startsWith("军队"));
   const heading = [
-    c?.land ? "地牌 · 城市" : category(name),
-    army ? "军队" : "",
-    c?.affiliation,
+    tr(c?.land ? "地牌 · 城市" : category(name)),
+    army ? tr("军队") : "",
+    eventText(c?.affiliation ?? ""),
   ]
     .filter(Boolean)
     .join(" · ");
   const stats = shown(name);
   const view = links
-    ? `<button class="view-art" type="button" aria-label="欣赏${name}插画${legend ? "与原照" : ""}" title="放大插画${legend ? "，对照原照" : ""}"></button>`
+    ? `<button class="view-art" type="button" aria-label="${fmt(legend ? "欣赏{0}插画与原照" : "欣赏{0}插画", tr(name))}" title="${tr(legend ? "放大插画，对照原照" : "放大插画")}"></button>`
     : "";
   return `<article class="print-card${legend ? " legendary" : ""}" data-ink="${c?.cost.at(-1) ?? ""}">
     <div class="print-art">
       ${cardArt(name)}${legendTitle(name)}
       <div class="print-name">
-        <h3 style="--letters:${name.length}">${name}</h3>
+        <h3 style="--letters:${tr(name).length}">${tr(name)}</h3>
         <b>${heading}</b>
-        ${stats ? `<strong aria-label="力量和防御 ${stats}">${stats}</strong>` : ""}
+        ${stats ? `<strong aria-label="${fmt("力量和防御 {0}", stats)}">${stats}</strong>` : ""}
         ${cardPrice(name)}
       </div>
       ${view}
@@ -139,12 +203,15 @@ function bindArtwork() {
   };
   return (name: string) => {
     const portrait = portraits[name];
-    $("artName").textContent = portrait ? portrait.title + " · " + name : name;
+    $("artClose").textContent = tr("关闭");
+    $("artName").textContent = portrait
+      ? tr(portrait.title) + " · " + tr(name)
+      : tr(name);
     body.innerHTML =
-      `<figure>${cardArt(name)}<figcaption>游戏插画 · AI 绘制</figcaption></figure>` +
+      `<figure>${cardArt(name)}<figcaption>${tr("游戏插画 · AI 绘制")}</figcaption></figure>` +
       (portrait
-        ? `<figure><img src="web/art/${portrait.file}" alt="${name}历史照片">
-        <figcaption><a href="${portrait.url}" target="_blank" rel="noopener noreferrer">历史原照 · 出处 ↗</a></figcaption></figure>`
+        ? `<figure><img src="web/art/${portrait.file}" alt="${fmt("{0}历史照片", tr(name))}">
+        <figcaption><a href="${portrait.url}" target="_blank" rel="noopener noreferrer">${tr("历史原照 · 出处")} ↗</a></figcaption></figure>`
         : "");
     note.innerHTML = inscription(name);
     viewer.showModal();
@@ -193,7 +260,7 @@ function bindAlbum() {
           <input type="search" id="albumSearch" aria-label="搜索牌名、称号、地标、技能、背景或出处" placeholder="搜牌名、称号、技能、出处" autocomplete="off">
           <select id="albumKind" aria-label="按牌类或背景筛选"><option value="">全部</option>
             <optgroup label="牌类">${kinds.map((k) => `<option value="${k}">${k === "地牌" ? "城市地牌" : k}</option>`).join("")}</optgroup>
-            <optgroup label="卡牌背景"><option>文学</option><option>史事</option><option>原文</option></optgroup>
+            <optgroup label="卡牌背景"><option value="文学">文学</option><option value="史事">史事</option><option value="原文">原文</option></optgroup>
           </select>
         </div>
         <div id="albumList" role="group" aria-label="卡牌目录"></div>
@@ -208,6 +275,7 @@ function bindAlbum() {
         </div>
       </div>
     </div>`;
+  const refreshLabels = staticLabels(book);
   const query = $("albumSearch") as HTMLInputElement;
   const kind = $("albumKind") as HTMLSelectElement;
   const list = $("albumList");
@@ -261,17 +329,7 @@ function bindAlbum() {
         (!kind.value ||
           category(name) === kind.value ||
           note.kind === kind.value) &&
-        [
-          name,
-          portraits[name]?.title ?? "",
-          landmarks[name] ?? "",
-          note.text,
-          note.credit,
-          note.kind,
-          cards.get(name)?.affiliation ?? "",
-          cards.get(name)?.cost ?? "",
-          searchableRules(name),
-        ].some((s) => s.includes(term))
+        matchesCard(name, term, true)
       );
     });
     // A name may also occur in another card's rules or historical background.
@@ -280,19 +338,20 @@ function bindAlbum() {
     list.innerHTML = matches
       .map(
         (name, i) =>
-          `<button type="button" tabindex="-1" data-page="${i}">${cardArt(name)}<b>${name}</b><small>${portraits[name]?.title ?? category(name)}</small></button>`,
+          `<button type="button" tabindex="-1" data-page="${i}">${cardArt(name)}<b>${tr(name)}</b><small>${tr(portraits[name]?.title ?? category(name))}</small></button>`,
       )
       .join("");
     jump.innerHTML = matches
       .map(
-        (name, i) => `<option>${i + 1} / ${matches.length}　${name}</option>`,
+        (name, i) =>
+          `<option>${i + 1} / ${matches.length}　${tr(name)}</option>`,
       )
       .join("");
     back.disabled = next.disabled = matches.length < 2;
     jump.disabled = !matches.length;
     list.scrollTop = 0;
     if (!matches.length) {
-      page.innerHTML = "<p>没有匹配的牌。试试其他牌名或类别。</p>";
+      page.innerHTML = `<p>${tr("没有匹配的牌。试试其他牌名或类别。")}</p>`;
       $("pageNumber").textContent = "0 / 0";
       return;
     }
@@ -358,13 +417,13 @@ function bindAlbum() {
     if (!menu && !dialog.open && g.actor === 1 && g.winner === 2) scheduleAI();
   });
   return (name?: string) => {
+    refreshLabels();
     cancelDrag();
     query.value =
       name &&
       (keywordNames.includes(name as Keyword) ||
-        ["践踏", "突破", "敏捷"].includes(name) ||
         decks.some((d) => d.powers.some((s) => s.name === name)))
-        ? name
+        ? tr(name)
         : "";
     kind.value = name === "城市" || name === "地牌" ? "地牌" : "";
     book.showModal();

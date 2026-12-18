@@ -1,7 +1,9 @@
 //! Generate both offline puzzles or validate a custom deck.
 mod deck;
 mod flavor;
+mod locale;
 mod revolution;
+use locale::{Language, Reader};
 use std::fmt::Write;
 use std::{env, fs, process::ExitCode};
 
@@ -120,11 +122,25 @@ fn index(i: Option<usize>) -> i32 {
 
 fn main() -> ExitCode {
     let args: Vec<_> = env::args().skip(1).collect();
-    match args.as_slice() {
-        [] => render(),
+    let (lang, args) = match args.as_slice() {
+        [flag, code, rest @ ..] if flag == "--lang" => {
+            let Some(lang) = Language::parse(code) else {
+                eprintln!("--lang zh | en | ja");
+                return ExitCode::FAILURE;
+            };
+            (lang, rest)
+        }
+        rest => (Language::Chinese, rest),
+    };
+    if args.is_empty() {
+        render(lang);
+        return ExitCode::SUCCESS;
+    }
+    let reader = Reader::new(lang);
+    match args {
         [command, name] if command == "story" => {
-            let Some(story) = flavor::read(name) else {
-                eprintln!("找不到《{name}》");
+            let Some(story) = reader.story(name) else {
+                eprintln!("{}", reader.tr("找不到《{0}》").replace("{0}", name));
                 return ExitCode::FAILURE;
             };
             println!("{story}");
@@ -132,24 +148,35 @@ fn main() -> ExitCode {
         [command, file] if command == "check" => {
             match fs::read_to_string(file)
                 .map_err(|err| err.to_string())
-                .and_then(|text| deck::check(&text))
+                .and_then(|text| reader.check(&text))
             {
                 Ok(report) => println!("{report}"),
                 Err(err) => {
-                    eprintln!("{file}：{err}");
+                    eprintln!(
+                        "{file}{}{}",
+                        if lang == Language::English {
+                            ": "
+                        } else {
+                            "："
+                        },
+                        err
+                    );
                     return ExitCode::FAILURE;
                 }
             }
         }
         _ => {
-            eprintln!("用法：roc > demo.html、roc check <牌表文件> 或 roc story <牌名>");
+            eprintln!(
+                "{}",
+                reader.tr("用法：roc > demo.html、roc check <牌表文件> 或 roc story <牌名>")
+            );
             return ExitCode::FAILURE;
         }
     }
     ExitCode::SUCCESS
 }
 
-fn render() {
+fn render(lang: Language) {
     let mut data = String::new();
     // A ternary digit per unit, in display order. The UI uses matching button values.
     for n in 0..27 {
@@ -180,19 +207,51 @@ fn render() {
         data.push_str("]},\n");
     }
     let template = include_str!("battle.html");
+    // The puzzles use a small subset of the same offline catalogue as the duel.
+    let notes = flavor::catalog(|name| UNITS.contains(&name) || template.contains(name));
     let page = template
-        .replace("@RESOURCES@", include_str!("../web/resources.css"))
         .replace(
-            "@NOTES@",
-            &flavor::catalog(|name| UNITS.contains(&name) || template.contains(name)),
+            "<html lang=\"zh-CN\">",
+            &format!("<html lang=\"{}\">", lang.tag()),
         )
+        .replace("@I18N@", include_str!("../web/i18n.js"))
+        .replace("@NOTES@", &notes)
         .replace("@REVOLUTION@", &revolution::positions())
         .replace("@UNITS@", &format!("{UNITS:?}"))
         .replace("@POWER@", &format!("{POWER:?}"))
         .replace("@AUTHORITY@", &AUTHORITY.to_string())
         .replace("@INFLUENCE@", &INFLUENCE.to_string())
         .replace("@CASES@", &data)
-        .replace("@REPORT@", include_str!("../web/report.js"))
+        .replace("@REPORT@", include_str!("../web/report.js"));
+    let labels = [
+        locale::NAMES,
+        include_str!("../locales/game.tsv"),
+        locale::UI,
+        include_str!("../locales/rules.tsv"),
+        include_str!("../locales/events.tsv"),
+        locale::HISTORY,
+    ]
+    .into_iter()
+    .flat_map(str::lines)
+    .filter(|row| {
+        let Some((id, _)) = row.split_once('\t') else {
+            return false;
+        };
+        if let Some(card) = id
+            .strip_prefix("note:")
+            .or_else(|| id.strip_prefix("credit:"))
+        {
+            notes.contains(&format!(r#""{card}":"#))
+        } else {
+            !id.starts_with('#') && page.contains(id)
+        }
+    })
+    .chain(include_str!("../locales/puzzles.tsv").lines())
+    .collect::<Vec<_>>()
+    .join("\n");
+    let page = page
+        .replace("@TRANSLATIONS@", &format!("{labels:?}"))
+        .replace("@RESOURCES@", include_str!("../web/resources.css"))
         .replace("@VOLLEY@", include_str!("../web/volley.js"))
         .replace(
             "@RIFLE@",

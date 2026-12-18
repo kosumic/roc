@@ -242,7 +242,7 @@ const portraits: Record<string, ReturnType<typeof portraitEntry>> = {
 };
 
 function legendTitle(name: string) {
-  const title = portraits[name]?.title;
+  const title = tr(portraits[name]?.title ?? "");
   return title
     ? '<span class="legend-rail"><span class="legend-title" style="--letters:' +
         title.length +
@@ -259,7 +259,7 @@ function portraitCredits() {
         '<a target="_blank" rel="noopener noreferrer" href="' +
         p.url +
         '">' +
-        name +
+        tr(name) +
         "</a>",
     )
     .join(" · ");

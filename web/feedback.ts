@@ -106,7 +106,9 @@ function amount(at: Point, delta: number, delay: number, influence = false) {
     ],
     830,
     delay,
-    (influence ? "影响力 " : "") + (delta > 0 ? "+" : "−") + Math.abs(delta),
+    (influence ? tr("影响力") + " " : "") +
+      (delta > 0 ? "+" : "−") +
+      Math.abs(delta),
   );
 }
 
@@ -294,7 +296,10 @@ function feedback(
       ],
       commit ? 930 : 650,
       20,
-      (actor ? "对方" : "我方") + (commit ? "定策 · " : " · ") + text,
+      tr(actor ? "对方" : "我方") +
+        " · " +
+        (commit ? tr("定策") + " · " : "") +
+        eventText(text),
     );
     if (commit)
       burst(center(app.querySelector(player(actor) + " .route-chip")!), 85);

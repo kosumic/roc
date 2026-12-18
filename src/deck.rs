@@ -237,6 +237,23 @@ pub(crate) const CARDS: &[(&str, &str, Kind, Option<&str>)] = &[
 ];
 
 pub fn check(list: &str) -> Result<String, String> {
+    check_in(list, |key| key, "")
+}
+
+/// Card identities, limits and faction marks are always evaluated in the
+/// original vocabulary. Translation is only applied to the resulting report.
+pub(crate) fn check_in(
+    list: &str,
+    tr: impl Fn(&str) -> &str,
+    separator: &str,
+) -> Result<String, String> {
+    let message = |template: &str, args: &[&str]| {
+        args.iter()
+            .enumerate()
+            .fold(tr(template).to_owned(), |line, (i, arg)| {
+                line.replace(&format!("{{{i}}}"), arg)
+            })
+    };
     let mut lines = list.lines().filter(|line| !line.trim().is_empty());
     let header: Vec<_> = lines
         .next()
@@ -244,12 +261,12 @@ pub fn check(list: &str) -> Result<String, String> {
         .split_whitespace()
         .collect();
     if !(1..=2).contains(&header.len()) || !header.iter().all(|s| FACTIONS.contains(s)) {
-        return Err("首行填写主派系和可选的一个盟派".into());
+        return Err(tr("首行填写主派系和可选的一个盟派").into());
     }
     let faction = header[0];
     let ally = header.get(1).copied();
     if Some(faction) == ally {
-        return Err("盟派与主派系重复".into());
+        return Err(tr("盟派与主派系重复").into());
     }
     let mut counts = BTreeMap::new();
     let mut total = 0;
@@ -263,18 +280,20 @@ pub fn check(list: &str) -> Result<String, String> {
             .next()
             .and_then(|s| s.parse::<u32>().ok())
             .filter(|n| (1..=40).contains(n))
-            .ok_or_else(|| format!("张数无效：{line}"))?;
-        let name = fields.next().ok_or_else(|| format!("缺少牌名：{line}"))?;
+            .ok_or_else(|| message("张数无效：{0}", &[line]))?;
+        let name = fields
+            .next()
+            .ok_or_else(|| message("缺少牌名：{0}", &[line]))?;
         if fields.next().is_some() {
-            return Err(format!("每行只写张数和牌名：{line}"));
+            return Err(message("每行只写张数和牌名：{0}", &[line]));
         }
         let &(_, cost, kind, mark) = CARDS
             .iter()
             .find(|c| c.0 == name)
-            .ok_or_else(|| format!("未知卡牌：{name}"))?;
+            .ok_or_else(|| message("未知卡牌：{0}", &[name]))?;
         total += n;
         if total > 40 {
-            return Err("牌组超过 40 张".into());
+            return Err(tr("牌组超过 40 张").into());
         }
         let copies = counts.entry(name).or_insert(0);
         *copies += n;
@@ -283,11 +302,11 @@ pub fn check(list: &str) -> Result<String, String> {
         }
         let limit = kind.limit();
         if *copies > limit {
-            return Err(format!("{name} 最多 {limit} 张"));
+            return Err(message("{0} 最多 {1} 张", &[tr(name), &limit.to_string()]));
         }
         if let Some(owner) = mark.filter(|&owner| owner != faction) {
             if ally != Some(owner) {
-                return Err(format!("{name} 需要{owner}印记或结盟"));
+                return Err(message("{0} 需要{1}印记或结盟", &[tr(name), tr(owner)]));
             }
             borrowed += n;
         }
@@ -298,20 +317,32 @@ pub fn check(list: &str) -> Result<String, String> {
         }
     }
     if total != 40 {
-        return Err(format!("共 {total} 张，需要 40 张"));
+        return Err(message("共 {0} 张，需要 40 张", &[&total.to_string()]));
     }
     if borrowed > 6 {
-        return Err("盟派牌超过 6 张".into());
+        return Err(tr("盟派牌超过 6 张").into());
     }
     if legends > 3 {
-        return Err("传奇人物超过 3 张".into());
+        return Err(tr("传奇人物超过 3 张").into());
     }
-    let mut report = format!(
-        "{faction} · 40 张 · 传奇 {legends} · 盟派牌 {borrowed} · 费用颜色 {}",
-        needs.iter().collect::<String>()
+    let colors = needs
+        .iter()
+        .map(|c| tr(&c.to_string()).to_owned())
+        .collect::<Vec<_>>();
+    let mut report = message(
+        "{0} · 40 张 · 传奇 {1} · 盟派牌 {2} · 费用颜色 {3}",
+        &[
+            tr(faction),
+            &legends.to_string(),
+            &borrowed.to_string(),
+            &colors.join(separator),
+        ],
     );
     for color in needs.difference(&lands) {
-        report.push_str(&format!("（地无法产{color}，需其他来源）"));
+        report.push_str(&message(
+            "（地无法产{0}，需其他来源）",
+            &[tr(&color.to_string())],
+        ));
     }
     Ok(report)
 }

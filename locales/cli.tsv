@@ -1,0 +1,17 @@
+# 命令行牌表与查阅
+首行填写主派系和可选的一个盟派	Enter your faction and up to one ally on the first line.	先頭行に主陣営と、必要なら同盟陣営を1つ記入してください。
+盟派与主派系重复	An ally must be a different faction.	同盟陣営が主陣営と重複しています。
+张数无效：{0}	Invalid count in “{0}”.	枚数が無効です「{0}」
+缺少牌名：{0}	Missing card name in “{0}”.	カード名がありません「{0}」
+每行只写张数和牌名：{0}	Give a count and one card name per line. Check “{0}”.	1行に枚数とカード名を1つずつ記入してください「{0}」
+未知卡牌：{0}	Unknown card “{0}”.	不明なカード「{0}」
+牌组超过 40 张	Deck exceeds 40 cards.	デッキが40枚を超えています。
+{0} 最多 {1} 张	{0} exceeds the limit of {1}.	{0}は{1}枚までです。
+{0} 需要{1}印记或结盟	{0} requires the {1} mark or alliance.	{0}には{1}の印か同盟が必要です。
+共 {0} 张，需要 40 张	Deck has {0} cards. Exactly 40 required.	合計{0}枚。40枚必要です。
+盟派牌超过 6 张	More than 6 allied cards.	同盟陣営のカードが6枚を超えています。
+传奇人物超过 3 张	More than 3 legends.	伝説の人物が3枚を超えています。
+{0} · 40 张 · 传奇 {1} · 盟派牌 {2} · 费用颜色 {3}	{0} · 40 cards · Legends {1} · Allied cards {2} · Colors {3}	{0}・40枚・伝説{1}人・同盟陣営{2}枚・必要色 {3}
+（地无法产{0}，需其他来源）	 (No {0} source among your lands. Use other resources.)	（土地から{0}が出ないため他の供給源が必要）
+找不到《{0}》	No entry for “{0}”.	「{0}」が見つかりません
+用法：roc > demo.html、roc check <牌表文件> 或 roc story <牌名>	Run roc > demo.html, roc [--lang en] check <file> or roc [--lang en] story <card>.	roc > demo.html、roc [--lang ja] check <デッキファイル> または roc [--lang ja] story <カード名> を実行してください。

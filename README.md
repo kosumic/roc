@@ -1,8 +1,12 @@
 # 民国风云 · 逐鹿
 
-**[开始人机对战](index.html)**　·　[组织演练](index.html#practice=革命党支部)　·　[铁蹄分伤](index.html#practice=铁蹄)　·　[孙文演练](index.html#practice=孙文)　·　[张作霖演练](index.html#practice=张作霖)　·　[城市图鉴](index.html#album=城市)　·　[粤军北伐](index.html#deck=expedition)　·　[奉系](index.html#deck=奉系)　·　[商会危局](demo.html)　·　[革命再起](demo.html#sun)
+**[在线人机对战](https://roc.kosumi.dev/)**　·　[English](https://roc.kosumi.dev/?lang=en)　·　[日本語](https://roc.kosumi.dev/?lang=ja)　·　[陈炯明演练](https://roc.kosumi.dev/#practice=陈炯明)　·　[战术残局](https://roc.kosumi.dev/demo)
 
-直接双击 `index.html`，保留同目录下的 `web/` 和 `demo.html`。预编译版包含 Rust WebAssembly、本地 AI、音效和图片，无须安装开发工具或连接外网。
+**[本地对战](index.html)**　·　[组织演练](index.html#practice=革命党支部)　·　[铁蹄分伤](index.html#practice=铁蹄)　·　[孙文演练](index.html#practice=孙文)　·　[张作霖演练](index.html#practice=张作霖)　·　[城市图鉴](index.html#album=城市)　·　[粤军北伐](index.html#deck=expedition)　·　[奉系](index.html#deck=奉系)　·　[商会危局](demo.html)　·　[革命再起](demo.html#sun)
+
+离线游玩可直接双击 `index.html`，保留同目录下的 `web/` 和 `demo.html`。预编译版包含 Rust WebAssembly、本地 AI、音效和图片，无须安装开发工具或连接外网。
+
+右上角可选中文、English 或日本語，切换时保留牌组、手牌和对局进度。首次打开默认中文。页面优先采用链接中的 `?lang=zh`、`?lang=en` 或 `?lang=ja`，没有指定时沿用上次手动选择的语言。图鉴和牌组编辑器支持跨语言检索，例如输入 `Sun Yat-sen`、`孫文` 或 `孙文` 都能找到同一张牌。也可以直达[英文孙文演练](https://roc.kosumi.dev/?lang=en#practice=Sun+Yat-sen)和[日文张作霖图鉴](https://roc.kosumi.dev/?lang=ja#album=張作霖)。
 
 从十一个派系、二十一套预组中选择一套，电脑对手可指定或随机。每副 40 张，**地牌以城市为单位，同一座城市最多 1 张**。点「编辑牌组」按颜色、称号、城市名、地标或技能挑牌。开局点选要换掉的牌，再确认起手。
 
@@ -231,7 +235,24 @@
 cargo test
 cargo clippy --all-targets -- -D warnings
 node web/build.mjs
+node web/check-i18n.mjs
 cargo run --quiet > demo.html
+```
+
+### 语言与译名
+
+- 英文优先采用民国时期通行的英文姓名、个人署名和邮政地名，其他人名参照威妥玛式拼写。时代用法有多种，游戏统一了部分连字符、大小写和送气符号。[1925 年驻华使馆电报](https://history.state.gov/historicaldocuments/frus1925v01/d438)里的 Chang Tso-lin、Peking、Tientsin 和 [1936 年南京电报](https://history.state.gov/historicaldocuments/frus1936v04/d241)里的 Nanking、Canton 都沿用在牌面上。
+- 人物拼写可对照 [1925 年《Who's Who in China》](https://en.wikisource.org/wiki/Who%27s_Who_in_China_%283rd_edition%29)。陈廉伯用 [Chan Lim Pak](https://en.wikisource.org/wiki/Who%27s_Who_in_China_%283rd_edition%29/Ch%27en_Lien-chung)，林徽因用[宾夕法尼亚大学档案](https://archives.upenn.edu/exhibits/penn-history/holiday-cards/lin/)里的 Phyllis Whei Yin Lin。诗文与文献摘录为游戏译文，点卡牌出处可查阅原文。
+- [词表](locales/)每行三列，以制表符分隔。首列为中文原文或稳定标识，后两列为英文和日文。`names.tsv` 收录人名、地名、卡牌和称号，`history.tsv` 收录背景及出处。`events.tsv` 中以 `~` 开头的条目用于匹配引擎输出，原文参数从 `{0}` 起依次编号，译文可调换次序。引擎、存档和旧链接沿用原有标识。
+- 改动词表或 `web/i18n.js` 后，按上面的命令重建两个离线页面。构建会检查词条和参数，`web/check-i18n.mjs` 用编译后的引擎检查卡牌、战报链接并让电脑完成各场演练。
+
+### 发布到 Cloudflare
+
+登录 `cf` 后，运行 [发布脚本](web/deploy.sh) 将当前 Git 提交中的网页、插画、字体和许可文件发布到 [roc.kosumi.dev](https://roc.kosumi.dev/)。脚本只打包已提交的文件。若改过引擎或界面，先按上面的步骤重新生成并提交 `web/game.js` 和 `demo.html`。
+
+```sh
+bash web/deploy.sh --dry-run
+bash web/deploy.sh
 ```
 
 ### 战术残局和牌表检查
@@ -242,9 +263,12 @@ cargo run --quiet > demo.html
 cargo run --quiet -- check decks/revolution.txt
 cargo run --quiet -- story 黄兴
 cargo run --quiet -- story 上海
+cargo run --quiet -- --lang en story "Sun Yat-sen"
+cargo run --quiet -- --lang ja story 張作霖
+cargo run --quiet -- --lang en check decks/revolution.txt
 ```
 
-牌表首行填写主派系和可选的盟派，用空格分隔。其余各行写张数和牌名，例如 `1 孙文`。只识别当前牌池的短名，例如《辞源》初版写作 `辞源初版`。检查器会拒绝同名地牌重复、张数、印记或传奇数量违规的牌表。缺色只提示，因为财富也能支付有色费用。它不会模拟抽牌概率。
+牌表首行填写主派系和可选的盟派，用空格分隔。其余各行写张数和牌名，例如 `1 孙文`。可混用三种语言的印刷名，例如 `1 Sun Yat-sen` 和 `1 孫文` 都计作孙文。英文派系和牌名可以包含空格。地标只用于网页检索，牌表应写城市名。检查器会拒绝同名地牌重复、张数、印记或传奇数量违规的牌表。缺色只提示，因为财富也能支付有色费用。它不会模拟抽牌概率。
 
 试玩提供两个独立残局。《商会危局》枚举 27 种部署及即时牌应对。《革命再起》从第二主阶段开始，Rust 根据资源和行动顺序生成可走的分支。对方固定使用一次《政治暗杀》后结束回合。两个残局都能离线运行。命令行检查器支持更大的设计牌池。网页暂不导入文本牌表，请用内置编辑器。
 

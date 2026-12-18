@@ -130,6 +130,52 @@ article h3,article b{font-size:16px;letter-spacing:0}
 #choices button{flex-grow:1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#language{padding:6px 4px;background:transparent;color:var(--ink);border:1px solid var(--ink);font:700 14px var(--serif);cursor:pointer}
+:root:lang(en){--serif:"Noto Serif",Georgia,serif}
+:root:lang(ja){--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
+:lang(en) :is(h1,h2,h3,summary,.caption,.mark){letter-spacing:0}
+:lang(en) h1{font-size:clamp(22px,3vw,31px)}
+:lang(en) .mark{writing-mode:horizontal-tb;font-size:13px}
+:lang(en) header, :lang(ja) header {flex-wrap:wrap}
+:lang(en) header button {font-size:14px;padding:7px 10px}
+:lang(en) article .row{gap:7px}
+:lang(en) article h3{font-size:18px;line-height:1.2}
+:lang(en) .switch button {font-size:13px}
+:lang(en) .state {font-size:14px}
+:lang(en) #revolution .legend-title {letter-spacing:0}
+:lang(en) #sources {white-space:normal}
+@media(max-width:995px){
+ :is(:lang(en),:lang(ja)) header nav{width:100%;order:1}
+ :is(:lang(en),:lang(ja)) nav button{flex:1;white-space:normal;line-height:1.3}
+ #language{margin-left:auto}
+ #audio{margin-left:0}
+}
+@media(max-width:720px){
+ :lang(en) header h1{width:100%}
+ :lang(en) .mark{display:none}
+ :lang(en) #language{margin-left:0;margin-right:auto}
+ :lang(en) article h3{font-size:13px;min-height:2.4em;text-wrap:balance}
+ :lang(en) .switch button {font-size:11px;padding:6px 0}
+ :lang(en) .state {font-size:12px}
+ :lang(en) .enemy{grid-template-columns:100%}
+ :lang(en) .enemy section{padding:8px 12px}
+ :lang(en) #revolution .enemy section{padding:8px 12px}
+ :lang(en) .enemy b{font-size:16px}
+ :lang(en) .enemy strong{min-width:1.25em;text-align:center}
+ :lang(en) .enemy small{font-size:13px}
+ :lang(en) #audio,:lang(en) #reset{margin-left:0}
+ :lang(en) .inventory div{min-width:0}
+ :lang(en) .row h2{font-size:16px}
+ :lang(en) .orders{align-items:stretch}
+ :lang(en) article{display:flex;flex-direction:column}
+ :lang(en) article .row{margin:auto 0 0}
+ :lang(en) .titleline {gap:3px}
+ :lang(en) .sun{display:none}
+ :lang(en) .row:has(h2){flex-wrap:wrap}
+ :lang(en) .caption.footnote{line-height:1.4}
+}
+@media(max-width:410px){:lang(ja) .mark{display:none}:lang(ja) header h1{font-size:20px}
+ :lang(en) article .switch button{font-size:10px}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -174,6 +220,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <main>
 <header><h1>民国风云</h1><span class="mark">逐鹿</span>
 <nav aria-label="选择残局"><button id="first">一　商会危局</button><button id="second">二　革命再起</button></nav>
+<select id="language" aria-label="语言"><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select>
 <button id="audio" aria-label="音效">音效</button><button id="reset">重来</button></header>
 <section id="revolution" hidden>
 <div class="enemy">
@@ -218,7 +265,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <section><strong id="life">@AUTHORITY@</strong><div><b>江浙商帮</b><small>统治力 · 归零即败</small></div></section>
 <section><strong id="influence">@INFLUENCE@</strong><div><b>上海总商会</b><small>影响力 · 金融封锁 −7</small></div></section>
 </div>
-<p class="warning"><em>我方统治力 <span id="player">6</span> 点。</em> 击溃政权，或把商会影响力打到 7 点以下，阻止下回合的金融封锁。</p>
+<p class="warning"><em>我方统治力 <span id="player">6</span>点。</em> 击溃政权，或把商会影响力打到 7 点以下，阻止下回合的金融封锁。</p>
 <div class="row"><h2>直系　／　你的部队</h2><small>对方可用　上海商人 1/1　·　撤军 × 1</small></div>
 <div class="orders" id="troops"></div>
 <div class="inventory">
@@ -237,31 +284,46 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <div id="logEffect"></div>
 </dialog>
 <script>
+const TRANSLATIONS=@TRANSLATIONS@;
+@I18N@
 const units=@UNITS@,power=@POWER@,cases=[@CASES@];
 const el=id=>document.getElementById(id),targets=['待命','政权','商会'];
 @VOLLEY@
 const audio=createBattleAudio(()=>[new Uint8Array(@RIFLE@).buffer,new Uint8Array(@CANNON@).buffer]);
 function soundLabel(){
  el('audio').setAttribute('aria-pressed',String(audio.enabled));
- el('audio').textContent=audio.enabled?'静音':'开启音效';
+ el('audio').textContent=tr(audio.enabled?'静音':'开启音效');
 }
 el('audio').onclick=()=>{audio.toggle();soundLabel()};
-soundLabel();
+const updateLabels=staticLabels(document.body);
 const notes=@NOTES@;
 function caption(name,mode='detail'){
- const {kind,text,credit,url}=notes[name];
- const line=kind==='史事'?text:'“'+text+'”';
+ const note=notes[name], {kind,url}=note;
+ const text=language?tr('note:'+name):note.text;
+ const credit=language?tr('credit:'+name):note.credit;
+ const line=kind==='史事'?text:language===2?'「'+text+'」':'“'+text+'”';
  const compact=mode==='card';
- const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'" title="'+credit+'" aria-label="查阅出处，'+credit+'">'+(compact?'出处':credit)+' ↗</a>';
- return '<div class="caption'+(compact?' footnote':'')+'">'+(mode==='note'?'<b>'+name+'</b>　':'')+'<span>'+kind+'</span>'+line+source+'</div>';
+ const source='<a target="_blank" rel="noopener noreferrer" href="'+url+'" title="'+credit+'" aria-label="'+fmt("查阅出处，{0}",credit)+'">'+(compact?tr('出处'):credit)+' ↗</a>';
+ return '<div class="caption'+(compact?' footnote':'')+'">'+(mode==='note'?'<b>'+tr(name)+'</b>　':'')+'<span>'+tr(kind)+'</span>'+line+source+'</div>';
 }
-el('sunLine').innerHTML=caption('孙文','card');
-el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,'note')).join('');
-el('sunNotes').insertAdjacentHTML('beforeend',['革命派','革命党支部','侨界联络','临时约法','政治暗杀'].map(n=>caption(n,'note')).join(''));
-el('battleNotes').insertAdjacentHTML('beforeend',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军'].map(n=>caption(n,'note')).join(''));
+function showNotes(){
+ el('sunLine').innerHTML=caption('孙文','card');
+ el('battleNotes').querySelector('.compact-notes').innerHTML=units.map(n=>caption(n,'note')).join('');
+ for(const [id,names] of [
+  ['sunNotes',['革命派','革命党支部','侨界联络','临时约法','政治暗杀']],
+  ['battleNotes',['直系','穿插突击','严明军纪','江浙商帮','上海总商会','上海商人','撤军']]
+ ]){
+  const root=el(id);
+  root.querySelectorAll(':scope > .caption').forEach(n=>n.remove());
+  root.insertAdjacentHTML('beforeend',names.map(n=>caption(n,'note')).join(''));
+ }
+}
 @REPORT@
 // Show the rules used in these two standalone puzzles, including their fixed unit sizes.
-const effects=new Map([
+const inventory=[...document.querySelectorAll('.inventory > div')].map(card=>[card.querySelector('b').textContent,card]);
+let effects,reportText;
+function translateEffects(){
+ effects=new Map([
  ['孙文',[...document.querySelectorAll('.portrait small,.portrait p')].map(n=>n.outerHTML).join('')],
  ['革命党支部','各省响应 · 消耗 7 点影响力，召来三支迅捷革命军进攻政权。'],
  ['革命军','军队 · 2/2。《临时约法》在场时，进攻的革命军为 3/2。'],
@@ -270,25 +332,25 @@ const effects=new Map([
  ['撤军','将一支进攻部队移回手牌。可用《严明军纪》保护该部队。'],
  ['上海总商会','金融封锁 · 消耗 7 点影响力，使对方失去 6 点统治力，己方恢复 6 点。']
 ]);
-units.forEach((name,i)=>effects.set(name,'军队 · '+power[i]+'/'+power[i]+'。未被阻挡时，对指定目标造成 '+power[i]+' 点伤害。'));
-for(const card of document.querySelectorAll('.inventory > div')){
- const name=card.querySelector('b').textContent;
- effects.set(name==='改组'?'革命派':name,(name==='改组'?'改组 · ':'')+card.querySelector('small').outerHTML+card.querySelector('p').outerHTML);
+units.forEach((name,i)=>effects.set(name,fmt('军队 · {0}/{0}。未被阻挡时，对指定目标造成 {0} 点伤害。',power[i])));
+for(const [name,card] of inventory){
+ effects.set(name==='改组'?'革命派':name,(name==='改组'?tr('改组')+' · ':'')+card.querySelector('small').outerHTML+card.querySelector('p').outerHTML);
 }
 const sources=new Map([['改组','革命派'],['屡败屡起','孙文'],['三民主义','孙文'],['支付 2 点回手','孙文'],['放弃回手','孙文'],['各省响应','革命党支部'],['金融封锁','上海总商会']]);
-const reportText=reportLinks(effects.keys(),sources);
+reportText=reportLinks(effects.keys(),sources);
+}
 document.querySelector('main').addEventListener('click',e=>{
  const name=e.target.closest('.log-link')?.dataset.do.split(':')[1];
  if(!name)return;
- el('logTitle').textContent=name;
- el('logEffect').innerHTML=effects.get(name)+caption(name);
+ el('logTitle').textContent=tr(name);
+ el('logEffect').innerHTML=tr(effects.get(name))+caption(name);
  el('logCard').showModal();
 });
-let orders=[1,1,1];
+let orders=[1,1,1], responding=false, outcome=null;
 const panel=el('panel');
 function button(label,fn,primary=false){
  const b=document.createElement('button');
- b.textContent=label;b.onclick=fn;if(primary)b.className='primary';return b;
+ b.textContent=eventText(label);b.onclick=fn;if(primary)b.className='primary';return b;
 }
 function battle(){return cases[orders[0]+3*orders[1]+9*orders[2]]}
 function stage(content){
@@ -296,18 +358,19 @@ function stage(content){
  panel.classList.remove('reveal');void panel.offsetWidth;panel.classList.add('reveal');
 }
 function setup(){
+ responding=false;outcome=null;
  el('player').textContent=6;el('life').textContent=@AUTHORITY@;el('influence').textContent=@INFLUENCE@;
  el('troops').replaceChildren();
  units.forEach((name,i)=>{
   const card=document.createElement('article');
-  card.innerHTML='<div class="row"><h3>'+name+'</h3><b>'+power[i]+'/'+power[i]+'</b></div><svg class="art" viewBox="0 0 300 110" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#unit'+i+'"/></svg><div class="switch" role="group" aria-label="'+name+'的命令"></div><div class="state"></div>';
+  card.innerHTML='<div class="row"><h3>'+tr(name)+'</h3><b>'+power[i]+'/'+power[i]+'</b></div><svg class="art" viewBox="0 0 300 110" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#unit'+i+'"/></svg><div class="switch" role="group" aria-label="'+fmt("{0}的命令",tr(name))+'"></div><div class="state"></div>';
   targets.forEach((target,t)=>{
    const b=button(target,()=>{orders[i]=t;select()});b.dataset.go=t;card.querySelector('.switch').append(b);
   });
   card.insertAdjacentHTML('beforeend',caption(name,'card'));
   el('troops').append(card);
  });
- stage('<div class="row"><div><h2>一　分配攻击目标</h2><p>每支部队可单独指定目标。宣攻后，你还能出一张即时牌。</p></div></div>');
+ stage('<div class="row"><div><h2>'+tr('一　分配攻击目标')+'</h2><p>'+tr('每支部队可单独指定目标。宣攻后，你还能出一张即时牌。')+'</p></div></div>');
  panel.firstChild.append(button('宣告进攻 →',respond,true));
  select();
 }
@@ -315,34 +378,39 @@ function cards(fn){document.querySelectorAll('article').forEach((card,i)=>fn(car
 function select(){
  cards((card,i,state)=>{
   card.querySelectorAll('button').forEach((b,t)=>b.setAttribute('aria-pressed',String(t===orders[i])));
-  state.textContent=orders[i]?'进攻'+targets[orders[i]]:'原地待命';
+  state.textContent=orders[i]?fmt('进攻{0}',tr(targets[orders[i]])):tr('原地待命');
  });
- panel.querySelector('button').textContent=orders.some(Boolean)?'宣告进攻 →':'放弃进攻 →';
+ panel.querySelector('button').textContent=tr(orders.some(Boolean)?'宣告进攻 →':'放弃进攻 →');
 }
-function respond(){
+function respond(focus=true){
+ responding=true;
  const fight=battle();
  cards((card,i,state)=>{
   card.querySelectorAll('button').forEach(b=>b.disabled=true);
-  if(i===fight.block)state.innerHTML='<em>商人阻挡</em>';
-  if(i===fight.recall)state.innerHTML='<em>遭遇撤军</em>';
+  if(i===fight.block)state.innerHTML='<em>'+tr('商人阻挡')+'</em>';
+  if(i===fight.recall)state.innerHTML='<em>'+tr('遭遇撤军')+'</em>';
  });
- const msg=fight.recall>=0?'上海商人挡住'+units[fight.block]+'，对手要用《撤军》将'+units[fight.recall]+'移回你的手牌。':fight.block>=0?'上海商人挡住'+units[fight.block]+'，对手保留《撤军》。':'你没有派兵，对手没有行动。';
- stage('<h2>二　即时回应</h2><p id="prompt">'+reportText(msg)+' 剩余 <span class="cost"><i class="白" title="白色资源">白</i><i class="红" title="红色资源">红</i></span>。</p><div id="choices"></div>');
+ const msg=fight.recall>=0
+  ?fmt('上海商人挡住{0}，对手要用《撤军》将{1}移回你的手牌。',tr(units[fight.block]),tr(units[fight.recall]))
+  :fight.block>=0?fmt('上海商人挡住{0}，对手保留《撤军》。',tr(units[fight.block])):tr('你没有派兵，对手没有行动。');
+ const mana='<span class="cost">'+['白','红'].map(color=>'<i class="'+color+'" title="'+tr(color+'色资源')+'">'+tr(color)+'</i>').join('')+'</span>';
+ stage('<h2>'+tr('二　即时回应')+'</h2><p id="prompt">'+reportText(msg)+' '+fmt('剩余 {0}。',mana)+'</p><div id="choices"></div>');
  fight.options.forEach(out=>el('choices').append(button(out.label,()=>finish(out))));
  el('choices').append(button('重新部署',setup));
- el('choices').firstChild.focus({preventScroll:true});
+ if(focus)el('choices').firstChild.focus({preventScroll:true});
 }
-function finish(out){
+function finish(out,play=true){
+ outcome=out;
  const firing=orders.map((target,i)=>target!==0&&i!==out.returned);
- void audio.fire(Number(firing[0])+Number(firing[2]),firing[1]);
+ if(play)void audio.fire(Number(firing[0])+Number(firing[2]),firing[1]);
  el('player').textContent=out.player;el('life').textContent=out.authority;el('influence').textContent=out.influence;
  cards((card,i,state)=>{
-  state.textContent=i===out.returned?'撤回手牌':orders[i]===0?'待命':targets[orders[i]]+' −'+out.damage[i]+(i===battle().block?' · 商人离场':'');
+  state.textContent=i===out.returned?tr('撤回手牌'):orders[i]===0?tr('待命'):tr(targets[orders[i]])+' −'+out.damage[i]+(i===battle().block?' · '+tr('商人离场'):'');
  });
  const note=out.authority===0?'对方统治力归零，商会来不及发动技能。':out.player===0?'商会花费 7 点影响力发动金融封锁。对方恢复 6 点统治力，我方统治力归零。':'商会影响力不足 7 点，无法发动金融封锁。双方尚有统治力，演练结束。';
- stage('<div class="row"><div><h2>'+out.result+'</h2><p>'+reportText(out.label+'　／　'+note)+'</p></div></div>');
+ stage('<div class="row"><div><h2>'+tr(out.result)+'</h2><p>'+reportText(out.label)+'　／　'+reportText(note)+'</p></div></div>');
  panel.firstChild.append(button('换一种打法',setup,true));
- panel.querySelector('.primary').focus({preventScroll:true});
+ if(play)panel.querySelector('.primary').focus({preventScroll:true});
 }
 const positions=[@REVOLUTION@];
 let path=[],historyOfMoves=[];
@@ -351,12 +419,12 @@ function drawRevolution(){
  el('support').textContent=s.influence;
  el('reserve').textContent=s.white+s.blue+s.wealth;
  for(const name of ['white','blue','wealth'])el(name).textContent=s[name];
- el('sunStatus').textContent=s.status;
- el('phase').textContent=s.heading;
- el('authority').textContent='我方统治力 '+s.authority+'　·　对方 '+s.enemy;
- el('diplomats').textContent='手牌 × '+s.diplomacy;
- el('law').textContent=s.policy?'在场':'手牌 × 1';
- el('reform').textContent=s.reformed?'已用':'可用一次';
+ el('sunStatus').textContent=tr(s.status);
+ el('phase').textContent=tr(s.heading);
+ el('authority').textContent=fmt('我方统治力 {0}　·　对方 {1}',s.authority,s.enemy);
+ el('diplomats').textContent=tr('手牌')+' × '+s.diplomacy;
+ el('law').textContent=s.policy?tr('在场'):tr('手牌')+' × 1';
+ el('reform').textContent=tr(s.reformed?'已用':'可用一次');
  const actions=el('moves');
  actions.replaceChildren();
  for(const [label,next] of s.moves){
@@ -370,10 +438,10 @@ function drawRevolution(){
  if(s.status==='离场')message=s.moves.length===1?'资源不足，无法发动屡败屡起。':'现在可以发动屡败屡起。孙文离场不会移除支部的影响力。';
  if(s.status==='回到手牌'||s.status==='进入弃牌堆'){
    message=s.influence>=7?'现在可以消耗 7 点影响力。三支 3/2 革命军即将进攻。':'影响力不足 7 点。试试让同一张政策触发两次三民主义。';
-   if(s.enemy===0)message='三支革命军造成 9 点伤害，对方统治力归零。'+(s.status==='回到手牌'?'孙文也已回手，双目标达成！':'再试一次，看能否同时保住孙文。');
+   if(s.enemy===0)message=tr('三支革命军造成 9 点伤害，对方统治力归零。')+(language===1?' ':'')+tr(s.status==='回到手牌'?'孙文也已回手，双目标达成！':'再试一次，看能否同时保住孙文。');
  }
  el('advice').innerHTML=reportText(message);
- el('log').innerHTML=reportText(historyOfMoves.join(' → '));
+ el('log').innerHTML=historyOfMoves.map(reportText).join(' → ');
 }
 function showPuzzle(){
  const second=location.hash==='#sun';
@@ -388,6 +456,14 @@ el('reset').onclick=()=>{
  if(el('battle').hidden){path=[];historyOfMoves=[];drawRevolution()}
  else {orders=[1,1,1];setup()}
 };
-setup();drawRevolution();showPuzzle();
+function refreshPuzzle(){
+ const wasResponding=responding, previous=outcome;
+ updateLabels();soundLabel();translateEffects();showNotes();setup();
+ if(wasResponding)respond(false);
+ if(previous)finish(previous,false);
+ drawRevolution();showPuzzle();
+}
+bindLanguage(refreshPuzzle);
+refreshPuzzle();
 </script>
 </html>

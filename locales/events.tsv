@@ -1,0 +1,265 @@
+# 出牌、战斗与消息格式。带 ~ 的行由引擎在运行时填入参数。
+保留手牌	Keep hand	手札をキープ
+开局	Begin	開始
+取消进攻	Cancel attack	攻撃解除
+取消阻挡	Cancel block	ブロック解除
+完成阻挡	Confirm blocks	ブロック確定
+弃置	Discard	捨てる
+恢复推荐	Reset allocation	推奨に戻す
+打出	Play	出す
+换牌	Replace	交換
+撤回	Undo	取り消す
+收回 1 点	Take back 1	1点戻す
+攻击政权	Attack government	政権を攻撃
+攻击组织	Attack organization	組織を攻撃
+横置筹款	Tap for Wealth	タップで資金集め
+确认战斗	Resolve combat	戦闘確定
+确认进攻	Confirm attack	攻撃確定
+结束回合	End turn	ターン終了
+抽 1 张	Draw a card	1枚引く
+结算伤害	Deal damage	ダメージ解決
+让其结算	Pass priority	パス
+跳过进攻	Skip attack	攻撃しない
+保境安民	Keep the Peace	治安維持
+部署地牌	Play land	土地を出す
+部署进攻	Plan attack	攻撃準備
+发起进攻	Attack declared	攻撃を開始
+抽牌	Draw	ドロー
+支付增援费用	Reinforcement paid	増援コストを支払った
+放弃阻挡	No blocks	ブロックなし
+已离场	Left play	場を離れた
+手牌	Hand	手札
+牌库	Deck	山札
+对方手牌	Opponent’s hand	相手の手札
+对方没有手牌	Opponent’s hand is empty	相手の手札なし
+对方统治力	Enemy Authority	相手の統治力
+我方统治力	Your Authority	自分の統治力
+对方影响力	Enemy Influence	相手の影響力
+己方影响力	Friendly Influence	自分の影響力
+敌方影响力	Enemy Influence	敵の影響力
+敌方统治力	Enemy Authority	敵の統治力
+敌方单位	Enemy units	敵ユニット
+己方组织影响力	Friendly Influence	自組織の影響力
+对方组织影响力	Enemy Influence	相手の組織の影響力
+统治力归零	Authority fell to zero	統治力が0になった
+政权瓦解	Government collapsed	政権が崩壊した
+我方统治力归零	Your Authority fell to zero	自分の統治力が0になった
+对方统治力归零	Your opponent’s Authority fell to zero	相手の統治力が0になった
+~第 {0} 回合	Turn {0}	第{0}ターン
+~{0}开局	{0} begins	{0}が開始
+~打出{0}	Play {0}	{0}を出す
+~{0}进攻	{0} attacks	{0}が攻撃
+~{0}合挡{1}	{0} jointly block {1}	{0}が{1}を複数ブロック
+~{0}#{1}阻挡{2}	{0} #{1} blocks {2}	{0} #{1}が{2}をブロック
+~阻挡{0}	Block {0}	{0}をブロック
+~合挡{0}	Join block on {0}	{0}のブロックに加勢
+~改挡{0}	Switch block to {0}	{0}のブロックに変更
+~{0} 受 {1} 点	{0} takes {1}	{0}に{1}点
+~{0}受 {1} 点	{0} takes {1}	{0}に{1}点
+~反击 {0} 点	Counterdamage {0}	反撃{0}点
+~造成 {0} 点政权伤害，削减 {1} 点影响力	{0} damage to government, {1} Influence lost	政権に{0}点、影響力を{1}削った
+~{0} 支军队获得铁蹄	Armies gaining Trample · {0}	軍隊{0}体がトランプルを得た
+~{0}失去目标	{0} lost its target	{0}は対象を失った
+~{0}离场	{0} leaves play	{0}が場を離れた
+~{0}回到手牌	{0} returns to hand	{0}が手札に戻った
+~{0} ×{1} 登场	{0} ×{1} enters play	{0}が{1}体登場
+~{0}登场	{0} enters play	{0}が登場
+~{0}查看了我方手牌	{0} inspected your hand	{0}が自分の手札を確認した
+~{0}抽到《{1}》	{0} drew {1}	{0}が「{1}」を引いた
+~{0}抽了 1 张牌	{0} drew a card	{0}が1枚引いた
+~《{0}》加入手牌	Added {0} to hand	「{0}」を手札に加えた
+~一张{0}加入手牌	Added to hand · {0}	{0}を1枚手札に加えた
+~牌库里没有{0}	None in deck · {0}	山札に{0}がない
+~牌库已空，失去 {0} 点统治力	Empty deck. Lose {0} Authority	山札切れで統治力を{0}失う
+~空库失去 {0} 统治力	Empty deck. Lose {0} Authority	山札切れで統治力を{0}失う
+~从弃牌堆取回《{0}》	Recover {0} from discard	捨て札から「{0}」を回収
+~弃《{0}》取回《{1}》	Discard {0} to recover {1}	「{0}」を捨て「{1}」を回収
+~取回《{0}》	Recover {0}	「{0}」を回収
+~收回己方《{0}》	Return your {0} to hand	自分の「{0}」を手札に戻す
+~收回敌方《{0}》	Return enemy {0} to hand	相手の「{0}」を手札に戻す
+~收回《{0}》	Return {0} to hand	「{0}」を手札に戻す
+~重置《{0}》并实行自治	Untap {0} and grant autonomy	「{0}」をアンタップし自治を施行
+~重置《{0}》	Untap {0}	「{0}」をアンタップ
+~《{0}》实行自治	{0} gained autonomy	「{0}」が自治都市になった
+~筹备《{0}》	Prepare {0}	「{0}」を準備
+~《{0}》	{0}	「{0}」
+~可立即发动「{0}」	Available now · {0}	「{0}」をすぐ起動できる
+~使用1 座城市、{0} 枚财富	Paid with 1 city and {0} Wealth	都市1つと財力{0}で支払った
+~1 座城市、{0} 枚财富	1 city and {0} Wealth	都市1つと財力{0}
+~使用{0} 座城市、{1} 枚财富	Paid with {0} cities and {1} Wealth	都市{0}つと財力{1}で支払った
+~{0} 座城市、{1} 枚财富	{0} cities and {1} Wealth	都市{0}つと財力{1}
+~压制{0}	Suppress {0}	{0}を制圧
+~牺牲{0}	Sacrifice {0}	{0}を生け贄に捧げる
+~重置{0}并赋予铁蹄	Untap {0} and give it Trample	{0}をアンタップしてトランプルを与える
+~重置 {0} 支军队	Armies untapped · {0}	軍隊{0}体をアンタップ
+~{0}影响力降至 {1}	{0} falls to {1} Influence	{0}の影響力が{1}に減った
+~{0}影响力升至 {1}	{0} rises to {1} Influence	{0}の影響力が{1}に増えた
+~影响力升至 {0} 点	Influence rises to {0}	影響力が{0}に増加
+~结算后 {0} 点影响力	After resolution · {0} Influence	解決後の影響力 {0}
+~{0}解散	{0} disbands	{0}が解散
+~原有 {0} 个单位力量提升	Existing units gaining power · {0}	場にいた{0}体のパワーが上昇
+~原有 {0} 个单位获得铁蹄	Existing units gaining Trample · {0}	場にいた{0}体がトランプルを得る
+~{0}获得迅捷与铁蹄	{0} gains Haste and Trample	{0}が速攻とトランプルを得る
+~{0}获得 {1} 枚财富	{0} gains {1} Wealth	{0}が財力を{1}得る
+~获得 {0} 枚财富	Gain {0} Wealth	財力を{0}得る
+~花费 {0} 枚财富	Spend {0} Wealth	財力を{0}支払う
+~失去 {0} 统治力（须留 1 点）	Lose {0} Authority and keep at least 1	統治力を1以上残して{0}失う
+~失去 {0} 统治力	Lose {0} Authority	統治力を{0}失う
+~对方失去 {0} 统治力	Opponent loses {0} Authority	相手が統治力を{0}失う
+~恢复 {0} 统治力	Restore {0} Authority	統治力を{0}回復
+~恢复 {0} 点统治力	Restore {0} Authority	統治力を{0}回復
+~支付 {0} 点通用费用	Pay {0} generic	不特定コスト{0}を支払う
+~抽 {0} 张牌	Draw {0}	{0}枚引く
+~生成 {0} 支 {1}	Create {0} × {1}	{1}を{0}体生成
+~生成 {0} 名 {1}	Create {0} × {1}	{1}を{0}体生成
+~一支可进攻军队本回合力量 +{0}	An eligible attacker gets +{0} power this turn	攻撃できる軍隊1体のパワーがこのターン＋{0}
+# 发动条件与不可用原因
+仅限进攻前的第一主阶段	First main phase only, before attacking	攻撃前の第1メインのみ
+仅限战前主阶段	Precombat main phase only	戦闘前メインのみ
+仅限战后主阶段	Postcombat main phase only	戦闘後メインのみ
+对方没有组织	Opponent has no organization	相手に組織がない
+尚未建立组织	No organization in play	組織がまだない
+弃牌堆没有政策	No policies in the discard pile	捨て札に政策がない
+影响力已满	Influence is at its limit	影響力が上限
+本回合组织已增长 2 点	Already gained 2 Influence this turn	このターンにすでに影響力を2得た
+本局已经结束	Match over	対戦終了
+此地已横置，下个己方回合重置	Tapped. Untaps next turn.	タップ状態。次の自ターンにアンタップ。
+此地的能力本局已用，仍能正常产色	Ability spent. This city can still produce resources.	この対戦では使用済み。資源は引き続き生み出せる。
+没有可以主动横置的单位	No unit available to tap	タップできるユニットがいない
+没有可以进攻的军队	No army can attack	攻撃可能な軍隊がいない
+没有可横置的敌方单位	No enemy unit to tap	タップできる敵がいない
+没有可进攻的衍生单位	No token can attack	攻撃可能なトークンがない
+没有已横置的己方单位	No tapped friendly unit	タップ状態の味方がいない
+没有手牌可弃	No card to discard	捨てられる手札がない
+没有未横置的新军队	No new untapped army	アンタップ状態の新しい軍隊がいない
+自治城市本回合已发动，下个己方回合可再用	Autonomy used. Available on your next turn.	このターンは自治を使用済み。次の自ターンに再使用可能。
+费用不足	Cannot pay	コスト不足
+需要满足条件	Requirement	必要条件
+单位少于对方	Fewer units than your opponent	相手よりユニットが少ない
+己方影响力低于对方	Less Influence than your opponent	影響力が相手より低い
+手牌不超过 2 张	At most 2 cards in hand	手札が2枚以下
+有传奇人物	Control a legend	伝説の人物がいる
+有军队	Control an army	軍隊がいる
+有多色地	Control a multicolor land	多色土地がある
+有政策	Control a policy	政策がある
+有政策或学生	Control a policy or a Student	政策か学生がある
+有至少 2 枚财富	Have at least 2 Wealth	財力が2以上
+有衍生单位	Control a token	トークンがいる
+有设施	Control a facility	施設がある
+本回合已打出政策	Played a policy this turn	このターンに政策を出した
+本回合已结算事件	Resolved an event this turn	このターンにイベントを解決した
+本回合已进攻	Attacked this turn	このターンに攻撃した
+本回合已发动城市能力	Activated a city ability this turn	このターンに都市能力を起動した
+统治力不超过 12	12 Authority or less	統治力が12以下
+跳过进攻后	After skipping your attack	攻撃を見送った後
+跳过进攻后，有兵工厂且影响力至少 4 点	Skip your attack, control an Arsenal and have at least 4 Influence	攻撃を見送り、兵工廠があり、影響力が4以上
+影响力不足	Insufficient Influence	影響力不足
+本回合已发动组织技能	Organization ability already used this turn	このターンの組織能力は起動済み
+没有己方军队	No friendly army	味方の軍隊がいない
+没有敌方单位	No enemy units	敵ユニットがいない
+组织尚未成立	Organization not established	組織が未設立
+本回合已施行，下个己方回合恢复	Order issued. Available on your next turn.	このターンは実行済み。次の自ターンに再使用可能。
+没有可牺牲的设施	No facility to sacrifice	生け贄にできる施設がない
+刚登场，暂时不能横置发动	Just entered. Wait a turn to tap for this ability.	登場直後はタップして起動できない
+可用城市和财富不足，或产色不符	Insufficient cities or Wealth, or missing colors	使える都市、財力、または必要な色が不足
+本回合已发动，下个己方回合恢复	Activated. Available on your next turn.	起動済み。次の自ターンに再使用可能。
+此主阶段已经指挥过	Command already used this main phase	このメインでは指揮を使用済み
+此单位已横置	This unit is tapped	このユニットはタップ状態
+没有可获得铁蹄的军队	No army eligible for Trample	トランプルを得られる軍隊がいない
+没有已横置的己方军队或敌方组织	No tapped friendly army or enemy organization	タップ状態の味方の軍隊も敵の組織もない
+牌库中已没有政策	No policies left in deck	山札に政策が残っていない
+统治力须超过 2	Requires more than 2 Authority	統治力が3以上必要
+需要一张在场的己方政策	Requires a friendly policy in play	自分の場に政策が1枚必要
+需要另一支己方军队	Requires another friendly army	他の味方軍隊が1体必要
+需要己方组织的 1 点影响力	Requires 1 Influence from your organization	自組織の影響力が1必要
+本回合尚未发动城市能力	No city ability used this turn	このターンはまだ都市能力を起動していない
+没有尚未自治的己方城市	No friendly city without autonomy	自治を持たない自分の都市がない
+本回合尚未进攻	No attack yet this turn	このターンはまだ攻撃していない
+~本回合已发动过 {0} 座城市的能力	Cities already used this turn · {0}	このターンはすでに{0}都市を起動した
+~需要 {0} 个未横置的敌方单位	Untapped enemy units needed · {0}	アンタップ状態の敵ユニットが{0}体必要
+~影响力至少 {0} 点	At least {0} Influence	影響力が{0}以上
+~至少有 {0} 座城市	At least {0} cities	都市が{0}つ以上
+~有《{0}》	Control {0}	「{0}」がある
+~再部署 {0} 座城市	More cities needed · {0}	あと{0}都市を出す
+4 点常驻效果失效	4-Influence bonus lost	影響力4の常在効果が無効
+4 点常驻效果生效	4-Influence bonus active	影響力4の常在効果が有効
+本次发动可获胜	This activation wins the match	この起動で勝利できる
+抽空牌库后的损失将使统治力归零	An empty deck will cost your last Authority	山札切れで統治力が0になる
+仍可产色，下回合恢复发动次数	Can still produce resources. Ability returns next turn.	資源は生み出せる。能力は次の自ターンに回復。
+重置后每回合可发动一次城市能力	After untapping, use its ability once each turn	アンタップ後は毎ターン1回起動できる
+仍可产色	Can still produce resources	引き続き資源を生み出せる
+# 事件片段与触发式能力
+上海商人筹得 1 枚财富	Shanghai Merchant raised 1 Wealth	上海商人が財力を1調達
+本派组织	Faction organization	自陣営の組織
+多色地	Multicolor land	多色土地
+生成一支 1/1 民兵	Create a 1/1 Volunteer	1/1の民兵を1体生成
+若有己方组织	If you have an organization	自組織があれば
+其影响力 +1	It gains 1 Influence	その影響力＋1
+一支未横置的新军队获得迅捷	A new untapped army gains Haste	アンタップ状態の新しい軍隊1体が速攻を得る
+本回合力量 +1 并获得铁蹄	+1 power and Trample this turn	このターンはパワー＋1とトランプルを得る
+两支粤军第一师登场	Two 1st Kwangtung Divisions enter play	粤軍第一師が2体登場
+合攻军队本回合力量 +1	Armies in a Joint Attack get +1 power this turn	連携攻撃する軍隊はこのターン、パワー＋1
+合攻的军队力量 +1	Armies in a Joint Attack get +1 power	連携攻撃する軍隊はパワー＋1
+获得铁蹄	Gain Trample	トランプルを得る
+城市动员	Urban Mobilization	都市動員
+横置一个未横置的敌方单位	Tap an untapped enemy unit	アンタップ状態の敵1体をタップ
+侨援	Overseas Aid	華僑援助
+所有可进攻的己方衍生单位本回合力量 +1	Friendly tokens able to attack get +1 power this turn	攻撃できる自分のトークンすべてのパワーがこのターン＋1
+首次发动城市能力	First city activation	初の都市能力起動
+传奇人物	Legend	伝説の人物
+督鲁	Rule Shantung	山東統治
+偃武修文	Civil Rule	偃武修文
+情报网	Intelligence Network	諜報網
+生成一名 1/1 学员	Create a 1/1 Cadet	1/1の士官候補生を1体生成
+若有保定军校	If you have Paoting Military Academy	保定軍官学校があれば
+横置 1 个可行动的己方单位	Tap a ready friendly unit	行動できる味方1体をタップ
+筹措 2 枚财富	Raise 2 Wealth	財力を2調達
+一支可进攻军队本回合力量 +1 并获得铁蹄	An eligible attacker gets +1 power and Trample this turn	攻撃可能な軍隊1体にこのターン、パワー＋1とトランプル
+恢复 1 统治力并生成一支 1/1 民团	Restore 1 Authority and create a 1/1 Militia	統治力を1回復し1/1の民団を1体生成
+生成一支 1/1 临时迅捷民兵	Create a Temporary 1/1 Volunteer with Haste	速攻を持つ一時的な1/1の民兵を1体生成
+己方军队本回合获得铁蹄	Your armies gain Trample this turn	このターン味方の軍隊がトランプルを得る
+清室优待	Imperial Privileges	清室優待
+警卫本回合力量 +2 并获得迅捷	Guards get +2 power and Haste this turn	このターン衛兵にパワー＋2と速攻
+本回合获得铁蹄	Gain Trample this turn	このターン、トランプルを得る
+无可横置的敌方单位	No enemy unit to tap	タップできる敵がいない
+迂回	Outflank	迂回
+~横置{0}	Tap {0}	{0}をタップ
+目标受保护	Target is protected	対象は保護されている
+撤军失效	Recall has no effect	撤軍は無効
+参与合攻	Joined the attack	連携攻撃に参加
+本回合力量 +2	+2 power this turn	このターン、パワー＋2
+革命军与第七军本回合力量 +1 并获得铁蹄	Revolutionary Army and Seventh Army get +1 power and Trample this turn	このターン、革命軍と第七軍にパワー＋1とトランプル
+两个己方回合后完成	Ready in two of your turns	自分の2ターン後に完成
+筹备完成	Preparation complete	準備完了
+两支警卫本回合获得迅捷与铁蹄	Two Guards gain Haste and Trample this turn	このターン、衛兵2体は速攻とトランプルを得る
+2 名学生登场	Two Students enter play	学生2体が登場
+生成一名 1/1 学生	Create a 1/1 Student	1/1の学生を1体生成
+若无组织则对方统治力 −1	Without an organization the opponent loses 1 Authority	組織がなければ相手の統治力−1
+迅捷护国军登场	A National Protector with Haste enters play	速攻を持つ護国軍が登場
+洪宪	Hung Hsien	洪憲
+粤军第一师或第四军	1st Kwangtung Division or Fourth Army	粤軍第一師または第四軍
+己方军队本回合力量 +1	Your armies get +1 power this turn	味方の軍隊はこのターン、パワー＋1
+己方军队本回合力量 +1并获得铁蹄	Your armies get +1 power and Trample this turn	味方の軍隊にこのターン、パワー＋1とトランプル
+省营实业	Provincial Industry	省営実業
+发动两座城市且未进攻	Used two cities without attacking	2都市を起動し攻撃しなかった
+联省自治	Federalism	連省自治
+发动第二座城市	Activated a second city	2つ目の都市を起動
+联庄	Village League	連荘
+黄兴召集了 2 支迅捷民兵	Huang Hsing called up two Volunteers with Haste	黄興が速攻を持つ民兵2体を招集
+第七军本回合获得迅捷与铁蹄	Seventh Army gains Haste and Trample this turn	このターン、第七軍は速攻とトランプルを得る
+孙文发动屡败屡起	Sun Yat-sen used Rise Again	孫文が不撓不屈を起動
+回到手牌	Returned to hand	手札に戻った
+己方	Friendly	自軍
+敌方	Enemy	敵軍
+离场	Leaves play	場を離れる
+支付财富会触发空库抽牌，统治力归零，自治无法生效	Paying Wealth forces a draw from an empty deck. Authority will hit zero before autonomy begins.	財力を支払うと空の山札から引くことになり、自治の前に統治力が0になります。
+并获得铁蹄	And gain Trample	さらにトランプルを得る
+分配 1 点	Assign 1	1点割り振る
+无两支军队进攻同一目标	No two armies attacked the same target	同じ対象を攻撃する軍隊が2体いない
+弃 1 张手牌	Discard a card	手札を1枚捨てる
+牺牲 1 座设施	Sacrifice a facility	施設を1つ生け贄に捧げる
+建造一座兵工厂，触发其登场效果	Build an Arsenal and trigger its entry effect	兵工廠を1つ建てて登場時の効果を誘発
+获得 1 枚财富并抽 2 张牌	Gain 1 Wealth and draw 2 cards	財力を1得て2枚引く
+横置此地	Tap this land	この土地をタップ
+遗志 · 阵亡时	Legacy · On death	遺志・死亡時
+无效的牌组或行动	Invalid deck or move	デッキまたは行動が無効です

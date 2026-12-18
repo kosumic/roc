@@ -2,6 +2,7 @@
 import { execFileSync as run } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { loadTranslations } from "./locales.mjs";
 process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 run(
   "cargo",
@@ -28,6 +29,7 @@ const wasm = readFileSync(
 ).toString("base64");
 const rifle = readFileSync("web/audio/rifle.wav").toString("base64");
 const cannon = readFileSync("web/audio/cannon.wav").toString("base64");
+const translations = loadTranslations();
 const js = readFileSync("target/app.js", "utf8");
 writeFileSync(
   "web/game.js",
@@ -35,6 +37,7 @@ writeFileSync(
     wasm +
     '";\n' +
     `const GUNFIRE={rifle:"${rifle}",cannon:"${cannon}"};\n` +
+    `const TRANSLATIONS=${JSON.stringify(translations)};\n` +
     js +
     "\n})();\n",
 );

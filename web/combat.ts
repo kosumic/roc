@@ -18,18 +18,18 @@ function combatLessons() {
   ];
   modal(
     "战斗演练",
-    '<p>接手实战中的一刻。可继续对战，不覆盖普通存档。</p><div class="combat-lessons">' +
+    `<p>${tr("接手实战中的一刻。可继续对战，不覆盖普通存档。")}</p><div class="combat-lessons">` +
       scenes
         .map(([name, label, note], i) =>
           btn(
             "practice:" + (archive.lessons.length + i),
             art(name) +
-              `<span><b>${label}</b><small>${note}</small></span>` +
+              `<span><b>${tr(label)}</b><small>${tr(note)}</small></span>` +
               icon("arrow"),
           ),
         )
         .join("") +
-      '</div><a class="puzzle-link" href="demo.html">独立残局 · 商会危局与革命再起 ' +
+      `</div><a class="puzzle-link" href="${inLanguage("demo.html")}">${tr("独立残局 · 商会危局与革命再起")} ` +
       icon("arrow") +
       "</a>",
   );
@@ -39,7 +39,9 @@ function guardsOf(u: Unit, enemy: Player) {
 }
 function counterText(u: Unit, guards: Unit[]) {
   const power = guards.reduce((n, v) => n + v.atk, 0);
-  return `反击 ${power} 点，${power >= u.hp ? "可击败" : "还差 " + (u.hp - power) + " 点"}`;
+  return power >= u.hp
+    ? fmt("反击 {0} 点，可击败", power)
+    : fmt("反击 {0} 点，还差 {1} 点", power, u.hp - power);
 }
 // A tag always names the opposing attacker. Tint related tags together and
 // highlight the entire fight even if two attackers share the same portrait.
@@ -71,11 +73,16 @@ function markFights() {
 }
 function guardHint() {
   const picked = g.p[0].units.filter((v) => v.guard);
-  if (!picked.length) return hints.Block;
+  if (!picked.length) return tr(hints.Block);
   if (picked.some((v) => v.guard !== picked[0].guard))
-    return `已指派 ${picked.length} 支守军，点进攻者调整阻挡。`;
+    return fmt("已指派 {0} 支守军，点进攻者调整阻挡。", picked.length);
   const u = g.p[1].units.find((v) => v.id === picked[0].guard)!;
-  return `${picked.length} 支${picked.length > 1 ? "合挡" : "阻挡"}${u.name}　${counterText(u, picked)}`;
+  return fmt(
+    picked.length > 1 ? "{0} 支合挡{1}　{2}" : "{0} 支阻挡{1}　{2}",
+    picked.length,
+    tr(u.name),
+    counterText(u, picked),
+  );
 }
 
 // Tapping an attacker lets the defender select several units without
@@ -100,19 +107,19 @@ function defenseOptions(attacker: Unit) {
             ? "加入合挡"
             : "阻挡";
       return `<button type="button" class="guard-pick" aria-pressed="${guarding}" data-do="cover:${g.moves.indexOf(move)}:${attacker.id}" data-guard="${v.id}">
-    ${art(v.name)}<span><b>${v.name} #${v.id}</b><small>${bonus ? "阻挡时 " : ""}${atk}/${hp}${!guarding && v.guard ? "　正阻挡 #" + v.guard : ""}</small></span>
-    <strong>${guarding ? icon("check") : ""}${label}</strong></button>`;
+    ${art(v.name)}<span><b>${tr(v.name)} #${v.id}</b><small>${bonus ? tr("阻挡时") + " " : ""}${atk}/${hp}${!guarding && v.guard ? "　" + tr("正阻挡") + " #" + v.guard : ""}</small></span>
+    <strong>${guarding ? icon("check") : ""}${tr(label)}</strong></button>`;
     })
     .join("");
-  if (!rows) return "<p>没有可用的阻挡单位。</p>";
+  if (!rows) return `<p>${tr("没有可用的阻挡单位。")}</p>`;
   const gap = attacker.atk - chosen.reduce((n, v) => n + v.hp, 0);
   const excess =
     attacker.keywords.includes("铁蹄") && chosen.length && gap > 0
-      ? `<p class="spill">铁蹄最多还能对${attacker.aim === 1 ? "政权" : "组织"}造成 ${gap} 点伤害。</p>`
+      ? `<p class="spill">${fmt("铁蹄最多还能对{0}造成 {1} 点伤害。", tr(attacker.aim === 1 ? "政权" : "组织"), gap)}</p>`
       : "";
   return `<section class="guard-list">
-    <div class="row" aria-live="polite"><b>指派守军</b><span>${chosen.length ? counterText(attacker, chosen) : "可选多支"}</span></div>
-    ${rows}${excess}<small>再次点按可取消。回到战场后，点「完成阻挡」确认所有部署。</small>
+    <div class="row" aria-live="polite"><b>${tr("指派守军")}</b><span>${chosen.length ? counterText(attacker, chosen) : tr("可选多支")}</span></div>
+    ${rows}${excess}<small>${tr("再次点按可取消。回到战场后，点「完成阻挡」确认所有部署。")}</small>
     ${btn("close", "回到战场", "primary")}</section>`;
 }
 function cover(index: number, attacker: number) {
@@ -130,27 +137,28 @@ function combatDetails(u: Unit, enemy: Player) {
   if (u.guard) {
     const target = enemy.units.find((v) => v.id === u.guard);
     return target
-      ? `<p>阻挡 ${target.name} #${target.id}　${target.atk}/${target.hp}</p>`
-      : "<p>进攻者已离场。</p>";
+      ? `<p>${tr("正阻挡")} ${tr(target.name)} #${target.id}　${target.atk}/${target.hp}</p>`
+      : `<p>${tr("进攻者已离场。")}</p>`;
   }
   if (!u.aim) return "";
   const guards = guardsOf(u, enemy);
-  if (!guards.length) return u.blocked ? "<p>阻挡者均已离场。</p>" : "";
-  return `<p>阻挡者　${guards.map((v) => v.name + " #" + v.id).join("、")}<br>${counterText(u, guards)}</p>`;
+  if (!guards.length)
+    return u.blocked ? `<p>${tr("阻挡者均已离场。")}</p>` : "";
+  return `<p>${tr("阻挡者")}　${guards.map((v) => tr(v.name) + " #" + v.id).join(listSeparator())}<br>${counterText(u, guards)}</p>`;
 }
 
 function damageRow(s: Split, id: number, n: number) {
   const unit = g.p[1].units.find((v) => v.id === id);
   const u = g.p[0].units.find((v) => v.id === s.attacker)!;
   const label = unit
-    ? unit.name + " #" + id
+    ? tr(unit.name) + " #" + id
     : u.aim === 1
-      ? "对方政权"
-      : decks[g.p[1].f].org;
+      ? tr("对方政权")
+      : tr(decks[g.p[1].f].org);
   const button = (kind: string, symbol: string) => {
     const m = available(kind, u.id).find((v) => v.b === id);
-    const op = kind === "take" ? "收回" : "分配";
-    return `<button type="button" data-slot="${kind}-${u.id}-${id}" aria-label="${label}，${op} 1 点伤害" ${m ? 'data-do="do:' + g.moves.indexOf(m) + '"' : "disabled"}>${symbol}</button>`;
+    const op = kind === "take" ? "{0}，收回 1 点伤害" : "{0}，分配 1 点伤害";
+    return `<button type="button" data-slot="${kind}-${u.id}-${id}" aria-label="${fmt(op, label)}" ${m ? 'data-do="do:' + g.moves.indexOf(m) + '"' : "disabled"}>${symbol}</button>`;
   };
   const down = unit && n >= unit.hp;
   const result = unit
@@ -158,8 +166,8 @@ function damageRow(s: Split, id: number, n: number) {
       "/" +
       unit.hp +
       "　" +
-      (down ? "将阵亡" : "余 " + (unit.hp - n) + " 防御")
-    : (u.aim === 1 ? "统治力" : "影响力") + " −" + n;
+      (down ? tr("将阵亡") : fmt("余 {0} 防御", unit.hp - n))
+    : tr(u.aim === 1 ? "统治力" : "影响力") + " −" + n;
   return `<div class="damage-row${unit ? "" : " direct"}${down ? " lethal" : ""}">
     ${unit ? art(unit.name) : badge("铁蹄")}
     <span><b>${label}</b><small>${result}</small></span>
@@ -169,12 +177,12 @@ function damageRow(s: Split, id: number, n: number) {
 function damageGroup(s: Split) {
   const u = g.p[0].units.find((v) => v.id === s.attacker)!;
   const result =
-    s.counter >= u.hp ? "将阵亡" : "余 " + (u.hp - s.counter) + " 防御";
+    s.counter >= u.hp ? tr("将阵亡") : fmt("余 {0} 防御", u.hp - s.counter);
   const through = s.trample ? damageRow(s, 0, s.direct) : "";
   return `<section class="split">
     <div class="split-head">${art(u.name)}
-      <span><b>${u.name} #${u.id}　${u.atk}/${u.hp}</b><small>受到 ${s.counter} 点反击，${result}</small></span>
-      <strong class="${s.remaining ? "waiting" : ""}" aria-live="polite">${s.remaining ? "待分 " + s.remaining + " 点" : "已分 " + u.atk + " 点"}</strong>
+      <span><b>${tr(u.name)} #${u.id}　${u.atk}/${u.hp}</b><small>${fmt("受到 {0} 点反击，{1}", s.counter, result)}</small></span>
+      <strong class="${s.remaining ? "waiting" : ""}" aria-live="polite">${s.remaining ? fmt("待分 {0} 点", s.remaining) : fmt("已分 {0} 点", u.atk)}</strong>
     </div>
     ${s.guards.map(([id, n]) => damageRow(s, id, n)).join("")}
     ${through}
@@ -190,11 +198,11 @@ function damagePanel() {
   const focus = (document.activeElement as HTMLElement)?.dataset.slot;
   modal(
     "分配战斗伤害",
-    `<p class="split-intro">用 − 收回点数，再用 + 分配。所有守军同时反击。${trample ? "铁蹄须给每支守军分够致命伤害，才能打到原目标。" : ""}</p>
+    `<p class="split-intro">${tr("用 − 收回点数，再用 + 分配。所有守军同时反击。")}${trample ? tr("铁蹄须给每支守军分够致命伤害，才能打到原目标。") : ""}</p>
     ${g.splits.map(damageGroup).join("")}
     <div class="split-footer">
       ${command(suggested)}
-      ${submit ? command(submit, submit.label, "primary") : btn("", "请分完伤害", "primary", true)}
+      ${submit ? command(submit, undefined, "primary") : btn("", "请分完伤害", "primary", true)}
     </div>`,
   );
   dialog.classList.add("damage-panel");

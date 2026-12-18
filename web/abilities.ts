@@ -25,7 +25,7 @@ function editRules(c: Card) {
     keywordRow(c.keywords, true) +
     (passive ? " · " + ruleIcons(passive, true) : "") +
     (a
-      ? `<span class="edit-action">${icon("shine")}${a.name} ${cost(a.fee || "")} · ${ruleIcons(a.text, true)}</span>`
+      ? `<span class="edit-action">${icon("shine")}${tr(a.name)} ${cost(a.fee || "")} · ${ruleIcons(a.text, true)}</span>`
       : "") +
     (alt
       ? `<span class="edit-action">${badge(modeName(alt.kind), true)} ${cost(alt.fee)}${alt.kind === "prepare" ? "" : " · " + ruleIcons(alt.text, true)}</span>`
@@ -36,11 +36,11 @@ function handPrice(c: Card, k: number) {
   if (c.land) return cityColors(c);
   const fee = g.p[0].fees[k];
   if (c.alternative && !g.p[0].payments[k] && available("prepare", k).length) {
-    return `<span class="reduced">筹备 ${cost(c.alternative.fee)}</span>`;
+    return `<span class="reduced">${tr("筹备")} ${cost(c.alternative.fee)}</span>`;
   }
   return fee === c.cost
     ? cost(fee)
-    : `<span class="reduced" title="原价 ${c.cost}">↓${cost(fee)}</span>`;
+    : `<span class="reduced" title="${tr("原价")} ${feeText(c.cost)}">↓${cost(fee)}</span>`;
 }
 function compactRule(c: Card, k: number) {
   const org = organization(c.name);
@@ -48,11 +48,11 @@ function compactRule(c: Card, k: number) {
   const a = c.ability,
     alt = c.alternative;
   if (a)
-    return `<span class="hand-action">${icon("shine")}${a.name} ${cost(a.fee || "")}</span>${ruleIcons(a.text, true)}`;
+    return `<span class="hand-action">${icon("shine")}${tr(a.name)} ${cost(a.fee || "")}</span>${ruleIcons(a.text, true)}`;
   if (alt) {
     const canOnlyPrepare =
       !g.p[0].payments[k] && available("prepare", k).length;
-    const label = canOnlyPrepare ? "即出" : badge(modeName(alt.kind), true);
+    const label = canOnlyPrepare ? tr("即出") : badge(modeName(alt.kind), true);
     return `<span class="hand-action">${label} ${cost(canOnlyPrepare ? c.cost : alt.fee)}</span>${ruleIcons(c.rule, true)}`;
   }
   if (c.keywords.length) return keywordRow(c.keywords, true);
@@ -61,7 +61,7 @@ function compactRule(c: Card, k: number) {
 function discount(n: string, k: number) {
   const c = cards.get(n);
   if (!c || c.land || c.cost === g.p[0].fees[k]) return "";
-  return `<p class="discount">原价 ${cost(c.cost)}　当前 ${cost(g.p[0].fees[k])}</p>`;
+  return `<p class="discount">${tr("原价")} ${cost(c.cost)}　${tr("当前")} ${cost(g.p[0].fees[k])}</p>`;
 }
 function castPanel(k: number, moves: Move[]) {
   const p = g.p[0],
@@ -72,13 +72,13 @@ function castPanel(k: number, moves: Move[]) {
     .map((kind) => {
       const m = moves.find((row) => row.k === kind);
       const fee = kind === "play" ? p.fees[k] : alt.fee;
-      const label = modeName(kind) + " " + cost(fee);
+      const label = tr(modeName(kind)) + " " + cost(fee);
       const why =
         kind === "prepare" && p.preparing
-          ? "正筹备《" + p.preparing.name + "》"
+          ? fmt("正筹备《{0}》", tr(p.preparing.name))
           : "可用资源不足或颜色不符";
       return `<div class="cast-option">${m ? command(m, label, "primary") : btn("", label, "", true)}
-      <small>${m ? paymentList(castPayment(m)!) : why}</small></div>`;
+      <small>${m ? paymentList(castPayment(m)!) : tr(why)}</small></div>`;
     })
     .join("");
   const blocked =
@@ -88,7 +88,7 @@ function castPanel(k: number, moves: Move[]) {
     n,
     inspect(
       n,
-      `<b>${category(n)}　${shown(n)}</b>${cardRules(n)}${resources(0, true)}`,
+      `<b>${tr(category(n))}　${shown(n)}</b>${cardRules(n)}${resources(0, true)}`,
       blocked
         ? `<p class="ability-why">${unavailableReason(k)}</p>`
         : `<div class="cast-options">${options}</div>`,
@@ -100,7 +100,7 @@ function projectChip(side: number) {
   if (!q) return "";
   return btn(
     "project:" + side,
-    "筹备 · " + q.name + "　" + q.turns,
+    tr("筹备") + " · " + tr(q.name) + "　" + q.turns,
     "project",
     false,
     q.name,
@@ -108,13 +108,20 @@ function projectChip(side: number) {
 }
 function projectPanel(side: number) {
   const q = g.p[side].preparing!;
-  const when = q.turns === 1 ? "下个" : "接下来第二个";
+  const when =
+    q.turns === 1
+      ? side
+        ? "对方下个"
+        : "我方下个"
+      : side
+        ? "对方接下来第二个"
+        : "我方接下来第二个";
   modal(
     q.name,
     inspect(
       q.name,
-      `<b>筹备中 · 还需 ${q.turns} 回合</b>
-    <p>在${side ? "对方" : "我方"}${when}回合开始时自动完成，无须再付费用。</p>${cardRules(q.name)}`,
+      `<b>${fmt("筹备中 · 还需 {0} 回合", q.turns)}</b>
+    <p>${fmt("在{0}回合开始时自动完成，无须再付费用。", tr(when))}</p>${cardRules(q.name)}`,
     ),
   );
 }
@@ -132,23 +139,27 @@ function skillReady(u: Unit) {
 }
 function skillBadge(u: Unit) {
   const a = cards.get(u.name)!.ability!;
-  return `<span class="skill-id">#${u.id}</span><span class="skill-badge">${icon("shine")}${a.name}</span>`;
+  return `<span class="skill-id">#${u.id}</span><span class="skill-badge">${icon("shine")}${tr(a.name)}</span>`;
 }
 function paymentSummary(p: Payment) {
   return [
-    p.lands.length ? p.lands.length + " 地" : "",
-    p.gold ? p.gold + " 财富" : "",
+    p.lands.length
+      ? p.lands.length === 1
+        ? tr("1 地")
+        : fmt("{0} 地", p.lands.length)
+      : "",
+    p.gold ? fmt("{0} 财富", p.gold) : "",
   ]
     .filter(Boolean)
     .join(" + ");
 }
 function forecast(m: Move) {
-  return read<string>(engine.preview(g.moves.indexOf(m)));
+  return eventText(read<string>(engine.preview(g.moves.indexOf(m))));
 }
 function countyRule(index: number) {
   const city = cards.get(g.p[0].lands[index][0])!;
   const a = city.ability!;
-  return `<b>${city.name} · ${a.name}</b>　${ruleIcons(a.detail ?? a.text)}`;
+  return `<b>${tr(city.name)} · ${tr(a.name)}</b>　${ruleIcons(cityRuleText(a))}`;
 }
 function countyOptions(moves: Move[]) {
   const first = moves[0];
@@ -158,9 +169,9 @@ function countyOptions(moves: Move[]) {
     .map((m) => {
       const [city] = g.p[0].lands[m.city!];
       return `<label><input type="radio" name="county" value="${m.city}" ${m === first ? "checked" : ""}>
-      <span>${art(city)}<b>${city}</b></span></label>`;
+      <span>${art(city)}<b>${tr(city)}</b></span></label>`;
     });
-  return `<fieldset><legend>选择自治城市</legend>
+  return `<fieldset><legend>${tr("选择自治城市")}</legend>
     <div class="county-picks">${labels.join("")}</div>
     <div class="county-rule" aria-live="polite">${countyRule(first.city)}</div></fieldset>`;
 }
@@ -168,7 +179,7 @@ function activationPanel(u: Unit) {
   const a = cards.get(u.name)?.ability;
   if (!a) return "";
   if (u.reason)
-    return `<p class="ability-why">${icon("lock")}${a.name} · ${u.reason}</p>`;
+    return `<p class="ability-why">${icon("lock")}${tr(a.name)} · ${eventText(u.reason)}</p>`;
   const moves = paidMoves(u.id);
   if (!moves.length) return "";
   const first = moves[0];
@@ -178,18 +189,18 @@ function activationPanel(u: Unit) {
   if (targeting) {
     const ids = new Set(moves.flatMap((m) => m.targets!));
     options =
-      `<fieldset><legend>选择 ${targeting} 个压制目标</legend><div class="target-picks">` +
+      `<fieldset><legend>${fmt("选择 {0} 个压制目标", targeting)}</legend><div class="target-picks">` +
       g.p[1].units
         .filter((v) => ids.has(v.id))
         .map(
           (v) =>
-            `<label><input type="checkbox" name="guard" value="${v.id}"><span>${art(v.name)}#${v.id} ${v.name}　${v.atk}/${v.hp}</span></label>`,
+            `<label><input type="checkbox" name="guard" value="${v.id}"><span>${art(v.name)}#${v.id} ${tr(v.name)}　${v.atk}/${v.hp}</span></label>`,
         )
         .join("") +
       "</div></fieldset>";
   } else if (prices.length > 1) {
     options +=
-      `<fieldset><legend>选择支付方式</legend><div class="pay-picks">` +
+      `<fieldset><legend>${tr("选择支付方式")}</legend><div class="pay-picks">` +
       prices
         .map(
           (m, i) =>
@@ -200,8 +211,8 @@ function activationPanel(u: Unit) {
   }
   const pay = first.payment!;
   const cta = targeting
-    ? btn("", "还需选 " + targeting + " 个目标", "primary", true)
-    : command(first, "发动 · " + a.name, "primary");
+    ? btn("", fmt("还需选 {0} 个目标", targeting), "primary", true)
+    : command(first, tr("发动") + " · " + tr(a.name), "primary");
   const guidance =
     first.city !== undefined &&
     g.p[0].sitesUsed === 1 &&
@@ -210,11 +221,11 @@ function activationPanel(u: Unit) {
       : "可继续对战，不影响普通存档。";
   const tip =
     lesson !== null && archive.lessons[lesson] === u.name
-      ? `<div class="lesson-note">领袖演练 · ${guidance}</div>`
+      ? `<div class="lesson-note">${tr("领袖演练")} · ${tr(guidance)}</div>`
       : "";
   return `<section class="activation" data-unit="${u.id}">${tip}${options}
-    ${targeting ? "" : `<div class="forecast"><small>本次效果</small><span aria-live="polite">${ruleIcons(forecast(first))}</span></div>`}
-    <div class="confirm-order"><div><small>${targeting || prices.length === 1 ? paymentSummary(pay) : "将使用"}</small>
+    ${targeting ? "" : `<div class="forecast"><small>${tr("本次效果")}</small><span aria-live="polite">${ruleIcons(forecast(first))}</span></div>`}
+    <div class="confirm-order"><div><small>${targeting || prices.length === 1 ? paymentSummary(pay) : tr("将使用")}</small>
       <strong aria-live="polite">${paymentList(pay)}</strong></div>${cta}</div>
     </section>`;
 }
@@ -239,7 +250,7 @@ function updateActivation(event: Event) {
     for (const el of choices) el.disabled = !el.checked && ids.length === limit;
     chosen = moves.find((m) => m.targets!.every((v) => ids.includes(v)));
     if (!chosen)
-      button.textContent = "还需选 " + (limit - ids.length) + " 个目标";
+      button.textContent = fmt("还需选 {0} 个目标", limit - ids.length);
   } else {
     const payment = panel.querySelector<HTMLInputElement>(
       'input[name="payment"]:checked',
@@ -261,7 +272,8 @@ function updateActivation(event: Event) {
     panel.querySelector(".confirm-order strong")!.textContent = paymentList(
       chosen.payment!,
     );
-    button.textContent = "发动 · " + cards.get(u.name)!.ability!.name;
+    button.textContent =
+      tr("发动") + " · " + tr(cards.get(u.name)!.ability!.name);
   }
 }
 

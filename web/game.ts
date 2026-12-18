@@ -1,3 +1,4 @@
+/// <reference path="./i18n.js" />
 /// <reference path="./combat.ts" />
 /// <reference path="./influence.ts" />
 /// <reference path="./keywords.ts" />
@@ -9,6 +10,7 @@
 /// <reference path="./strategy.ts" />
 /// <reference path="./abilities.ts" />
 /// <reference path="./legacy.ts" />
+declare const TRANSLATIONS: string;
 declare const WASM: string;
 type Engine = {
   memory: WebAssembly.Memory;
@@ -162,7 +164,7 @@ const engine = new WebAssembly.Instance(
 ).exports as unknown as Engine;
 const decoder = new TextDecoder();
 function read<T>(ptr: number): T {
-  if (!ptr) throw Error("无效的牌组或行动");
+  if (!ptr) throw Error(tr("无效的牌组或行动"));
   return JSON.parse(
     decoder.decode(new Uint8Array(engine.memory.buffer, ptr, engine.length())),
   );
@@ -308,17 +310,24 @@ const icon = (k: string) =>
 // A cost requires every seal. One city supplies exactly one of its colours.
 function seal(s: string) {
   return /[0-9]/.test(s)
-    ? `<i title="${s} 点通用费用">${s}</i>`
-    : `<i class="${s}" title="${s}色资源">${s}</i>`;
+    ? `<i title="${fmt("{0} 点通用费用", s)}">${s}</i>`
+    : `<i class="${s}" title="${fmt("{0}色资源", tr(s))}">${tr(s)}</i>`;
 }
 function cost(symbols: string) {
   return symbols
     ? `<span class="cost">${[...symbols].map(seal).join("")}</span>`
     : "";
 }
+function colorText(symbols: string) {
+  const or = language === 1 ? " or " : tr("或");
+  return [...symbols].map((s) => tr(s)).join(or);
+}
+function feeText(symbols: string) {
+  return [...symbols].map((s) => tr(s)).join(language === 1 ? " " : "");
+}
 function cityColors(c: Card, full = false) {
-  const label = c.name + "每次产 1 点" + [...c.cost].join("或") + "色资源";
-  const joiner = full ? '<span class="or">或</span>' : "";
+  const label = fmt("{0}每次产 1 点{1}色资源", tr(c.name), colorText(c.cost));
+  const joiner = full ? `<span class="or">${tr("或")}</span>` : "";
   return `<span class="cost ${full ? "choices" : "source"}" role="img" aria-label="${label}" title="${label}">${[...c.cost].map(seal).join(joiner)}</span>`;
 }
 function cardPrice(n: string) {
@@ -452,24 +461,34 @@ function art(n: string, extra = "") {
 function description(n: string) {
   const c = cards.get(n);
   const f = decks.findIndex((d) => d.name === n);
-  if (f >= 0) return "主动 · " + skills[f] + " · " + skillText[f];
+  if (f >= 0)
+    return tr("主动") + " · " + tr(skills[f]) + " · " + tr(skillText[f]);
   const text = c?.land ? groundText(c) : c?.rule || effects[n] || "";
   const a = c?.ability,
     alt = c?.alternative;
   return (
     [
-      ...(c?.keywords ?? []),
-      ...(organization(n)?.powers.map((s) => s.name + " " + s.text) ?? []),
-      text,
-      ...(a ? ["主动", a.name, a.fee, a.detail ?? a.text, a.limit] : []),
-      ...(alt ? [modeName(alt.kind), alt.fee, alt.text] : []),
+      ...(c?.keywords ?? []).map(tr),
+      ...(organization(n)?.powers.map((s) => tr(s.name) + " " + tr(s.text)) ??
+        []),
+      tr(text),
+      ...(a
+        ? [
+            tr("主动"),
+            tr(a.name),
+            feeText(a.fee ?? ""),
+            cityRuleText(a),
+            tr(a.limit ?? ""),
+          ]
+        : []),
+      ...(alt ? [tr(modeName(alt.kind)), feeText(alt.fee), tr(alt.text)] : []),
     ]
       .filter(Boolean)
-      .join(" ") || "单位"
+      .join(" ") || tr("单位")
   );
 }
 function activeRule(name: string, text: string, limit = "", fee = "") {
-  return `<p class="active-rule"><b>${icon("shine")}主动 · ${name}${cost(fee)}</b>${ruleIcons(text)}${limit ? `<small>${limit}</small>` : ""}</p>`;
+  return `<p class="active-rule"><b>${icon("shine")}${tr("主动")} · ${tr(name)}${cost(fee)}</b>${ruleIcons(text)}${limit ? `<small>${tr(limit)}</small>` : ""}</p>`;
 }
 function cardRules(n: string, unit?: Unit, legendArmy = false) {
   const c = cards.get(n);
@@ -478,18 +497,27 @@ function cardRules(n: string, unit?: Unit, legendArmy = false) {
   if (c?.land) return production(c) + citySkill(c);
   const org = organization(n);
   if (org)
-    return `<p>${ruleIcons(effects[n])}</p>${printedPowers(org)}<small>每个己方回合限一次 · 影响力归零时解散</small>`;
+    return `<p>${ruleIcons(effects[n])}</p>${printedPowers(org)}<small>${tr("每个己方回合限一次 · 影响力归零时解散")}</small>`;
   const rule =
-      legendArmy && c ? c.rule.replace(/^军队。?/, "") : c?.rule || effects[n],
+      legendArmy && c
+        ? tr(c.rule).replace(/^(?:军队。?|軍隊。?|Army\.?\s*)/, "")
+        : c?.rule || effects[n],
     a = c?.ability,
     alt = c?.alternative;
   return (
     keywordRow(unit?.keywords ?? c?.keywords ?? [], false, unit) +
       (rule ? `<p>${ruleIcons(rule)}</p>` : "") +
-      (a ? activeRule(a.name, a.text + "。", a.limit, a.fee) : "") +
+      (a
+        ? activeRule(
+            a.name,
+            language ? tr(a.text) : a.text + "。",
+            a.limit,
+            a.fee,
+          )
+        : "") +
       (alt
-        ? `<p class="active-rule alternate"><b>${badge(modeName(alt.kind))} ${cost(alt.fee)}</b>${alt.kind === "prepare" ? "" : ruleIcons(alt.text) + "。"}</p>`
-        : "") || "<p>单位</p>"
+        ? `<p class="active-rule alternate"><b>${badge(modeName(alt.kind))} ${cost(alt.fee)}</b>${alt.kind === "prepare" ? "" : ruleIcons(alt.text) + (language ? "" : "。")}</p>`
+        : "") || `<p>${tr("单位")}</p>`
   );
 }
 function category(n: string) {
@@ -565,7 +593,7 @@ function store(key: string, value: unknown) {
   }
 }
 function toast(s: string) {
-  $("toast").textContent = s;
+  $("toast").textContent = tr(s);
   clearTimeout(messageTimer);
   messageTimer = window.setTimeout(() => ($("toast").textContent = ""), 2800);
 }
@@ -578,13 +606,13 @@ const btn = (id: string, text: string, cls = "", disabled = false, card = "") =>
   (card ? 'data-print="' + card + '" ' : "") +
   (disabled ? "disabled" : "") +
   ">" +
-  text +
+  tr(text) +
   "</button>";
 function modal(title: string, body: string, wide = false) {
   dialog.className = wide ? "wide" : "";
   dialog.innerHTML =
     '<div class="top"><h2 id="modalTitle">' +
-    title +
+    tr(title) +
     "</h2>" +
     btn("close", "关闭", "ghost") +
     "</div>" +
@@ -592,15 +620,24 @@ function modal(title: string, body: string, wide = false) {
   if (!dialog.open) dialog.showModal();
 }
 function header() {
-  const audioTitle = sounds.enabled ? "关闭音效" : "开启音效";
+  $("home").innerHTML = tr("民国风云") + "<span>" + tr("逐鹿") + "</span>";
+  $("home").setAttribute("aria-label", tr("民国风云，返回主菜单"));
+  const audioTitle = tr(sounds.enabled ? "关闭音效" : "开启音效");
+  const item = (
+    id: string,
+    symbol: Parameters<typeof icon>[0],
+    key: string,
+  ) => {
+    const label = tr(key);
+    return `<button type="button" data-do="${id}" aria-label="${label}" title="${label}">${icon(symbol)}<span>${label}</span></button>`;
+  };
   $("nav").innerHTML =
     `<button data-do="sound" aria-label="${audioTitle}" title="${audioTitle}">${icon(sounds.enabled ? "sound" : "muted")}</button>` +
     (menu
-      ? btn("album", icon("cards") + "图鉴") +
-        btn("exercises", icon("flag") + "战斗演练")
-      : btn("log", icon("history") + "战报")) +
-    btn("help", icon("book") + "规则") +
-    (menu ? "" : btn("lobby", icon("menu") + "主菜单"));
+      ? item("album", "cards", "图鉴") + item("exercises", "flag", "战斗演练")
+      : item("log", "history", "战报")) +
+    item("help", "book", "规则") +
+    (menu ? "" : item("lobby", "menu", "主菜单"));
 }
 function deckFor(f: number) {
   const d = decks[f];
@@ -649,7 +686,11 @@ function lobby() {
   dialog.close();
   header();
   app.innerHTML =
-    '<section class="lobby"><div class="eyebrow">人机对战</div><h1>选择你的派系</h1><div class="factions">' +
+    '<section class="lobby"><div class="eyebrow">' +
+    tr("人机对战") +
+    "</div><h1>" +
+    tr("选择你的派系") +
+    '</h1><div class="factions">' +
     decks
       .map(
         (d, f) =>
@@ -662,36 +703,38 @@ function lobby() {
           '<span class="tick">' +
           icon("check") +
           '</span><span class="info"><span class="style">' +
-          (loadout(f)?.name ?? archetypes[f]) +
+          tr(loadout(f)?.name ?? archetypes[f]) +
           '</span><span class="title">' +
-          d.name +
+          '<span class="faction-name">' +
+          tr(d.name) +
+          "</span>" +
           cost(colors(f)) +
           '</span><span class="desc">' +
-          (loadout(f)?.summary ?? bios[f]) +
+          tr(loadout(f)?.summary ?? bios[f]) +
           "</span></span></button>",
       )
       .join("") +
     '</div><div id="factionInfo" aria-live="polite">' +
     factionInfo() +
     '</div><div class="actions">' +
-    btn("edit", icon("cards") + "编辑牌组") +
-    '<label>对手 <select aria-label="选择电脑对手" id="foe">' +
+    btn("edit", icon("cards") + tr("编辑牌组")) +
+    `<label>${tr("对手")} <select aria-label="${tr("选择电脑对手")}" id="foe">` +
     [{ id: -1, name: "随机对手" }, ...opponents]
       .map(
         ({ id, name }) =>
-          `<option value="${id}" ${foe === id ? "selected" : ""}>${name}</option>`,
+          `<option value="${id}" ${foe === id ? "selected" : ""}>${eventText(name)}</option>`,
       )
       .join("") +
     "</select></label>" +
-    btn("start", "开始对局 " + icon("arrow"), "primary") +
+    btn("start", tr("开始对局") + " " + icon("arrow"), "primary") +
     '</div><div class="sub">' +
     (saved
       ? btn(
           "resume",
-          icon("history") + "继续上局 · " + decks[saved.f].name,
+          icon("history") + tr("继续上局") + " · " + tr(decks[saved.f].name),
           "ghost",
         )
-      : "40 张牌　·　20 点统治力　·　归零即败") +
+      : tr("40 张牌　·　20 点统治力　·　归零即败")) +
     "</div></section>";
   $("foe").onchange = (e) => {
     foe = Number((e.target as HTMLSelectElement).value);
@@ -708,7 +751,7 @@ function shortages(d: Faction) {
   });
   const missing = [...needed].filter((v) => !supplied.has(v));
   return missing.length
-    ? "地牌缺少 " + cost(missing.join("")) + "，须靠财富补足。"
+    ? fmt("地牌缺少 {0}，须靠财富补足。", cost(missing.join("")))
     : "";
 }
 const filters = [
@@ -726,15 +769,7 @@ const filters = [
 let filter = 0,
   buildTerm = "";
 function matchesFilter(c: Card, i: number) {
-  if (buildTerm)
-    return [
-      c.name,
-      c.affiliation,
-      portraits[c.name]?.title ?? "",
-      c.cost,
-      searchableRules(c.name),
-      landmarks[c.name] ?? "",
-    ].some((s) => s.includes(buildTerm));
+  if (buildTerm) return matchesCard(c.name, buildTerm);
   if (filter === 0) return editing[i] > 0;
   if (filter === 1) return !c.land;
   if (filters[filter] === "传奇") return category(c.name) === "传奇";
@@ -750,9 +785,9 @@ function editor() {
     n = editing.reduce((a, b) => a + b, 0);
   const pos = dialog.open ? dialog.scrollTop : 0;
   modal(
-    d.name + "　" + n + " / 40",
-    "<p>每座城市限 1 张。传奇最多 3 位，每人限 1 张。点牌名查看能力和背景。<br>" +
-      skills[selected] +
+    tr(d.name) + "　" + n + " / 40",
+    `<p>${tr("每座城市限 1 张。传奇最多 3 位，每人限 1 张。点牌名查看能力和背景。")}<br>` +
+      tr(skills[selected]) +
       " · " +
       ruleIcons(skillText[selected]) +
       '</p><div class="filters">' +
@@ -765,20 +800,21 @@ function editor() {
           ),
         )
         .join("") +
-      '<input type="search" id="buildSearch" placeholder="搜牌名、称号、地标、技能" aria-label="在本派牌池搜索牌名、称号、地标或技能" autocomplete="off"></div>' +
+      `<input type="search" id="buildSearch" placeholder="${tr("搜牌名、称号、地标、技能")}" aria-label="${tr("在本派牌池搜索牌名、称号、地标或技能")}" autocomplete="off"></div>` +
       '<div class="editor" id="buildCards"></div>' +
       '<div class="editorBottom"><small>' +
-      "城市 " +
-      d.cards.reduce((sum, c, i) => sum + (c.land ? editing[i] : 0), 0) +
-      " 座　传奇 " +
-      legends +
-      " / 3　" +
+      fmt(
+        "城市 {0} 座　传奇 {1} / 3",
+        d.cards.reduce((sum, c, i) => sum + (c.land ? editing[i] : 0), 0),
+        legends,
+      ) +
+      "　" +
       shortages(d) +
       '</small><div class="actions">' +
       (d.variants.length
-        ? `<select id="template" aria-label="套用预组"><option value="" selected disabled>套用预组</option>
-        <option value="${selected}">${archetypes[selected]}</option>
-        ${d.variants.map((v) => `<option value="${v.id}">${v.name}</option>`).join("")}</select>`
+        ? `<select id="template" aria-label="${tr("套用预组")}"><option value="" selected disabled>${tr("套用预组")}</option>
+        <option value="${selected}">${tr(archetypes[selected])}</option>
+        ${d.variants.map((v) => `<option value="${v.id}">${tr(v.name)}</option>`).join("")}</select>`
         : btn("defaults", "恢复预组")) +
       btn(
         "saveDeck",
@@ -813,17 +849,17 @@ function editor() {
             ? ""
             : '<div class="edit"><button type="button" class="read-card" data-do="album:' +
               c.name +
-              '" title="查看卡牌与背景">' +
+              `" title="${tr("查看卡牌与背景")}">` +
               art(c.name) +
               "<b>" +
-              c.name +
+              tr(c.name) +
               " " +
               cardSymbols(c) +
               "<small>" +
-              category(c.name) +
-              (c.affiliation ? " · " + c.affiliation : "") +
+              tr(category(c.name)) +
+              (c.affiliation ? " · " + eventText(c.affiliation) : "") +
               (c.atk ? " " + c.atk + "/" + c.hp : "") +
-              (c.land && c.cost.length > 1 ? " · 横置登场" : "") +
+              (c.land && c.cost.length > 1 ? " · " + tr("横置登场") : "") +
               editRules(c) +
               "</small></b></button>" +
               btn("less:" + i, "−", "", editing[i] === 0) +
@@ -838,7 +874,7 @@ function editor() {
               ) +
               "</div>",
         )
-        .join("") || "<p>本派牌池中没有匹配的牌。</p>";
+        .join("") || `<p>${tr("本派牌池中没有匹配的牌。")}</p>`;
   };
   input.oninput = () => {
     buildTerm = input.value.trim();
@@ -850,17 +886,58 @@ function editor() {
 }
 const wealthTip =
   "1 枚财富能支付任意颜色的 1 点费用，也能支付 1 点通用费用。发动领袖技能时可以选择花多少财富。剩余财富会留到下一回合。";
-const wealthRules = `<p>${wealthTip}</p>
-   <p>例如《撤军》需要 ${cost("1蓝")}。若只有一座产 ${cost("红")} 的城市和 1 枚财富，城市支付 ${cost("1")}，财富补上 ${cost("蓝")}。</p>
-   <h3>什么时候会花掉</h3>
-   <p>出牌时系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。</p>
-   <p>己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合靠花费财富最多增加 2 点。组织技能的 ＋1 另计。对方回合花费财富不会增加影响力。</p>
-   <p>发动领袖技能时可自由选择财富用量。例如孙文的「号召革命」要 ${cost("2红")}，能用三座城市（至少一座产红）、两座城市和一枚财富，也可以只花三枚财富。</p>
-   <h3>怎样获得</h3>
-   <p>横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。</p>
-   <p>有些技能的效果取决于如何支付。宋子文的「中央银行」全用城市支付能积攒 3 枚财富，花费至少 1 枚财富则改为抽牌。</p>`;
+function wealthRules() {
+  return (
+    "<p>" +
+    tr(wealthTip) +
+    "</p>" +
+    "<p>" +
+    fmt(
+      "例如《撤军》需要 {0}。若只有一座产 {1} 的城市和 1 枚财富，城市支付 {2}，财富补上 {3}。",
+      cost("1蓝"),
+      cost("红"),
+      cost("1"),
+      cost("蓝"),
+    ) +
+    "</p>" +
+    "<h3>" +
+    tr("什么时候会花掉") +
+    "</h3>" +
+    "<p>" +
+    tr(
+      "出牌时系统先用对应颜色的地牌，缺色时用财富补足。通用费用通常先用地牌。《上海总商会》在场时，通用费用优先用财富支付。",
+    ) +
+    "</p>" +
+    "<p>" +
+    tr(
+      "己方回合里，每花 1 枚财富，场上的《上海总商会》就增加 1 点影响力，每回合靠花费财富最多增加 2 点。组织技能的 ＋1 另计。对方回合花费财富不会增加影响力。",
+    ) +
+    "</p>" +
+    "<p>" +
+    fmt(
+      "发动领袖技能时可自由选择财富用量。例如孙文的「号召革命」要 {0}，能用三座城市（至少一座产红）、两座城市和一枚财富，也可以只花三枚财富。",
+      cost("2红"),
+    ) +
+    "</p>" +
+    "<h3>" +
+    tr("怎样获得") +
+    "</h3>" +
+    "<p>" +
+    tr(
+      "横置《上海商人》筹款、打出《筑路工程师》或发动江浙商帮的「拆借」都能获得财富。上海的「外滩押汇」能用 1 点统治力换 2 枚财富。陈济棠在场时，每次发动城市能力还会多得 1 枚。",
+    ) +
+    "</p>" +
+    "<p>" +
+    tr(
+      "有些技能的效果取决于如何支付。宋子文的「中央银行」全用城市支付能积攒 3 枚财富，花费至少 1 枚财富则改为抽牌。",
+    ) +
+    "</p>"
+  );
+}
 
 function help() {
+  const license =
+    '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
   modal(
     "对战规则",
     btn(
@@ -873,23 +950,145 @@ function help() {
       "",
       reducedMotion.matches,
     ) +
-      `<h3>如何取胜</h3><p>双方各有 20 点统治力。让对方统治力降到 0 即获胜。牌库抽空后，每次需要抽牌却无牌可抽时，依次失去 1、2、3… 点统治力。</p>
-      <h3>组织与影响力</h3><p>组织以 1 点影响力登场，可被进攻。每个组织在己方两个主阶段共用一次发动机会，登场回合也能用。点组织，选择技能，再确认发动。加点技能积蓄影响力，消耗技能以影响力支付，无需横置城市或花费财富。</p><p>每个己方回合，按牌面条件自然增长至多 2 点。＋1 技能单独计算。首次到 2 点有奖励，达到 4 点开启常驻效果，跌破 4 点失效。8 点是上限。影响力降到 0 时组织解散，技能仍会结算。再次打出同名牌视为新组织。可以先试主菜单的「组织演练」。</p>
-      <h3>出牌与资源</h3>
-      <div class="resource-key">${[..."白蓝黑红绿"].map((c) => `<span>${cost(c)} ${c}</span>`).join("")}</div>
-      <p>每个彩色符号代表 1 点对应颜色的资源。数字可用任意颜色支付。出牌费用 ${cost("1蓝")} 共需 2 点，其中至少 1 点是 ${cost("蓝")}。</p>
-      <p>开局可换任意张一次。每回合可放一张地，每副牌同一座城市限 1 张。单色地可立即使用，多色地通常横置登场。多色地的符号表示可选颜色，如广州可产 ${cityColors(cards.get("广州")!, true)}，每次只能选一种，产 1 点。</p>
-      <p>系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。</p>` +
+      "<h3>" +
+      tr("如何取胜") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "双方各有 20 点统治力。让对方统治力降到 0 即获胜。牌库抽空后，每次需要抽牌却无牌可抽时，依次失去 1、2、3… 点统治力。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("组织与影响力") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "组织以 1 点影响力登场，可被进攻。每个组织在己方两个主阶段共用一次发动机会，登场回合也能用。点组织，选择技能，再确认发动。加点技能积蓄影响力，消耗技能以影响力支付，无需横置城市或花费财富。",
+      ) +
+      "</p>" +
+      "<p>" +
+      tr(
+        "每个己方回合，按牌面条件自然增长至多 2 点。＋1 技能单独计算。首次到 2 点有奖励，达到 4 点开启常驻效果，跌破 4 点失效。8 点是上限。影响力降到 0 时组织解散，技能仍会结算。再次打出同名牌视为新组织。可以先试主菜单的「组织演练」。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("出牌与资源") +
+      "</h3>" +
+      `<div class="resource-key">${[..."白蓝黑红绿"].map((c) => `<span>${cost(c)} ${tr(c)}</span>`).join("")}</div>` +
+      "<p>" +
+      fmt(
+        "每个彩色符号代表 1 点对应颜色的资源。数字可用任意颜色支付。出牌费用 {0} 共需 2 点，其中至少 1 点是 {1}。",
+        cost("1蓝"),
+        cost("蓝"),
+      ) +
+      "</p>" +
+      "<p>" +
+      fmt(
+        "开局可换任意张一次。每回合可放一张地，每副牌同一座城市限 1 张。单色地可立即使用，多色地通常横置登场。多色地的符号表示可选颜色，如广州可产 {0}，每次只能选一种，产 1 点。",
+        cityColors(cards.get("广州")!, true),
+      ) +
+      "</p>" +
+      "<p>" +
+      tr(
+        "系统自动横置地牌付费。同色城市中，优先横置本局已经发动过能力的城市。每局有一次派系行动。",
+      ) +
+      "</p>" +
       keywordGuide() +
-      "<h3>发展路线</h3><p>每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。</p>" +
-      `<h3>领袖演练</h3><p>选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。</p><h3>主动技能</h3><p>${icon("shine")} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。</p><p>在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。</p><h3>动员、筹备与增援</h3><p>动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。</p><h3>城市能力</h3><p>64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。通常每回合可发动一座，每座整局一次。陈炯明在场时可发动两座不同的城市。用「民选县长」选定的城市盖有「自治」印，能力每个己方回合可用一次，陈炯明离场后仍保留。打勾表示次数已用，重置后仍可产色。已横置的地要重置后才能发动能力。</p>` +
-      "<h3>卡牌图鉴</h3><p>点按卡牌查看规则与背景。传奇人物的竖签写有别称或代表性职衔。可按牌名、称号、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。</p>" +
-      btn("album", icon("cards") + "打开图鉴") +
-      "<h3>财富怎么用</h3>" +
-      wealthRules +
-      "<h3>进攻与阻挡</h3><p>亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。</p><h3>即时回应与分配伤害</h3><p>完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。</p><p>回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。</p><h3>美术来源</h3><p>卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。" +
+      "<h3>" +
+      tr("发展路线") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "每派有三条路线。部署第三座城市时可选定一条，立即得到定策收益。也可关闭稍后选择。路线双方可见，本局不能更换。拥有五座城市后，每个己方回合可施行一次路线行动。点派系名下方的路线查看进度和条件。要求跳过进攻时，点「部署进攻」，不指定攻击者，再点「跳过进攻」。派系行动仍可另外使用一次。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("领袖演练") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "选好派系后，点「领袖演练」直接接手一局该派的中盘。领袖已在场，城市和财富可用。演练使用预组，不覆盖普通对局的存档。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("主动技能") +
+      "</h3>" +
+      "<p>" +
+      fmt(
+        "{0} 标出的技能由你选择发动。点按场上的单位、城市或派系行动即可查看条件和目标。",
+        icon("shine"),
+      ) +
+      "</p>" +
+      "<p>" +
+      tr(
+        "在己方主阶段点亮起的领袖，选择横置几座城市、消耗几枚财富，确认后发动。领袖刚登场也能用，同名付费技能每个己方回合一次，战前和战后共用次数。要横置自身的单位须等到下个己方回合。召来的部队可以阻挡，除非有迅捷，否则不能立刻进攻。衍生单位被《撤军》移回时直接消失。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("动员、筹备与增援") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "动员会根据场面降低费用，手牌显示实付费用。筹备时先付较少资源，第二个己方回合开始时自动完成，不再扣费。每人同时只能筹备一张。增援可以多付资源，额外获得牌面上的效果。费用均为总价。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("城市能力") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "64 座城市各有一项专属能力。在己方主阶段，点带星光的城市，横置并发动能力。通常每回合可发动一座，每座整局一次。陈炯明在场时可发动两座不同的城市。用「民选县长」选定的城市盖有「自治」印，能力每个己方回合可用一次，陈炯明离场后仍保留。打勾表示次数已用，重置后仍可产色。已横置的地要重置后才能发动能力。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("卡牌图鉴") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "点按卡牌查看规则与背景。传奇人物的竖签写有别称或代表性职衔。可按牌名、称号、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。",
+      ) +
+      "</p>" +
+      btn("album", icon("cards") + tr("打开图鉴")) +
+      "<h3>" +
+      tr("财富怎么用") +
+      "</h3>" +
+      wealthRules() +
+      "<h3>" +
+      tr("进攻与阻挡") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("即时回应与分配伤害") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。",
+      ) +
+      "</p>" +
+      "<p>" +
+      tr(
+        "回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。",
+      ) +
+      "</p>" +
+      "<h3>" +
+      tr("美术来源") +
+      "</h3>" +
+      "<p>" +
+      tr(
+        "卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。",
+      ) +
       portraitCredits() +
-      '</p><p>徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 许可使用，插画参考原照重新绘制。</p>',
+      "</p>" +
+      "<p>" +
+      fmt(
+        "徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 {0} 许可使用，插画参考原照重新绘制。",
+        license,
+      ) +
+      "</p>",
   );
 }
 function start(resume: boolean) {
@@ -1029,7 +1228,7 @@ function attackHint(p: Player) {
     return "已形成合攻，力量已计入加成。";
   return "两支军队进攻同一目标可合攻。";
 }
-function command(m: Move, label = m.label, cls = "") {
+function command(m: Move, label = eventText(m.label), cls = "") {
   return btn("do:" + g.moves.indexOf(m), label, cls);
 }
 function shown(n: string) {
@@ -1039,9 +1238,9 @@ function shown(n: string) {
 function resources(side: number, detailed = false) {
   const p = g.p[side];
   const free = p.lands.filter((l) => !l[1]);
-  const balance = icon("coin") + "财富 " + p.gold;
+  const balance = icon("coin") + tr("财富") + " " + p.gold;
   return (
-    '<span class="meta"><span title="可用地牌 / 地牌总数">地 ' +
+    `<span class="meta"><span title="${tr("可用地牌 / 地牌总数")}">${tr("地")} ` +
     free.length +
     "/" +
     p.lands.length +
@@ -1051,7 +1250,7 @@ function resources(side: number, detailed = false) {
       : "") +
     (detailed
       ? '<span class="wealth">' + balance + "</span>"
-      : `<button type="button" class="wealth" data-do="wealth:${side}" title="${wealthTip}" aria-label="${side ? "对方" : "我方"}财富 ${p.gold} 枚，查看用途">${balance}</button>`) +
+      : `<button type="button" class="wealth" data-do="wealth:${side}" title="${tr(wealthTip)}" aria-label="${fmt(side ? "对方财富 {0} 枚，查看用途" : "我方财富 {0} 枚，查看用途", p.gold)}">${balance}</button>`) +
     "</span>"
   );
 }
@@ -1062,7 +1261,7 @@ function wealthPanel(side: number) {
       ? p.hand.flatMap((name, i) => {
           const amount = p.payments[i]?.gold;
           return amount && available("play", i).length
-            ? [`《${name}》需用 ${amount} 枚财富`]
+            ? [fmt("《{0}》需用 {1} 枚财富", tr(name), amount)]
             : [];
         })
       : [];
@@ -1073,32 +1272,34 @@ function wealthPanel(side: number) {
         max = moves.at(-1)?.payment?.gold;
       if (max)
         examples.push(
-          u.name +
+          tr(u.name) +
             " · " +
-            cards.get(u.name)!.ability!.name +
-            (min === max ? "需用 " + max : "可用 " + min + " 至 " + max) +
-            " 枚财富",
+            tr(cards.get(u.name)!.ability!.name) +
+            " · " +
+            (min === max
+              ? fmt("需用 {0} 枚财富", max)
+              : fmt("可用 {0} 至 {1} 枚财富", min ?? 0, max)),
         );
     }
     for (const m of [...available("prepare"), ...available("reinforce")]) {
       if (m.payment?.gold)
         examples.push(
-          modeName(m.k) +
-            "《" +
-            p.hand[m.a] +
-            "》需用 " +
-            m.payment.gold +
-            " 枚财富",
+          fmt(
+            "{0}《{1}》需用 {2} 枚财富",
+            tr(modeName(m.k)),
+            tr(p.hand[m.a]),
+            m.payment.gold,
+          ),
         );
     }
   }
   modal(
-    (side ? "对方" : "我方") + "财富 · " + p.gold + " 枚",
+    fmt(side ? "对方财富 · {0} 枚" : "我方财富 · {0} 枚", p.gold),
     (examples.length
-      ? '<div class="wealth-preview"><b>当前可以使用财富的行动</b><br>' +
+      ? `<div class="wealth-preview"><b>${tr("当前可以使用财富的行动")}</b><br>` +
         [...new Set(examples)].join("<br>") +
         "</div>"
-      : "") + wealthRules,
+      : "") + wealthRules(),
   );
 }
 function info(i: number) {
@@ -1110,26 +1311,30 @@ function info(i: number) {
     '"><div class="leader">' +
     portrait(p.f, "avatar") +
     '<div class="banner"><h3><small>' +
-    (i ? "电脑" : "我方") +
+    tr(i ? "电脑" : "我方") +
     "</small>" +
-    d.name +
+    "<span>" +
+    tr(d.name) +
+    "</span>" +
     "</h3>" +
     strategyButton(i) +
-    '</div><strong class="life" title="统治力">' +
+    `</div><strong class="life" title="${tr("统治力")}">` +
     icon("shield") +
-    "<span><small>统治力</small>" +
+    `<span><small>${tr("统治力")}</small>` +
     p.life +
     "</span></strong></div>" +
     landRow(p, i) +
     '<div class="chips">' +
     projectChip(i) +
-    (p.pending ? '<span class="armed">' + p.pending + "待触发</span>" : "") +
+    (p.pending
+      ? '<span class="armed">' + fmt("{0}待触发", tr(p.pending)) + "</span>"
+      : "") +
     orgChip(i) +
     [...new Set(p.assets)]
       .map((n) =>
         btn(
           "asset:" + n,
-          n + " ×" + p.assets.filter((x) => x === n).length,
+          tr(n) + " ×" + p.assets.filter((x) => x === n).length,
           "",
           false,
           n,
@@ -1139,12 +1344,10 @@ function info(i: number) {
     "</div>" +
     '<div class="status">' +
     resources(i) +
-    "<small>手牌 " +
-    p.size +
-    "　牌库 " +
-    p.pile +
+    "<small>" +
+    fmt("手牌 {0}　牌库 {1}", p.size, p.pile) +
     (!p.pile
-      ? `<span class="empty-pile">再抽 −${p.fatigue + 1} 统治力</span>`
+      ? `<span class="empty-pile">${fmt("再抽 −{0} 统治力", p.fatigue + 1)}</span>`
       : "") +
     "</small></div></div>"
   );
@@ -1164,17 +1367,16 @@ function troops(i: number) {
             const movable = i === 0 && unitOrders(u.id).length > 0;
             const skill = i === 0 && skillReady(u);
             const can = skill || movable;
+            const target = tr(u.aim === 2 ? "组织" : "政权");
             const label = u.aim
-              ? (blockedBy || u.blocked ? "" : "攻") +
-                (u.aim === 2 ? "组织" : "政权") +
-                (blockedBy ? "·" + blockedBy + "挡" : u.blocked ? "·已挡" : "")
+              ? blockedBy
+                ? fmt("{0}·{1}挡", target, blockedBy)
+                : u.blocked
+                  ? fmt("{0}·已挡", target)
+                  : fmt("攻{0}", target)
               : guards
-                ? "阻挡 #" + guards.id
-                : u.tap
-                  ? "横置"
-                  : u.fresh
-                    ? "新兵"
-                    : "就绪";
+                ? tr("阻挡") + " #" + guards.id
+                : tr(u.tap ? "横置" : u.fresh ? "新兵" : "就绪");
             return btn(
               "unit:" + u.id,
               art(u.name, "titled") +
@@ -1182,7 +1384,9 @@ function troops(i: number) {
                 '<span class="unit-tag">' +
                 (skill ? skillBadge(u) : "#" + u.id + " " + label) +
                 '</span><span class="uname">' +
-                u.name +
+                "<span>" +
+                tr(u.name) +
+                "</span>" +
                 " <b>" +
                 u.atk +
                 "/" +
@@ -1206,7 +1410,7 @@ function troops(i: number) {
             );
           })
           .join("")
-      : "<small>暂无单位</small>") +
+      : `<small>${tr("暂无单位")}</small>`) +
     "</div>"
   );
 }
@@ -1215,9 +1419,9 @@ function cardBody(n: string, index: number) {
   return (
     art(n, "titled") +
     '<span class="card-title">' +
-    n +
+    tr(n) +
     '</span><span class="type">' +
-    (c?.land && c.cost.length > 1 ? "横置登场" : category(n)) +
+    tr(c?.land && c.cost.length > 1 ? "横置登场" : category(n)) +
     " " +
     (c ? handPrice(c, index) : "") +
     "<b>" +
@@ -1242,6 +1446,9 @@ function cardMoves(index: number) {
   ];
 }
 function unavailableReason(index: number) {
+  return tr(unavailableKey(index));
+}
+function unavailableKey(index: number) {
   const p = g.p[0],
     n = p.hand[index];
   if (g.winner !== 2) return "对局已结束";
@@ -1274,12 +1481,12 @@ function hand() {
             : "ready draggable";
         const note = moves.length
           ? moves[0].b
-            ? "拖至目标单位"
-            : moves[0].label
+            ? tr("拖至目标单位")
+            : eventText(moves[0].label)
           : unavailableReason(k);
-        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${n} · ${portraits[n] ? portraits[n].title + " · " : ""}${cards.get(n)?.land ? "" : "费用 " + g.p[0].fees[k] + " · "}${description(n)} · ${note}">
+        return `<button data-do="card:${k}" data-print="${n}" class="gamecard ${style}" title="${note}" aria-label="${tr(n)} · ${portraits[n] ? tr(portraits[n].title) + " · " : ""}${cards.get(n)?.land ? "" : tr("费用") + " " + feeText(g.p[0].fees[k]) + " · "}${description(n)} · ${note}">
           ${cardBody(n, k)}
-          ${exchange ? '<span class="swap">换掉</span>' : ""}
+          ${exchange ? `<span class="swap">${tr("换掉")}</span>` : ""}
           ${!moves.length ? '<span class="locked">' + icon("lock") + "</span>" : ""}
           </button>`;
       })
@@ -1289,7 +1496,8 @@ function hand() {
 }
 function bar() {
   if (g.winner !== 2) return btn("result", "查看结果", "primary");
-  if (g.actor !== 0) return '<span class="thinking">对方行动中…</span>';
+  if (g.actor !== 0)
+    return `<span class="thinking">${tr("对方行动中…")}</span>`;
   if (g.phase === "Assign") return btn("allocation", "分配伤害", "primary");
   const commands = g.moves.filter((m) =>
     ["combat", "charge", "keep", "defend", "end", "pass"].includes(m.k),
@@ -1300,7 +1508,7 @@ function bar() {
       : "";
   return (
     all +
-    commands.map((m, i) => command(m, m.label, i ? "" : "primary")).join("")
+    commands.map((m, i) => command(m, undefined, i ? "" : "primary")).join("")
   );
 }
 function board(change?: { before: State; move: Move; origin?: Point }) {
@@ -1323,25 +1531,25 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     done = g.winner !== 2,
     phase = done ? "对局结束" : phaseNames[g.phase];
   const heading = g.turn
-    ? "第 " + g.turn + " 回合　" + (g.active === 0 ? "我方" : "对方")
-    : (g.active === 0 ? "我方" : "对方") + "先手";
+    ? fmt("第 {0} 回合　{1}", g.turn, tr(g.active === 0 ? "我方" : "对方"))
+    : tr(g.active === 0 ? "我方先手" : "对方先手");
   const ready = p.units.find((u) => paidMoves(u.id).length > 0);
   const hint = done
-    ? g.why
+    ? eventText(g.why)
     : g.actor === 1
       ? "对方正在行动"
       : ready
-        ? "点" +
-          ready.name +
-          "发动「" +
-          cards.get(ready.name)!.ability!.name +
-          "」"
+        ? fmt(
+            "点{0}发动「{1}」",
+            tr(ready.name),
+            tr(cards.get(ready.name)!.ability!.name),
+          )
         : available("influence").length
-          ? `点${decks[p.f].org}，选择组织技能。`
+          ? fmt("点{0}，选择组织技能。", tr(decks[p.f].org))
           : available("route").length
             ? "可选发展路线，点派系名下方定策。"
             : available("govern").length
-              ? "可施行「" + decks[p.f].routes[p.route!].order + "」。"
+              ? fmt("可施行「{0}」。", tr(decks[p.f].routes[p.route!].order))
               : available("site").length
                 ? "点带星光的城市可发动能力。"
                 : ["Main", "Second"].includes(g.phase) && !g.moves.some(isCast)
@@ -1357,10 +1565,10 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     info(1) +
     troops(1) +
     '<div class="middle"><span>' +
-    (lesson !== null ? "演练 · " : "") +
+    (lesson !== null ? tr("演练") + " · " : "") +
     heading +
     "</span><b>" +
-    phase +
+    tr(phase) +
     '</b><span class="' +
     (g.phase === "Mulligan"
       ? "swap-hint"
@@ -1368,7 +1576,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
         ? "guard-hint"
         : "") +
     '">' +
-    hint +
+    tr(hint) +
     "</span></div>" +
     troops(0) +
     info(0) +
@@ -1391,25 +1599,25 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
     "<aside><h3>" +
     icon("flag") +
     " " +
-    skills[p.f] +
-    " <small>派系行动</small></h3><p>" +
+    tr(skills[p.f]) +
+    ` <small>${tr("派系行动")}</small></h3><p>` +
     ruleIcons(skillText[p.f]) +
     "</p>" +
     btn(
       "skill",
       p.pending
-        ? p.pending + "待触发"
+        ? fmt("{0}待触发", tr(p.pending))
         : p.skill
           ? "本局已用"
-          : "发动" + skills[p.f],
+          : fmt("发动{0}", tr(skills[p.f])),
       available("skill").length ? "" : "explain",
     ) +
     routeShortcut() +
-    '<div class="report"><h3>战报</h3>' +
+    `<div class="report"><h3>${tr("战报")}</h3>` +
     log.map((s) => "<p>" + s + "</p>").join("") +
     '</div><div class="hover-preview" aria-hidden="true" inert></div></aside></div>' +
     (g.stack.length
-      ? '<div class="pending">待结算　' +
+      ? `<div class="pending">${tr("待结算")}　` +
         [...g.stack].reverse().map(logText).join("　→　") +
         "</div>"
       : "") +
@@ -1420,7 +1628,7 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
       available("skill").length ? "" : "explain",
     ) +
     '</div><div class="last">' +
-    (log[0] || "选好起手牌后开始。") +
+    (log[0] || tr("选好起手牌后开始。")) +
     '</div><div class="row">' +
     bar() +
     "</div></div>" +
@@ -1471,7 +1679,9 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
   if (change && g.draws.length) {
     toast(
       g.draws
-        .map(([source, card]) => source + "抽到《" + card + "》")
+        .map(([source, card]) =>
+          fmt("{0}抽到《{1}》", eventText(source), tr(card)),
+        )
         .join("　"),
     );
   }
@@ -1479,25 +1689,25 @@ function board(change?: { before: State; move: Move; origin?: Point }) {
 }
 function showReport(source: string, hand: string[]) {
   const picture = (n: string) =>
-    `<button class="report-card" data-do="album:${n}" aria-label="查看《${n}》">${art(n)}</button>`;
+    `<button class="report-card" data-do="album:${n}" aria-label="${fmt("查看《{0}》", tr(n))}">${art(n)}</button>`;
   const draws = g.draws
     .map(
       ([source, name]) =>
-        `<div class="drawn">${picture(name)}<div><small>由《${logText(source)}》触发</small>
-    <b>抽到《${logText(name)}》</b></div>${cardSymbols(cards.get(name)!)}</div>`,
+        `<div class="drawn">${picture(name)}<div><small>${fmt("由《{0}》触发", logText(source))}</small>
+    <b>${fmt("抽到《{0}》", logText(name))}</b></div>${cardSymbols(cards.get(name)!)}</div>`,
     )
     .join("");
   const list = hand
     .map(
       (name) =>
-        `<li>${picture(name)}<div><div class="row"><b>${logText(name)}</b><small>${category(name)} ${shown(name)}</small>${cardPrice(name)}</div>
+        `<li>${picture(name)}<div><div class="row"><b>${logText(name)}</b><small>${tr(category(name))} ${shown(name)}</small>${cardPrice(name)}</div>
     <div class="report-rules">${cardRules(name)}</div></div></li>`,
     )
     .join("");
   modal(
-    source + " · 登场",
-    `<div class="dispatch">${draws}<h3>对方手牌 · ${hand.length} 张</h3>
-    ${hand.length ? "<ul>" + list + "</ul>" : "<p>对方没有手牌。</p>"}
+    tr(source) + " · " + tr("登场"),
+    `<div class="dispatch">${draws}<h3>${fmt("对方手牌 · {0} 张", hand.length)}</h3>
+    ${hand.length ? "<ul>" + list + "</ul>" : `<p>${tr("对方没有手牌。")}</p>`}
     <div class="actions">${btn("close", "继续对战", "primary")}</div></div>`,
   );
   dialog.scrollTop = 0;
@@ -1526,25 +1736,10 @@ function result() {
   clearTimeout(timer);
   modal(
     g.winner === 0
-      ? "胜利 · " + decks[g.p[0].f].name
-      : "落败 · " + decks[g.p[1].f].name + "获胜",
-    "<h3>" +
-      g.why +
-      "</h3><p>我方 · " +
-      routeName(g.p[0]) +
-      "　对方 · " +
-      routeName(g.p[1]) +
-      "</p><p>第 " +
-      g.turn +
-      " 回合结束。统治力 " +
-      g.p[0].life +
-      " 比 " +
-      g.p[1].life +
-      "，组织影响力 " +
-      g.p[0].org +
-      " 比 " +
-      g.p[1].org +
-      '。</p><div class="actions">' +
+      ? fmt("胜利 · {0}", tr(decks[g.p[0].f].name))
+      : fmt("落败 · {0}获胜", tr(decks[g.p[1].f].name)),
+    `<h3>${eventText(g.why)}</h3><p>${fmt("我方 · {0}　对方 · {1}", routeName(g.p[0]), routeName(g.p[1]))}</p>
+    <p>${fmt("第 {0} 回合结束。统治力 {1} 比 {2}，组织影响力 {3} 比 {4}。", g.turn, g.p[0].life, g.p[1].life, g.p[0].org, g.p[1].org)}</p><div class="actions">` +
       btn("lobby", "选择派系") +
       btn("log", "查看战报") +
       btn("again", lesson === null ? "再来一局" : "重新演练", "primary") +
@@ -1556,9 +1751,9 @@ function inspect(n: string, body: string, controls = "") {
 }
 function paymentList(plan: Payment) {
   return [
-    ...plan.lands.map((i) => g.p[0].lands[i][0]),
-    ...(plan.gold ? [plan.gold + " 枚财富"] : []),
-  ].join("、");
+    ...plan.lands.map((i) => tr(g.p[0].lands[i][0])),
+    ...(plan.gold ? [fmt("{0} 枚财富", plan.gold)] : []),
+  ].join(listSeparator());
 }
 function chooseCard(k: number) {
   const n = g.p[0].hand[k];
@@ -1577,7 +1772,7 @@ function chooseCard(k: number) {
       const side = g.p[0].units.some((u) => u.id === id) ? "我方" : "对方";
       return command(
         m,
-        id ? side + " #" + id + " " + m.label : m.label,
+        id ? tr(side) + " #" + id + " " + eventText(m.label) : undefined,
         "primary",
       );
     })
@@ -1585,15 +1780,17 @@ function chooseCard(k: number) {
   const plan = g.p[0].payments[k];
   const pay =
     actions[0]?.k === "play" && plan && !cards.get(n)?.land
-      ? "<p>出牌将使用 " + paymentList(plan) + "</p>"
+      ? `<p>${fmt("出牌将使用 {0}", paymentList(plan))}</p>`
       : "";
   modal(
-    n + (cards.get(n)?.land ? "" : "　" + cost(g.p[0].fees[k])),
+    tr(n) + (cards.get(n)?.land ? "" : "　" + cost(g.p[0].fees[k])),
     inspect(
       n,
       "<b>" +
-        category(n) +
-        (cards.get(n)?.affiliation ? " · " + cards.get(n)!.affiliation : "") +
+        tr(category(n)) +
+        (cards.get(n)?.affiliation
+          ? " · " + eventText(cards.get(n)!.affiliation)
+          : "") +
         "　" +
         shown(n) +
         "</b>" +
@@ -1602,8 +1799,8 @@ function chooseCard(k: number) {
         resources(0, true) +
         pay,
     ) +
-      (description(n).includes("财富") || (pay && plan?.gold)
-        ? "<small>" + wealthTip + "</small>"
+      (description(n).includes(tr("财富")) || (pay && plan?.gold)
+        ? "<small>" + tr(wealthTip) + "</small>"
         : "") +
       '<div class="actions">' +
       (choices || unavailableReason(k)) +
@@ -1621,15 +1818,15 @@ function unitPanel(id: number) {
       ];
   const guarding = who === 1 ? defenseOptions(u) : "";
   modal(
-    u.name + " #" + id + "　" + u.atk + "/" + u.hp,
+    tr(u.name) + " #" + id + "　" + u.atk + "/" + u.hp,
     inspect(
       u.name,
       "<b>" +
-        category(u.name) +
+        tr(category(u.name)) +
         (cards.get(u.name)?.affiliation
-          ? " · " + cards.get(u.name)!.affiliation
+          ? " · " + eventText(cards.get(u.name)!.affiliation)
           : "") +
-        (u.generated ? " · 衍生" : "") +
+        (u.generated ? " · " + tr("衍生") : "") +
         "</b>" +
         cardRules(u.name, u) +
         (guarding ? "" : combatDetails(u, g.p[1 - who])),
@@ -1640,7 +1837,7 @@ function unitPanel(id: number) {
         .map((m) =>
           command(
             m,
-            m.label + (m.k === "guard" && m.b ? " #" + m.b : ""),
+            eventText(m.label) + (m.k === "guard" && m.b ? " #" + m.b : ""),
             "primary",
           ),
         )
@@ -1741,7 +1938,7 @@ function act(action: string) {
       rosters[selected] = selected;
       dialog.close();
       lobby();
-      toast("已保存 " + decks[selected].name + " 牌组");
+      toast(fmt("已保存{0}牌组", tr(decks[selected].name)));
       break;
     case "practice":
       startLesson(k);
@@ -1753,7 +1950,7 @@ function act(action: string) {
       if (saved)
         modal(
           "开启新对局？",
-          '<p>新对局会替换当前自动存档。</p><div class="actions">' +
+          `<p>${tr("新对局会替换当前自动存档。")}</p><div class="actions">` +
             btn("resume", "继续上局") +
             btn("new", "开始新对局", "primary") +
             "</div>",
@@ -1786,7 +1983,7 @@ function act(action: string) {
         .join("");
       modal(
         "本局战报",
-        `<div class="log-entries">${entries || "<p>等待双方开局</p>"}</div>`,
+        `<div class="log-entries">${entries || `<p>${tr("等待双方开局")}</p>`}</div>`,
       );
       dialog.classList.add("log-panel");
       break;
@@ -1810,7 +2007,10 @@ function act(action: string) {
       projectPanel(k);
       break;
     case "asset":
-      modal(arg, inspect(arg, "<b>" + category(arg) + "</b>" + cardRules(arg)));
+      modal(
+        arg,
+        inspect(arg, "<b>" + tr(category(arg)) + "</b>" + cardRules(arg)),
+      );
       break;
     case "org":
       organizationPanel(k);
@@ -1820,22 +2020,22 @@ function act(action: string) {
         skills[g.p[0].f],
         "<p>" +
           ruleIcons(skillText[g.p[0].f]) +
-          "每局限用一次。</p>" +
+          ` ${tr("每局限用一次。")}</p>` +
           (skillText[g.p[0].f].includes("财富")
-            ? "<p>" + wealthTip + "</p>"
+            ? "<p>" + tr(wealthTip) + "</p>"
             : "") +
           (g.p[0].f === 3
-            ? "<p>弃牌堆中的政策 · " +
-              (g.p[0].policies.join("、") || "暂无") +
+            ? `<p>${tr("弃牌堆中的政策")} · ` +
+              (g.p[0].policies.map(tr).join(listSeparator()) || tr("暂无")) +
               "</p>"
             : "") +
           (available("skill").length
             ? ""
-            : "<p>" + skillHint(g.p[0]) + "</p>") +
+            : "<p>" + tr(skillHint(g.p[0])) + "</p>") +
           inscription(decks[g.p[0].f].name) +
           '<div class="skill-options">' +
           available("skill")
-            .map((m) => command(m, m.label, "primary"))
+            .map((m) => command(m, undefined, "primary"))
             .join("") +
           "</div>",
       );
@@ -1866,23 +2066,33 @@ const sounds = createSounds();
 const cancelDrag = bindBoardGestures();
 const album = $("album") as HTMLDialogElement;
 const openAlbum = bindAlbum();
-const logText = createLogRenderer();
+let logText = createLogRenderer();
 bindCardPreview();
 bindKeywords();
+bindLanguage(() => {
+  logText = createLogRenderer();
+  $("toast").textContent = "";
+  if (menu) lobby();
+  else {
+    header();
+    board();
+  }
+});
 lobby();
 function showLinkedPage() {
   const params = new URLSearchParams(location.hash.slice(1));
   const hero = params.get("practice");
   const lessons = lessonNames();
-  if (menu && hero && lessons.includes(hero)) {
-    startLesson(lessons.indexOf(hero));
+  const preset = hero ? lessons.findIndex((name) => sameLabel(hero, name)) : -1;
+  if (menu && preset >= 0) {
+    startLesson(preset);
     return;
   }
   const deck = params.get("deck");
   if (menu && deck) {
-    const variant = (v: Variant) => v.slug === deck || v.name === deck;
+    const variant = (v: Variant) => v.slug === deck || sameLabel(deck, v.name);
     const f = decks.findIndex(
-      (d) => d.name === deck || d.variants.some(variant),
+      (d) => sameLabel(deck, d.name) || d.variants.some(variant),
     );
     if (f >= 0) {
       selected = f;
@@ -1892,7 +2102,7 @@ function showLinkedPage() {
     }
   }
   const name = params.get("album");
-  if (name !== null) openAlbum(name);
+  if (name !== null) openAlbum(localAlbumTarget(name));
 }
 window.addEventListener("hashchange", showLinkedPage);
 showLinkedPage();

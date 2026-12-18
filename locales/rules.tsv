@@ -1,0 +1,313 @@
+# 城市能力
+有政策或学生，己方组织影响力 +1	With a policy or Student, your organization gains 1 Influence.	政策か学生があれば、自組織の影響力＋1。
+重置一个己方已横置单位	Untap one of your tapped units.	タップ状態の味方1体をアンタップする。
+生成一名 1/1 学员。若有保定军校，其影响力 +1	Create a 1/1 Cadet. Your Paoting Military Academy gains 1 Influence.	1/1の士官候補生を1体生成。保定軍官学校があれば影響力＋1。
+至少有 4 座城市，生成 1 支 2/2 警卫	With 4+ cities, create a 2/2 Guard.	都市が4つ以上なら、2/2の衛兵を1体生成。
+第一主阶段，失去 1 统治力（须留 1 点），生成一支 1/1 临时迅捷民兵	First main phase. Lose 1 Authority (keep at least 1) to create a Temporary 1/1 Volunteer with Haste.	第1メイン。統治力を1以上残して1失い、速攻を持つ一時的な1/1の民兵を1体生成。
+第一主阶段，一支未横置的新军队获得迅捷	First main phase. Give a new untapped army Haste.	第1メイン。アンタップ状態の新しい軍隊1体に速攻を与える。
+跳过进攻后，恢复 1 统治力并生成一支 1/1 民团	After skipping your attack, restore 1 Authority and create a 1/1 Militia.	攻撃しなかった場合、統治力を1回復し、1/1の民団を1体生成。
+有政策，抽 1 张牌	With a policy, draw a card.	政策があれば1枚引く。
+单位少于对方，生成 1 支 2/2 警卫	If outnumbered, create a 2/2 Guard.	味方が敵より少なければ、2/2の衛兵を1体生成。
+恢复 2 统治力	Restore 2 Authority.	統治力を2回復。
+第一主阶段，一支可进攻军队本回合力量 +1 并获得铁蹄	First main phase. Give an army able to attack +1 power and Trample this turn.	第1メイン。攻撃可能な軍隊1体にターン終了時までパワー＋1とトランプルを与える。
+有多色地，获得 1 枚财富并生成一名 1/1 工兵	With a multicolor city, gain 1 Wealth and create a 1/1 Sapper.	多色の都市があれば、財力を1得て1/1の工兵を1体生成。
+第一主阶段，有军队，横置一个未横置的敌方单位	First main phase. With an army, tap an untapped enemy unit.	第1メイン。軍隊があれば、アンタップ状態の敵1体をタップする。
+第一主阶段，单位少于对方，横置一个未横置的敌方单位	First main phase. If outnumbered, tap an untapped enemy unit.	第1メイン。味方が敵より少なければ、アンタップ状態の敵1体をタップする。
+本回合已进攻，重置一个己方已横置单位	If you attacked this turn, untap a tapped friendly unit.	このターンに攻撃していれば、タップ状態の味方1体をアンタップする。
+有军队，生成 1 支 1/1 民兵	With an army, create a 1/1 Volunteer.	軍隊があれば、1/1の民兵を1体生成。
+第一主阶段，有多色地，一支可进攻军队本回合力量 +2	First main phase. With a multicolor city, give an army able to attack +2 power this turn.	第1メイン。多色の都市があれば、攻撃可能な軍隊1体にターン終了時までパワー＋2。
+有军队，生成 1 名 1/1 学员	With an army, create a 1/1 Cadet.	軍隊があれば、1/1の士官候補生を1体生成。
+己方影响力低于对方，对方组织影响力 −1	If you have less Influence, the enemy organization loses 1 Influence.	自分の影響力の方が低ければ、敵組織の影響力−1。
+有设施，生成 1 支 3/3 新编旅	With a facility, create a 3/3 New Brigade.	施設があれば、3/3の新編旅団を1体生成。
+失去 1 统治力（须留 1 点），获得 2 枚财富	Lose 1 Authority (keep at least 1) to gain 2 Wealth.	統治力を1以上残して1失い、財力を2得る。
+弃 1 张手牌，获得 1 枚财富并抽 1 张牌	Discard a card to gain 1 Wealth and draw a card.	手札を1枚捨て、財力を1得て1枚引く。
+第一主阶段，有至少 2 枚财富，横置一个未横置的敌方单位	First main phase. With 2+ Wealth, tap an untapped enemy unit.	第1メイン。財力が2以上なら、アンタップ状態の敵1体をタップする。
+至少有 4 座城市，抽 1 张牌	With 4+ cities, draw a card.	都市が4つ以上なら1枚引く。
+有多色地，获得 2 枚财富	With a multicolor city, gain 2 Wealth.	多色の都市があれば、財力を2得る。
+手牌不超过 2 张，抽 1 张牌	With 2 or fewer cards in hand, draw a card.	手札が2枚以下なら1枚引く。
+有传奇人物，对方组织影响力 −1	With a legend, the enemy organization loses 1 Influence.	伝説の人物がいれば、敵組織の影響力−1。
+有传奇人物，获得 2 枚财富	With a legend, gain 2 Wealth.	伝説の人物がいれば、財力を2得る。
+有政策或学生，抽 1 张牌	With a policy or Student, draw a card.	政策か学生があれば1枚引く。
+生成 1 名 1/1 学生	Create a 1/1 Student.	1/1の学生を1体生成。
+获得 1 枚财富	Gain 1 Wealth.	財力を1得る。
+横置 1 个可行动的己方单位，获得 1 枚财富并抽 1 张牌	Tap a ready friendly unit to gain 1 Wealth and draw a card.	行動可能な味方1体をタップし、財力を1得て1枚引く。
+影响力至少 2 点，获得 2 枚财富	With 2+ Influence, gain 2 Wealth.	影響力が2以上なら、財力を2得る。
+横置 1 个可行动的己方单位，获得 2 枚财富	Tap a ready friendly unit to gain 2 Wealth.	行動可能な味方1体をタップし、財力を2得る。
+有至少 2 枚财富，抽 1 张牌	With 2+ Wealth, draw a card.	財力が2以上なら1枚引く。
+生成 1 名 1/1 工兵	Create a 1/1 Sapper.	1/1の工兵を1体生成。
+统治力不超过 12，恢复 4 统治力	With 12 or less Authority, restore 4 Authority.	統治力が12以下なら、統治力を4回復。
+本回合已进攻，获得 2 枚财富	If you attacked this turn, gain 2 Wealth.	このターンに攻撃していれば、財力を2得る。
+从弃牌堆取回最近一张政策	Return the last policy in your discard pile to hand.	捨て札から直近の政策1枚を手札に戻す。
+统治力不超过 12，恢复 1 统治力并生成一支 1/1 民团	With 12 or less Authority, restore 1 and create a 1/1 Militia.	統治力が12以下なら、統治力を1回復し、1/1の民団を1体生成。
+有衍生单位，获得 2 枚财富	With a token, gain 2 Wealth.	トークンがあれば財力を2得る。
+生成 1 支 1/1 民团	Create a 1/1 Militia.	1/1の民団を1体生成。
+有传奇人物，恢复 4 统治力	With a legend, restore 4 Authority.	伝説の人物がいれば、統治力を4回復。
+跳过进攻后，获得 2 枚财富	After skipping your attack, gain 2 Wealth.	攻撃しなかった場合、財力を2得る。
+弃 1 张手牌，获得 3 枚财富	Discard a card to gain 3 Wealth.	手札を1枚捨て、財力を3得る。
+失去 2 统治力（须留 1 点），获得 3 枚财富	Lose 2 Authority (keep at least 1) to gain 3 Wealth.	統治力を1以上残して2失い、財力を3得る。
+单位少于对方，获得 2 枚财富	If outnumbered, gain 2 Wealth.	味方が敵より少なければ、財力を2得る。
+跳过进攻后，恢复 3 统治力	After skipping your attack, restore 3 Authority.	攻撃しなかった場合、統治力を3回復。
+第一主阶段，单位少于对方，一支可进攻军队本回合力量 +3	First main phase. If outnumbered, give an army able to attack +3 power this turn.	第1メイン。味方が敵より少なければ、攻撃可能な軍隊1体にターン終了時までパワー＋3。
+本回合已进攻，对方组织影响力 −1	If you attacked this turn, the enemy organization loses 1 Influence.	このターンに攻撃していれば、敵組織の影響力−1。
+有设施，获得 2 枚财富	With a facility, gain 2 Wealth.	施設があれば、財力を2得る。
+至少有 3 座城市，获得 1 枚财富并生成一名 1/1 工兵	With 3+ cities, gain 1 Wealth and create a 1/1 Sapper.	都市が3つ以上なら、財力を1得て1/1の工兵を1体生成。
+有政策，获得 1 枚财富并抽 1 张牌	With a policy, gain 1 Wealth and draw a card.	政策があれば、財力を1得て1枚引く。
+第一主阶段，有军队，生成一支 1/1 临时迅捷民兵	First main phase. With an army, create a Temporary 1/1 Volunteer with Haste.	第1メイン。軍隊があれば、速攻を持つ一時的な1/1の民兵を1体生成。
+本回合已打出政策，己方组织影响力 +1，恢复 1 统治力	If you played a policy this turn, your organization gains 1 Influence and you restore 1 Authority.	このターンに政策を出していれば、自組織の影響力＋1、統治力を1回復。
+第一主阶段，有衍生单位，所有可进攻的己方衍生单位本回合力量 +1	First main phase. With a token, all friendly tokens able to attack get +1 power this turn.	第1メイン。トークンがあれば、攻撃可能な味方トークンすべてにターン終了時までパワー＋1。
+花费 1 枚财富，生成 1 支 2/2 警卫	Spend 1 Wealth to create a 2/2 Guard.	財力を1支払い、2/2の衛兵を1体生成。
+第一主阶段，有设施，一支未横置的新军队获得迅捷，本回合获得铁蹄	First main phase. With a facility, give a new untapped army Haste and Trample this turn.	第1メイン。施設があれば、アンタップ状態の新しい軍隊1体に速攻とターン終了時までトランプルを与える。
+第一主阶段，至少有 4 座城市，一支未横置的新军队获得迅捷，本回合获得铁蹄	First main phase. With 4+ cities, give a new untapped army Haste and Trample this turn.	第1メイン。都市が4つ以上なら、アンタップ状態の新しい軍隊1体に速攻とターン終了時までトランプルを与える。
+有衍生单位，生成 2 支 1/1 民团	With a token, create two 1/1 Militia.	トークンがあれば、1/1の民団を2体生成。
+有至少 2 枚财富，获得 1 枚财富并抽 1 张牌	With 2+ Wealth, gain 1 Wealth and draw a card.	財力が2以上なら、財力を1得て1枚引く。
+跳过进攻后，对方组织影响力 −1	After skipping your attack, the enemy organization loses 1 Influence.	攻撃しなかった場合、敵組織の影響力−1。
+花费 1 枚财富，抽 2 张牌	Spend 1 Wealth to draw 2 cards.	財力を1支払い、2枚引く。
+本回合已结算事件，生成 2 名 1/1 学生	If you resolved an event this turn, create two 1/1 Students.	このターンにイベントを解決していれば、1/1の学生を2体生成。
+# 人物和单位的主动技能
+横置本单位，横置两个未横置的敌方单位	Tap this unit to tap two untapped enemy units.	このユニットをタップし、アンタップ状態の敵2体をタップする。
+己方主阶段，横置此单位，获得 1 枚财富	During your main phase, tap this unit to gain 1 Wealth.	自分のメインにこのユニットをタップし、財力を1得る。
+生成一支 2/2 警戒北洋步兵	Create a 2/2 Peiyang Infantry with Vigilance.	警戒を持つ2/2の北洋歩兵を1体生成。
+生成一支 2/2 警卫。若本回合用过城市能力，再生成一名 1/1 工兵	Create a 2/2 Guard. If you used a city ability this turn, also create a 1/1 Sapper.	2/2の衛兵を1体生成。このターンに都市能力を使っていれば、さらに1/1の工兵を1体生成。
+消耗己方组织 1 点影响力，生成两支 2/2 警卫	Spend 1 Influence from your organization to create two 2/2 Guards.	自組織の影響力を1支払い、2/2の衛兵を2体生成。
+生成一名 1/1 工兵。若有设施，再生成一名工兵并抽 1 张牌	Create a 1/1 Sapper. If you have a facility, create another and draw a card.	1/1の工兵を1体生成。施設があれば、さらに工兵を1体生成し1枚引く。
+重置一座未自治的己方城市，使其永久自治。该城的能力每回合可发动一次	Untap one of your cities without home rule and grant it permanent home rule. You may use its ability once each turn.	自治していない自分の都市1つをアンタップし、永続的に自治を与える。その都市の能力は毎ターン1回使える。
+生成一支 1/1 民团。若本次支付了财富，改为生成一支 2/4 护商队	Create a 1/1 Militia. If you spent Wealth on this ability, create a 2/4 Merchant Guard instead.	1/1の民団を1体生成。支払いに財力を使った場合は、代わりに2/4の商団護衛隊を1体生成。
+生成一支 1/1 迅捷民兵。若己方已部署武汉，改为生成两支	Create a 1/1 Volunteer with Haste, or two if you control Wuhan.	速攻を持つ1/1の民兵を1体生成。武漢があれば2体生成。
+须本回合进攻过。重置所有己方军队，令对方组织影响力 −2	Only if you attacked this turn. Untap all your armies. The enemy organization loses 2 Influence.	このターンに攻撃した場合のみ。味方の軍隊をすべてアンタップし、敵組織の影響力−2。
+全用城市支付时，获得 3 枚财富。若本次支付了财富，改为抽 1 张牌	If paid entirely with cities, gain 3 Wealth. If you spent Wealth, draw a card instead.	都市だけで支払えば財力を3得る。財力を使った場合は代わりに1枚引く。
+生成一支 2/2 临时迅捷革命军。己方革命军与第七军本回合力量 +1 并获得铁蹄	Create a Temporary 2/2 Revolutionary Army with Haste. Your Revolutionary Armies and Seventh Armies get +1 power and Trample this turn.	速攻を持つ一時的な2/2の革命軍を1体生成。ターン終了時まで味方の革命軍と第7軍にパワー＋1とトランプルを与える。
+生成一支 2/2 警卫。若己方溥仪在场，所有己方警卫本回合力量 +2 并获得迅捷	Create a 2/2 Guard. If you control Henry Pu Yi, your Guards get +2 power and Haste this turn.	2/2の衛兵を1体生成。味方に溥儀がいれば、ターン終了時まで味方の衛兵すべてにパワー＋2と速攻を与える。
+生成一名 1/1 工兵。若己方已部署太原或有兵工厂，改为生成一支 3/3 野战炮队	Create a 1/1 Sapper, or a 3/3 Field Artillery instead if you control Taiyuan or an Arsenal.	1/1の工兵を1体生成。太原か兵器工廠があれば、代わりに3/3の野戦砲隊を1体生成。
+生成一支 2/2 警卫。若己方已部署至少五座城市，改为生成两支	Create a 2/2 Guard, or two if you have at least five cities.	2/2の衛兵を1体生成。都市が5つ以上なら2体生成。
+生成一支 2/2 革命军，享受政策与革命党支部的加成	Create a 2/2 Revolutionary Army. It benefits from policies and the Revolutionary Branch.	2/2の革命軍を1体生成。政策と革命党支部の強化を受ける。
+生成两支 1/1 临时迅捷民兵	Create two Temporary 1/1 Volunteers with Haste.	速攻を持つ一時的な1/1の民兵を2体生成。
+每个己方主阶段限一次，牺牲另一支己方军队，重置一支存活的己方军队并令其本回合获得铁蹄	Once in each of your main phases, sacrifice another friendly army. Untap a surviving friendly army and give it Trample this turn.	自分の各メインに1回、他の味方軍隊1体を生け贄にする。残った味方軍隊1体をアンタップし、ターン終了時までトランプルを与える。
+收回己方最近登场的一张政策，令对方组织影响力 −1。若对方没有组织，改为收回该政策并抽 1 张牌	Return your latest policy to hand. The enemy organization loses 1 Influence. If there is no enemy organization, draw a card instead of reducing Influence.	自分が最後に出した政策を手札に戻し、敵組織の影響力−1。敵組織がなければ政策を戻して1枚引く。
+生成一支 2/2 警卫。有政策时改为一支 3/3 参战军	Create a 2/2 Guard, or a 3/3 War Participation Army if you have a policy.	2/2の衛兵を1体生成。政策があれば代わりに3/3の参戦軍を1体生成。
+失去 2 统治力，生成一支 3/3 新编旅。统治力须超过 2	Lose 2 Authority to create a 3/3 New Brigade. Requires more than 2 Authority.	統治力を2失い、3/3の新編旅団を1体生成。統治力が3以上必要。
+生成一支 2/2 奉军步兵。有兵工厂时改为一支 3/3 新编旅	Create a 2/2 Fengtien Infantry, or a 3/3 New Brigade if you have an Arsenal.	2/2の奉天軍歩兵を1体生成。兵器工廠があれば代わりに3/3の新編旅団を1体生成。
+己方力量至少为 3 的军队本回合获得铁蹄	Your armies with 3 or more power gain Trample this turn.	ターン終了時までパワー3以上の味方軍隊にトランプルを与える。
+生成一支 2/2 护国军。若对方影响力更高，它获得迅捷	Create a 2/2 National Protector. It gains Haste if your opponent has more Influence.	2/2の護国軍を1体生成。相手の影響力の方が高ければ速攻を与える。
+横置本单位，横置一个未横置的敌方单位	Tap this unit to tap an untapped enemy unit.	このユニットをタップし、アンタップ状態の敵1体をタップする。
+生成一名 2/2 筑路工程师，获得其登场的 1 枚财富。若己方已部署昆明，再抽 1 张牌	Create a 2/2 Road Engineer and gain 1 Wealth as it enters. If you control Kunming, also draw a card.	2/2の道路技師を1体生成し、登場時に財力を1得る。昆明があればさらに1枚引く。
+生成两支 1/1 民团	Create two 1/1 Militia.	1/1の民団を2体生成。
+横置本单位，生成一支 1/1 民团	Tap this unit to create a 1/1 Militia.	このユニットをタップし、1/1の民団を1体生成。
+从牌库顶起找第一张政策加入手牌，生成一支 2/2 警卫	Put the first policy from the top of your deck into your hand and create a 2/2 Guard.	山札の上から最初の政策を手札に加え、2/2の衛兵を1体生成。
+生成一名 1/1 学生，从牌库顶起找第一张事件加入手牌	Create a 1/1 Student and put the first event from the top of your deck into your hand.	1/1の学生を1体生成し、山札の上から最初のイベントを手札に加える。
+生成一支 2/3 迅捷第四军。己方有李济深或张发奎时，其力量 +1	Create a 2/3 Fourth Army with Haste. It gets +1 power while you control Li Chi-shen or Chang Fa-k’uei.	速攻を持つ2/3の第4軍を1体生成。味方に李済深か張発奎がいればパワー＋1。
+己方军队本回合力量 +1。若己方有第四军或李济深，这些军队再获得铁蹄	Your armies get +1 power this turn. If you control the Fourth Army or Li Chi-shen, they also gain Trample.	ターン終了時まで味方の軍隊すべてにパワー＋1。味方に第4軍か李済深がいれば、さらにトランプルを与える。
+生成一名 1/1 学员。若己方有广西大学、李宗仁或白崇禧，改为两名	Create a 1/1 Cadet, or two if you control Kwangsi University, Li Tsung-jen or Pai Ch’ung-hsi.	1/1の士官候補生を1体生成。広西大学、李宗仁、白崇禧のいずれかがあれば2体生成。
+# 卡牌效果
+军队。两支或更多军队同攻一个目标时，其中一支本次进攻获得警戒。	Army. When two or more armies attack the same target, one of them gains Vigilance for that attack.	軍隊。軍隊2体以上が同じ対象を攻撃すると、そのうち1体がその攻撃中に警戒を得る。
+军队。登场时若有组织，其影响力 +2，否则获得 2 枚财富。	Army. On entry, your organization gains 2 Influence. If you have none, gain 2 Wealth.	軍隊。登場時、自組織の影響力＋2。組織がなければ財力を2得る。
+军队。登场获得 1 枚财富。每次己方发动城市能力后，再获得 1 枚财富。	Army. Gain 1 Wealth on entry and 1 more each time you activate a city ability.	軍隊。登場時に財力を1得る。自分が都市能力を使うたび、さらに財力を1得る。
+军队。登场时双方组织各失去 2 点影响力，生成一支 2/2 警卫。	Army. On entry, each organization loses 2 Influence. Create a 2/2 Guard.	軍隊。登場時、双方の組織の影響力−2。2/2の衛兵を1体生成。
+登场生成一名 1/1 工兵。每当己方建造一座设施，抽 1 张牌。	On entry, create a 1/1 Sapper. Draw a card whenever you build a facility.	登場時、1/1の工兵を1体生成。施設を建てるたびに1枚引く。
+军队。登场生成两名 1/1 学员。与另一支军队同攻一个目标时获得铁蹄。	Army. On entry, create two 1/1 Cadets. Gains Trample when attacking the same target as another army.	軍隊。登場時、1/1の士官候補生を2体生成。他の軍隊と同じ対象を攻撃するとトランプルを得る。
+生成两名 1/1 迅捷学员。己方军队本回合力量 +1。	Create two 1/1 Cadets with Haste. Your armies get +1 power this turn.	速攻を持つ1/1の士官候補生を2体生成。ターン終了時まで味方の軍隊すべてにパワー＋1。
+军队。联省自治 · 每回合可发动两座城市的能力。保境安民 · 若本回合发动了两座且未进攻，结束时抽 1 张牌。	Army. Federalism · You may activate two different cities each turn. Keep the Peace · If you used two and did not attack, draw a card at end of turn.	軍隊。連省自治 · 毎ターン異なる都市2つの能力を使える。保境安民 · 2つ使い、攻撃しなければターン終了時に1枚引く。
+偃武修文 · 己方回合结束时，若本回合未进攻，恢复 2 点统治力并获得 1 枚财富。	Civil Rule · At the end of your turn, if you did not attack, restore 2 Authority and gain 1 Wealth.	偃武修文 · 自分のターン終了時、攻撃していなければ統治力を2回復し、財力を1得る。
+首义都督 · 登场时从牌库找出《武汉》加入手牌。	Governor of the Uprising · On entry, find Wuhan in your deck and put it into your hand.	首義都督 · 登場時、山札から武漢を探して手札に加える。
+军队。调防 · 己方军队进攻组织时获得警戒。	Army. Redeploy · Your armies gain Vigilance when attacking an organization.	軍隊。転進 · 味方の軍隊が組織を攻撃すると警戒を得る。
+军队	Army	軍隊
+登场获得 1 枚财富。	Gain 1 Wealth on entry.	登場時に財力を1得る。
+军队。登场时从牌库找出《溥仪》加入手牌。	Army. On entry, find Henry Pu Yi in your deck and put him into your hand.	軍隊。登場時、山札から溥儀を探して手札に加える。
+清室优待 · 己方回合开始时，若已有警卫，获得 2 枚财富。否则生成一支 2/2 警卫。	Imperial Privileges · At the start of your turn, gain 2 Wealth if you have a Guard. Otherwise, create a 2/2 Guard.	清室優待 · 自分のターン開始時、衛兵がいれば財力を2得る。いなければ2/2の衛兵を1体生成。
+情报网 · 登场查看对方手牌。对方每回合首张事件结算后，己方获得 1 枚财富。	Intelligence Network · On entry, inspect the enemy hand. Gain 1 Wealth after the opponent’s first event resolves each turn.	諜報網 · 登場時に相手の手札を見る。毎ターン、相手の最初のイベント解決後に財力を1得る。
+军队。迂回 · 登场时横置敌方力量最高的一个未横置单位。己方有李宗仁时改为两个。力量相同则先选较早登场者。	Army. Outflank · On entry, tap the strongest untapped enemy unit, or two if you control Li Tsung-jen. Ties go to the earlier arrival.	軍隊。迂回 · 登場時、アンタップ状態の敵のうちパワー最大の1体をタップ。李宗仁が味方なら2体。同値なら先に出た方を優先。
+军队。联庄 · 每次己方发动城市能力后，生成一支 1/1 民团。若发动的是济南，改为两支。	Army. Village League · Each time you activate a city ability, create a 1/1 Militia, or two if the city is Tsinan.	軍隊。連荘 · 自分が都市能力を使うたびに1/1の民団を1体生成。済南なら2体生成。
+登场生成两名 1/1 工兵并获得 2 枚财富。己方回合首次花费财富时抽 1 张牌。	On entry, create two 1/1 Sappers and gain 2 Wealth. Draw a card the first time you spend Wealth on your turn.	登場時に1/1の工兵を2体生成し、財力を2得る。自分のターンに初めて財力を使ったとき1枚引く。
+登场获得 2 枚财富。每次进攻时抽 1 张牌。	Gain 2 Wealth on entry. Draw a card each time this unit attacks.	登場時に財力を2得る。このユニットが攻撃するたびに1枚引く。
+政策登场时，组织影响力 +1。侨援 · 在场且本局打出过《侨界联络》时获得 2 枚财富，每局一次。阵亡时若能支付 2 点费用，自动付费回手。	Your policies give your organization 1 Influence on entry. Overseas Aid · Once per game, gain 2 Wealth if Sun is in play and you have played Overseas Ties. On defeat, automatically pay 2 if able to return him to hand.	政策が出るたび自組織の影響力＋1。華僑支援 · 孫文が場にいて華僑との連携を使用済みなら、1ゲームに1回財力を2得る。戦死時に2支払える場合は自動で支払い、手札に戻る。
+军队。登场生成两支 1/1 迅捷民兵。遗志 · 阵亡时再生成一支 1/1 民兵。	Army. On entry, create two 1/1 Volunteers with Haste. Legacy · Create another 1/1 Volunteer.	軍隊。登場時、速攻を持つ1/1の民兵を2体生成。遺志 · さらに1/1の民兵を1体生成。
+每回合己方首张政策结算后，抽 1 张牌，再弃 1 张牌。	After your first policy resolves each turn, draw a card, then discard a card.	毎ターン自分の最初の政策を解決した後、1枚引き、手札を1枚捨てる。
+每回合己方打出的首张政策少付 1 点通用费用。	Your first policy each turn costs 1 less generic resource.	毎ターン、自分の最初の政策の不特定コストを1減らす。
+动员 · 每支己方革命军减 1 费，最多减 2。生成三支 1/1 迅捷民兵，己方军队本回合力量 +1。	Mobilize · Costs 1 less per friendly Revolutionary Army, up to 2 less. Create three 1/1 Volunteers with Haste. Your armies get +1 power this turn.	動員 · 味方の革命軍1体につきコストを1、最大2減らす。速攻を持つ1/1の民兵を3体生成。ターン終了時まで味方の軍隊すべてにパワー＋1。
+军队。登场时取回最近弃置的政策。没有政策可取时获得 1 枚财富。	Army. On entry, return your last discarded policy to hand. If there is none, gain 1 Wealth.	軍隊。登場時、直近に捨てた政策を手札に戻す。なければ財力を1得る。
+每回合己方首张政策登场时，获得 1 枚财富。	Gain 1 Wealth when your first policy enters each turn.	毎ターン、自分の最初の政策が出ると財力を1得る。
+军队。登场使对方组织失去 2 点影响力。若己方有政策且对方仍有组织，获得迅捷。	Army. On entry, the enemy organization loses 2 Influence. If it survives and you have a policy, gain Haste.	軍隊。登場時、敵組織の影響力−2。敵組織が残り、自分に政策があれば速攻を得る。
+获得 3 枚财富，抽 2 张牌，失去 2 统治力。统治力须超过 2。	Gain 3 Wealth, draw 2 cards and lose 2 Authority. Requires more than 2 Authority.	財力を3得て2枚引き、統治力を2失う。統治力が3以上必要。
+军队。统治力须超过 2。登场失去 2 统治力，生成一支 3/3 新编旅。	Army. Requires more than 2 Authority. On entry, lose 2 Authority and create a 3/3 New Brigade.	軍隊。統治力が3以上必要。登場時に統治力を2失い、3/3の新編旅団を1体生成。
+军队。登场建造一座兵工厂，获得其登场的 1 枚财富。	Army. On entry, build an Arsenal and gain its 1 Wealth entry bonus.	軍隊。登場時に兵器工廠を建て、その登場効果で財力を1得る。
+军队。动员 · 每座己方设施减 1 费，最多减 2。登场时若有兵工厂，生成一名 1/1 工兵。只要有兵工厂，便具有铁蹄。	Army. Mobilize · Costs 1 less per friendly facility, up to 2 less. On entry, create a 1/1 Sapper if you have an Arsenal. Has Trample while you control an Arsenal.	軍隊。動員 · 自分の施設1つにつきコストを1、最大2減らす。登場時、兵器工廠があれば1/1の工兵を1体生成。兵器工廠がある限りトランプルを持つ。
+军队。登场和每次进攻时，使对方组织失去 1 点影响力。若对方没有组织，改为使其失去 1 统治力。	Army. On entry and whenever it attacks, the enemy organization loses 1 Influence. If there is none, your opponent loses 1 Authority instead.	軍隊。登場時と攻撃するたびに敵組織の影響力−1。敵組織がなければ代わりに相手の統治力−1。
+军队。登场生成一支 2/2 护国军，若对方影响力更高，它获得迅捷。遗志 · 阵亡时再生成一支 2/2 护国军。	Army. On entry, create a 2/2 National Protector. It gains Haste if your opponent has more Influence. Legacy · Create another 2/2 National Protector.	軍隊。登場時、2/2の護国軍を1体生成。相手の影響力の方が高ければ速攻を与える。遺志 · さらに2/2の護国軍を1体生成。
+军队。登场生成一支 1/1 迅捷民兵。	Army. On entry, create a 1/1 Volunteer with Haste.	軍隊。登場時、速攻を持つ1/1の民兵を1体生成。
+军队。登场及每次进攻时，生成一支 2/2 护国军。	Army. On entry and whenever it attacks, create a 2/2 National Protector.	軍隊。登場時と攻撃するたびに2/2の護国軍を1体生成。
+重置己方所有军队，生成一支 2/2 护国军。抽 1 张牌。	Untap all your armies, create a 2/2 National Protector and draw a card.	味方軍隊をすべてアンタップし、2/2の護国軍を1体生成して1枚引く。
+军队。登场生成一支 1/1 民团，每支己方民团恢复 1 统治力，最多恢复 4 点。	Army. On entry, create a 1/1 Militia, then restore 1 Authority per friendly Militia, up to 4.	軍隊。登場時、1/1の民団を1体生成し、味方の民団1体につき統治力を1、最大4回復。
+军队。登场生成两支 1/1 民团。	Army. On entry, create two 1/1 Militia.	軍隊。登場時、1/1の民団を2体生成。
+军队。动员 · 每支己方民团减 1 费，最多减 2。登场生成一支 1/1 民团。	Army. Mobilize · Costs 1 less per friendly Militia, up to 2 less. On entry, create a 1/1 Militia.	軍隊。動員 · 味方の民団1体につきコストを1、最大2減らす。登場時、1/1の民団を1体生成。
+横置至多两个力量最高的未横置敌方单位，生成两支 1/1 民团。	Tap up to two of the strongest untapped enemy units. Create two 1/1 Militia.	アンタップ状態の敵をパワーが高い順に最大2体タップし、1/1の民団を2体生成。
+登场时从牌库顶向下寻找第一张政策，加入手牌。	On entry, put the first policy from the top of your deck into your hand.	登場時、山札の上から最初の政策を手札に加える。
+每当己方政策登场，恢复 2 统治力。	Restore 2 Authority whenever a policy enters on your side.	自分の政策が出るたび統治力を2回復。
+生成两支 2/2 警卫。若场上有国会，其影响力 +1。取回最近弃置的政策，若无则抽 1 张牌。	Create two 2/2 Guards. Parliament gains 1 Influence if in play. Return your last discarded policy to hand or draw a card if there is none.	2/2の衛兵を2体生成。国会があれば影響力＋1。直近に捨てた政策を手札に戻す。なければ1枚引く。
+登场生成两支 2/2 警卫并抽 1 张牌。己方回合开始时，若有另一张政策，组织影响力 +1。	On entry, create two 2/2 Guards and draw a card. At the start of your turn, if you have another policy, your organization gains 1 Influence.	登場時、2/2の衛兵を2体生成し1枚引く。自分のターン開始時、他の政策があれば自組織の影響力＋1。
+己方每回合的第一张事件结算后，额外抽 1 张牌。	Draw an extra card after your first event resolves each turn.	毎ターン、自分の最初のイベント解決後に追加で1枚引く。
+登场时从牌库顶向下找到第一张多色地，加入手牌。己方多色地不再横置登场。	On entry, put the first multicolor city from the top of your deck into your hand. Your multicolor cities enter untapped.	登場時、山札の上から最初の多色都市を手札に加える。自分の多色都市はアンタップ状態で出る。
+每回合己方首张事件结算后，生成一名 1/1 学生。	Create a 1/1 Student after your first event resolves each turn.	毎ターン、自分の最初のイベント解決後に1/1の学生を1体生成。
+登场抽 2 张牌。每个己方回合首次结算事件时，生成一名 1/1 学生。	Draw 2 cards on entry. Create a 1/1 Student when you resolve your first event on each of your turns.	登場時に2枚引く。自分のターンに初めてイベントを解決したとき、1/1の学生を1体生成。
+动员 · 本局每打出一张事件减 1 费，最多减 3。生成一名 1/1 学生，所有己方学生本回合获得迅捷、力量 +1。	Mobilize · Costs 1 less per event you have played this game, up to 3 less. Create a 1/1 Student. Your Students get Haste and +1 power this turn.	動員 · このゲームで使ったイベント1枚につきコストを1、最大3減らす。1/1の学生を1体生成。ターン終了時まで味方の学生全員に速攻とパワー＋1。
+军队。登场时从牌库顶向下找到第一张《粤军第一师》或《第四军》，加入手牌。	Army. On entry, put the first 1st Kwangtung Division or Fourth Army from the top of your deck into your hand.	軍隊。登場時、山札の上から最初に見つかった粤軍第1師か第4軍を手札に加える。
+军队。动员 · 己方每有一座已发动过能力的城市，费用减 1，最多减 3。	Army. Mobilize · Costs 1 less for each of your cities whose ability you have used, up to 3 less.	軍隊。動員 · 能力を使った自分の都市1つにつきコストを1、最大3減らす。
+军队。己方有李济深或张发奎时，力量 +1。	Army. Gets +1 power if you control Li Chi-shen or Chang Fa-k’uei.	軍隊。味方に李済深か張発奎がいればパワー＋1。
+登场抽 1 张牌。每个己方回合首次发动城市能力后，重置那座城市。重置不会增加发动次数。	Draw a card on entry. Each turn, untap the first city whose ability you activate on your turn. This does not grant an extra activation.	登場時に1枚引く。自分のターンで最初に能力を使った都市をアンタップする。使用回数は増えない。
+生成两支 2/2 警卫。若本回合已发动过城市能力，它们本回合获得迅捷与铁蹄。	Create two 2/2 Guards. If you used a city ability this turn, they gain Haste and Trample this turn.	2/2の衛兵を2体生成。このターンに都市能力を使っていれば、ターン終了時まで速攻とトランプルを与える。
+横置对方力量最高的一个未横置单位。己方军队本回合获得铁蹄。	Tap the strongest untapped enemy unit. Your armies gain Trample this turn.	アンタップ状態の敵のうちパワー最大の1体をタップ。ターン終了時まで味方の軍隊すべてにトランプルを与える。
+军队。合攻 · 本回合力量 +2。	Army. Joint Attack · +2 power this turn.	軍隊。連携攻撃 · ターン終了時までパワー＋2。
+登场时从牌库顶向下找第一张传奇人物，加入手牌。此后每当己方传奇人物登场，获得 1 枚财富。	On entry, put the first legend from the top of your deck into your hand. Gain 1 Wealth whenever a friendly legend enters thereafter.	登場時、山札の上から最初の伝説の人物を手札に加える。以後、味方の伝説の人物が出るたび財力を1得る。
+生成一支 3/4 第七军。若己方已有军队，它本回合获得迅捷与铁蹄。	Create a 3/4 Seventh Army. If you already have an army, it gains Haste and Trample this turn.	3/4の第7軍を1体生成。既に味方に軍隊がいれば、ターン終了時まで速攻とトランプルを与える。
+# 增援与筹备
+本回合己方军队再获得铁蹄	Your armies also gain Trample this turn.	さらにターン終了時まで味方軍隊にトランプルを与える。
+等两个己方回合后免费登场	Enters for free at the start of your second turn from now.	自分の2ターン後の開始時に無料で登場。
+再生成一支 2/2 护国军	Create one more 2/2 National Protector.	さらに2/2の護国軍を1体生成。
+再抽 2 张牌	Draw 2 more cards.	追加で2枚引く。
+等两个己方回合后免费施行	Resolves for free at the start of your second turn from now.	自分の2ターン後の開始時に無料で解決。
+改为横置两个敌方单位，并抽 1 张牌	Tap two enemy units instead and draw a card.	代わりに敵2体をタップし、1枚引く。
+再生成一支 2/2 警卫，并抽 1 张牌	Create another 2/2 Guard and draw a card.	さらに2/2の衛兵を1体生成し、1枚引く。
+# 组织能力
+己方学员本回合力量 +1 并获得迅捷。若没有学员，改为生成一名 1/1 学员。	Your Cadets gain +1 power and Haste this turn. If you have none, create a 1/1 Cadet instead.	ターン終了時まで味方の士官候補生にパワー＋1と速攻。いなければ代わりに1/1の士官候補生を1体生成。
+生成两支 2/2 迅捷警戒北洋步兵。	Create two 2/2 Peiyang Infantry with Haste and Vigilance.	速攻と警戒を持つ2/2の北洋歩兵を2体生成。
+生成两支 2/2 警戒北洋步兵。己方军队本回合力量 +2，获得迅捷与铁蹄。	Create two 2/2 Peiyang Infantry with Vigilance. Your armies get +2 power, Haste and Trample this turn.	警戒を持つ2/2の北洋歩兵を2体生成。ターン終了時まで味方の軍隊にパワー＋2と速攻とトランプルを与える。
+获得 1 枚财富。	Gain 1 Wealth.	財力を1得る。
+生成两支 2/2 警卫，获得 2 枚财富。	Create two 2/2 Guards and gain 2 Wealth.	2/2の衛兵を2体生成し、財力を2得る。
+对方失去 6 点统治力，己方恢复 6 点统治力。	Your opponent loses 6 Authority. Restore 6 Authority.	相手の統治力−6。自分の統治力を6回復。
+生成一支 1/1 临时迅捷民兵。	Create a Temporary 1/1 Volunteer with Haste.	速攻を持つ一時的な1/1の民兵を1体生成。
+生成一支 2/2 革命军和两支 1/1 民兵。	Create a 2/2 Revolutionary Army and two 1/1 Volunteers.	2/2の革命軍を1体と1/1の民兵を2体生成。
+生成三支 2/2 革命军。己方革命军本回合获得迅捷与铁蹄。	Create three 2/2 Revolutionary Armies. Your Revolutionary Armies gain Haste and Trample this turn.	2/2の革命軍を3体生成。ターン終了時まで味方の革命軍に速攻とトランプルを与える。
+对方失去 1 点统治力。	Your opponent loses 1 Authority.	相手の統治力−1。
+将一个敌方单位移回手牌，生成一支 3/3 参战军。	Return one enemy unit to hand. Create a 3/3 War Participation Army.	敵1体を手札に戻し、3/3の参戦軍を1体生成。
+将全部敌方单位移回手牌，生成两支 3/3 参战军。衍生单位直接离场。	Return all enemy units to hand. Tokens disappear. Create two 3/3 War Participation Armies.	敵全員を手札に戻す。トークンは消滅。3/3の参戦軍を2体生成。
+生成一名 1/1 工兵。	Create a 1/1 Sapper.	1/1の工兵を1体生成。
+生成一支 3/3 新编旅。有兵工厂时，它获得迅捷与铁蹄。	Create a 3/3 New Brigade. If you have an Arsenal, it gains Haste and Trample.	3/3の新編旅団を1体生成。兵器工廠があれば速攻とトランプルを与える。
+生成三支 3/3 迅捷新编旅。有兵工厂时，它们还获得铁蹄。	Create three 3/3 New Brigades with Haste. They also gain Trample if you have an Arsenal.	速攻を持つ3/3の新編旅団を3体生成。兵器工廠があればさらにトランプルを与える。
+获得 1 枚财富。增加影响力后若对方影响力仍较高，改为 2 枚。	Gain 1 Wealth, or 2 if the enemy still has more Influence after this increase.	財力を1得る。影響力を増やした後も相手の方が高ければ2得る。
+重置一支己方军队。它本回合力量 +3，获得迅捷与铁蹄。生成一支 2/2 护国军。	Untap a friendly army. Give it +3 power, Haste and Trample this turn. Create a 2/2 National Protector.	味方の軍隊1体をアンタップし、ターン終了時までパワー＋3と速攻とトランプル。2/2の護国軍を1体生成。
+横置全部敌方单位。对方失去 5 点统治力。	Tap all enemy units. Your opponent loses 5 Authority.	敵全員をタップ。相手の統治力−5。
+恢复 1 点统治力。	Restore 1 Authority.	統治力を1回復。
+生成三支 1/1 民团，恢复 1 点统治力。	Create three 1/1 Militia and restore 1 Authority.	1/1の民団を3体生成し、統治力を1回復。
+生成四支 1/1 民团。己方民团与地方民团本回合力量 +2，获得迅捷与铁蹄。	Create four 1/1 Militia. Your Militia and Local Militia get +2 power, Haste and Trample this turn.	1/1の民団を4体生成。ターン終了時まで味方の民団と地方民団にパワー＋2と速攻とトランプル。
+恢复 1 点统治力。若有己方政策，改为抽 1 张牌。	Restore 1 Authority. If you have a policy, draw a card instead.	統治力を1回復。政策があれば代わりに1枚引く。
+生成两支 2/3 议会卫队。有己方政策时，它们各有 3 点力量。	Create two 2/3 Assembly Guards. Each has 3 power while you have a policy.	2/3の議会衛兵隊を2体生成。政策がある間、各隊のパワーは3。
+解散对方组织。对方失去 7 点统治力。	Disband the enemy organization. Your opponent loses 7 Authority.	敵組織を解散させる。相手の統治力−7。
+影响力升至 3 点或以上时，生成一名 1/1 学生。	If the increase brings Influence to 3 or more, create a 1/1 Student.	影響力が3以上になれば1/1の学生を1体生成。
+对方失去 2 点统治力，抽 1 张牌。	Your opponent loses 2 Authority. Draw a card.	相手の統治力−2。1枚引く。
+对方失去 5 点统治力，每名己方学生再使其失去 1 点。	Your opponent loses 5 Authority plus 1 per friendly Student.	相手の統治力−5。さらに味方の学生1体につき−1。
+恢复 1 点统治力。本回合发动过城市能力时，改为抽 1 张牌。	Restore 1 Authority. If you used a city ability this turn, draw a card instead.	統治力を1回復。このターンに都市能力を使っていれば代わりに1枚引く。
+生成一支 2/2 警卫。本回合发动过城市能力时，改为两支。	Create a 2/2 Guard, or two if you used a city ability this turn.	2/2の衛兵を1体生成。このターンに都市能力を使っていれば2体生成。
+生成两支 4/4 警戒粤军第一师。己方每有一座已发动过能力的城市，对方失去 1 统治力，最多 5 点。	Create two 4/4 1st Kwangtung Divisions with Vigilance. Your opponent loses 1 Authority per city you have activated, up to 5.	警戒を持つ4/4の粤軍第1師を2体生成。能力を使った都市1つにつき相手の統治力を1、最大5減らす。
+生成一支 3/4 第七军。	Create a 3/4 Seventh Army.	3/4の第7軍を1体生成。
+生成两支 3/4 第七军。它们本回合获得迅捷与铁蹄。	Create two 3/4 Seventh Armies. They gain Haste and Trample this turn.	3/4の第7軍を2体生成し、ターン終了時まで速攻とトランプルを与える。
+# 发展路线
+生成 1 名 1/1 学员	Create a 1/1 Cadet.	1/1の士官候補生を1体生成。
+第一主阶段，有军队，一支可进攻军队本回合力量 +1 并获得铁蹄	First main phase. With an army, give one army able to attack +1 power and Trample this turn.	第1メイン。軍隊があれば、攻撃可能な軍隊1体にターン終了時までパワー＋1とトランプル。
+从牌库顶向下寻找第一张本派组织，加入手牌。场上或手中已有组织、或未找到时，改获 2 枚财富	Take the first organization of your faction from your deck into hand. If you have one in hand or in play, or find none, gain 2 Wealth instead.	山札の上から自派の最初の組織を手札に加える。手札か場に既にある場合や見つからない場合は、代わりに財力を2得る。
+影响力至少 1 点，支付 2 点通用费用，生成一名 1/1 学员。若有保定军校，其影响力 +1	With 1+ Influence, pay 2 to create a 1/1 Cadet. Your Paoting Military Academy gains 1 Influence.	影響力が1以上なら、2支払い1/1の士官候補生を1体生成。保定軍官学校があれば影響力＋1。
+从牌库顶向下寻找第一张多色地，加入手牌。未找到则获得 1 枚财富	Put the first multicolor city from the top of your deck into hand. If none, gain 1 Wealth.	山札の上から最初の多色都市を手札に加える。なければ財力を1得る。
+有多色地，支付 3 点通用费用，生成 1 支 2/2 警卫	With a multicolor city, pay 3 to create a 2/2 Guard.	多色の都市があれば、3支払い2/2の衛兵を1体生成。
+获得 2 枚财富	Gain 2 Wealth.	財力を2得る。
+有至少 2 枚财富，花费 1 枚财富，抽 1 张牌	With 2+ Wealth, spend 1 Wealth to draw a card.	財力が2以上なら、財力を1支払って1枚引く。
+建造一座兵工厂，获得其登场的 1 枚财富，并生成一名 1/1 工兵	Build an Arsenal, gain its 1 Wealth entry bonus and create a 1/1 Sapper.	兵器工廠を建て、登場効果で財力を1得て1/1の工兵を1体生成。
+支付 2 点通用费用，建造一座兵工厂，触发其登场效果	Pay 2 to build an Arsenal and trigger its entry effect.	2支払い兵器工廠を建て、登場効果を発動する。
+影响力至少 1 点，花费 1 枚财富，生成 1 支 1/1 民团	With 1+ Influence, spend 1 Wealth to create a 1/1 Militia.	影響力が1以上なら、財力を1支払い1/1の民団を1体生成。
+生成 2 支 1/1 民兵	Create two 1/1 Volunteers.	1/1の民兵を2体生成。
+失去 1 统治力（须留 1 点），生成 1 支 2/2 护国军	Lose 1 Authority (keep at least 1) to create a 2/2 National Protector.	統治力を1以上残して1失い、2/2の護国軍を1体生成。
+获得 1 枚财富并生成一支 2/2 警卫	Gain 1 Wealth and create a 2/2 Guard.	財力を1得て2/2の衛兵を1体生成。
+有政策，生成一支 1/1 民兵。若有己方组织，其影响力 +1	With a policy, create a 1/1 Volunteer. Your organization gains 1 Influence if present.	政策があれば1/1の民兵を1体生成。自組織があれば影響力＋1。
+获得 1 枚财富。从牌库顶起找一张《侨界联络》加入手牌。本局打出《侨界联络》时额外抽 1 张牌	Gain 1 Wealth and put the first Overseas Ties from your deck into hand. Whenever you play it this game, draw an extra card.	財力を1得て、山札の上から最初の「華僑との連携」を手札に加える。このゲームで同カードを使うたび追加で1枚引く。
+弃 1 张手牌，获得 1 枚财富并抽 2 张牌	Discard a card to gain 1 Wealth and draw 2 cards.	手札を1枚捨て、財力を1得て2枚引く。
+第一主阶段，有军队，支付 1 点通用费用，横置一个未横置的敌方单位	First main phase. With an army, pay 1 to tap an untapped enemy unit.	第1メイン。軍隊があれば、1支払ってアンタップ状態の敵1体をタップ。
+单位少于对方，失去 2 统治力（须留 1 点），生成 1 支 2/2 警卫	If outnumbered, lose 2 Authority (keep at least 1) to create a 2/2 Guard.	味方が敵より少なければ、統治力を1以上残して2失い、2/2の衛兵を1体生成。
+抽 1 张牌	Draw a card.	1枚引く。
+支付 2 点通用费用，从弃牌堆取回最近一张政策	Pay 2 to return your most recently discarded policy to hand.	2支払い、直近に捨てた政策を手札に戻す。
+跳过进攻后，有兵工厂且影响力至少 4 点，花费 1 枚财富，己方组织影响力 +1	After skipping your attack, if you have an Arsenal and 4+ Influence, spend 1 Wealth to gain 1 Influence.	攻撃せず、兵器工廠があり影響力が4以上なら、財力を1支払い自組織の影響力＋1。
+获得 1 枚财富并生成一名 1/1 工兵	Gain 1 Wealth and create a 1/1 Sapper.	財力を1得て1/1の工兵を1体生成。
+牺牲 1 座设施，生成 1 支 3/3 新编旅	Sacrifice a facility to create a 3/3 New Brigade.	施設を1つ生け贄にして、3/3の新編旅団を1体生成。
+跳过进攻后，生成一支 1/1 民兵。若有己方组织，其影响力 +1	After skipping your attack, create a 1/1 Volunteer. Your organization gains 1 Influence if present.	攻撃しなかった場合、1/1の民兵を1体生成。自組織があれば影響力＋1。
+本回合已进攻，支付 2 点通用费用，生成 1 支 2/2 护国军	If you attacked this turn, pay 2 to create a 2/2 National Protector.	このターンに攻撃していれば、2支払い2/2の護国軍を1体生成。
+本回合已进攻，支付 3 点通用费用，抽 1 张牌。若有己方组织，其影响力 +1	If you attacked this turn, pay 3 to draw a card. Your organization gains 1 Influence if present.	このターンに攻撃していれば、3支払い1枚引く。自組織があれば影響力＋1。
+第一主阶段，有多色地，支付 1 点通用费用，一支未横置的新军队获得迅捷，本回合力量 +1 并获得铁蹄	First main phase. With a multicolor city, pay 1 to give a new untapped army Haste, +1 power and Trample this turn.	第1メイン。多色都市があれば、1支払いアンタップ状態の新しい軍隊1体に速攻とターン終了時までパワー＋1とトランプル。
+有《民团》，横置 1 个可行动的己方单位，获得 1 枚财富并抽 1 张牌	With a Militia, tap a ready friendly unit to gain 1 Wealth and draw a card.	民団がいれば、行動可能な味方1体をタップして財力を1得て1枚引く。
+生成 2 支 1/1 民团	Create two 1/1 Militia.	1/1の民団を2体生成。
+生成 1 支 1/1 民兵	Create a 1/1 Volunteer.	1/1の民兵を1体生成。
+有政策，支付 2 点通用费用，生成一支 1/1 民兵。若有己方组织，其影响力 +1	With a policy, pay 2 to create a 1/1 Volunteer. Your organization gains 1 Influence if present.	政策があれば、2支払い1/1の民兵を1体生成。自組織があれば影響力＋1。
+获得 1 枚财富并抽 1 张牌	Gain 1 Wealth and draw a card.	財力を1得て1枚引く。
+有政策，支付 1 点通用费用，对方组织影响力 −1，己方组织影响力 +1	With a policy, pay 1. The enemy organization loses 1 Influence and yours gains 1.	政策があれば、1支払い敵組織の影響力−1、自組織の影響力＋1。
+生成 1 支 2/2 警卫	Create a 2/2 Guard.	2/2の衛兵を1体生成。
+跳过进攻后，抽 1 张牌。若有己方组织，其影响力 +1	After skipping your attack, draw a card. Your organization gains 1 Influence if present.	攻撃しなかった場合、1枚引く。自組織があれば影響力＋1。
+有《学生》，横置 1 个可行动的己方单位，抽 1 张牌。若有己方组织，其影响力 +1	With a Student, tap a ready friendly unit to draw a card. Your organization gains 1 Influence if present.	学生がいれば、行動可能な味方1体をタップして1枚引く。自組織があれば影響力＋1。
+本回合已结算事件，支付 2 点通用费用，生成一名 1/1 学生。对方组织影响力 −1，若无组织则对方统治力 −1	If you resolved an event this turn, pay 2 to create a 1/1 Student. The enemy organization loses 1 Influence, or your opponent loses 1 Authority if they have none.	このターンにイベントを解決していれば、2支払い1/1の学生を1体生成。敵組織の影響力−1、なければ相手の統治力−1。
+第一主阶段，有《学生》，支付 1 点通用费用，所有可进攻的己方衍生单位本回合力量 +1	First main phase. With a Student, pay 1 to give all friendly tokens able to attack +1 power this turn.	第1メイン。学生がいれば、1支払って攻撃可能な味方トークンすべてにターン終了時までパワー＋1。
+本回合已发动城市能力，支付 2 点通用费用，抽 1 张牌。若有己方组织，其影响力 +1	If you used a city ability this turn, pay 2 to draw a card. Your organization gains 1 Influence if present.	このターンに都市能力を使っていれば、2支払い1枚引く。自組織があれば影響力＋1。
+有设施，支付 2 点通用费用，获得 1 枚财富并生成一支 2/2 警卫	With a facility, pay 2 to gain 1 Wealth and create a 2/2 Guard.	施設があれば、2支払い財力を1得て2/2の衛兵を1体生成。
+第一主阶段，有军队，支付 1 点通用费用，一支可进攻军队本回合力量 +1 并获得铁蹄	First main phase. With an army, pay 1 to give an army able to attack +1 power and Trample this turn.	第1メイン。軍隊があれば、1支払い攻撃可能な軍隊1体にターン終了時までパワー＋1とトランプル。
+有传奇人物，支付 2 点通用费用，抽 1 张牌。若有己方组织，其影响力 +1	With a legend, pay 2 to draw a card. Your organization gains 1 Influence if present.	伝説の人物がいれば、2支払い1枚引く。自組織があれば影響力＋1。
+本回合已进攻，支付 2 点通用费用，生成 1 支 2/2 警卫	If you attacked this turn, pay 2 to create a 2/2 Guard.	このターンに攻撃していれば、2支払い2/2の衛兵を1体生成。
+# 通用效果
+重置至多两支已横置的军队。	Untap up to two of your tapped armies.	タップ状態の味方軍隊を最大2体アンタップする。
+获得两枚财富，下次少抽一张牌。	Gain 2 Wealth. Draw one fewer card next time.	財力を2得る。次のドローが1枚減る。
+将一张己方政策移回手牌，获得一枚财富。	Return one of your policies to hand and gain 1 Wealth.	自分の政策1枚を手札に戻し、財力を1得る。
+弃一张手牌，从弃牌堆取回一张政策。	Discard a card and return a policy from your discard pile to hand.	手札を1枚捨て、捨て札から政策1枚を手札に戻す。
+牺牲一座己方设施，部署一支 3/3 新编旅。	Sacrifice a friendly facility to deploy a 3/3 New Brigade.	自分の施設1つを生け贄にし、3/3の新編旅団を1体配備。
+本回合打出的下一支非衍生军队获得迅捷与铁蹄。	The next nontoken army you play this turn gains Haste and Trample.	このターンに次に出すトークンでない軍隊に速攻とトランプルを与える。
+立即生成两支 1/1 民团。	Immediately create two 1/1 Militia.	即座に1/1の民団を2体生成。
+将场上一张政策移回持有者手中。	Return a policy in play to its owner’s hand.	場の政策1枚を持ち主の手札に戻す。
+本回合下一张事件结算后，生成两名 1/1 学生。	After your next event resolves this turn, create two 1/1 Students.	このターン、自分の次のイベント解決後に1/1の学生を2体生成。
+重置一座已横置的城市。若该城发动过能力，抽 1 张牌。重置不会增加发动次数。	Untap a tapped city. If you used its ability, draw a card. Untapping does not grant an extra activation.	タップ状態の都市1つをアンタップ。能力を使用済みなら1枚引く。使用回数は増えない。
+战前发动。两支以上军队进攻同一目标时，这些军队本回合力量 +1，并获得铁蹄。	Use before combat. Armies attacking the same target together get +1 power and Trample this turn.	戦闘前に使用。同じ対象を攻撃する軍隊が2体以上なら、ターン終了時までそれらにパワー＋1とトランプル。
+设施登场或发动城市能力时增长。2 点生成工兵，4 点起每个己方回合首次发动城市能力后获得 1 枚财富。	Grows when a facility enters or you use a city ability. At 2, create a Sapper. At 4+, gain 1 Wealth the first time you activate a city each turn of yours.	施設の登場か都市能力の使用で成長。2で工兵を生成。4以上なら自分のターン最初の都市能力使用時に財力を1得る。
+传奇人物登场或合攻时增长。2 点生成学员，4 点起合攻时抽 1 张牌。每次进攻只结算一次。	Grows when a legend enters or you make a Joint Attack. At 2, create a Cadet. At 4+, draw a card on a Joint Attack. Once per attack.	伝説の人物の登場か連携攻撃で成長。2で士官候補生を生成。4以上なら連携攻撃時に1枚引く。攻撃ごとに1回。
+政策登场或组阁时增长。2 点生成 2/2 警卫，4 点起首张政策抽 1 张。	Grows when a policy enters or you form a cabinet. At 2, create a 2/2 Guard. At 4+, draw a card for your first policy each turn.	政策の登場か組閣で成長。2で2/2の衛兵を生成。4以上なら毎ターン最初の政策で1枚引く。
+设施、奉军步兵、装甲车队、张作霖或张宗昌登场时增长。2 点生成工兵，4 点起有设施时非衍生军队进攻 +1。	Grows when a facility, Fengtien Infantry, Armored Column, Chang Tso-lin or Chang Tsung-ch’ang enters. At 2, create a Sapper. At 4+, your attacking nontoken armies get +1 power if you have a facility.	施設、奉天軍歩兵、装甲車隊、張作霖、張宗昌の登場で成長。2で工兵を生成。4以上で施設があれば、攻撃中のトークンでない軍隊にパワー＋1。
+基础力量至少 3 的非衍生军队登场时增长。2 点得 2 枚财富，4 点起这些军队获得铁蹄。	Grows when a nontoken army with base power 3+ enters. At 2, gain 2 Wealth. At 4+, those armies have Trample.	基本パワー3以上のトークンでない軍隊の登場で成長。2で財力を2得る。4以上ならそれらの軍隊にトランプル。
+地或政策登场时增长。2 点恢复 2 统治力，4 点起民团和地方民团阻挡时力量 +1。	Grows when a land or policy enters. At 2, restore 2 Authority. At 4+, Militia and Local Militia get +1 power when blocking.	土地か政策の登場で成長。2で統治力を2回復。4以上なら民団と地方民団はブロック時にパワー＋1。
+政策登场或复议时增长。2 点抽 1 张，4 点起己方回合开始恢复 1 统治力。	Grows when a policy enters or you use Reconsideration. At 2, draw a card. At 4+, restore 1 Authority at the start of your turn.	政策の登場か再審議で成長。2で1枚引く。4以上なら自分のターン開始時に統治力を1回復。
+己方事件结算时增长。2 点生成两名学生，4 点起每回合首张事件额外抽 1 张。	Grows when your event resolves. At 2, create two Students. At 4+, draw an extra card for your first event each turn.	イベントの解決で成長。2で学生を2体生成。4以上なら毎ターン最初のイベントで追加で1枚引く。
+军队 · 皖系专属	Army · Anhwei only	軍隊 · 安徽派専用
+警卫衍生物	Guard token	衛兵トークン
+军队 · 有己方政策时力量 +1	Army · +1 power while you have a policy.	軍隊 · 政策があればパワー＋1。
+登场获得 1 枚财富。下个己方回合开始时弃置此政策，抽 1 张。	Gain 1 Wealth on entry. At the start of your next turn, discard this policy and draw a card.	登場時に財力を1得る。自分の次のターン開始時、この政策を捨てて1枚引く。
+政策登场时抽 1 张牌	Draw a card when this policy enters.	この政策の登場時、1枚引く。
+政策登场时生成一支 1/1 民团	Create a 1/1 Militia when this policy enters.	この政策の登場時、1/1の民団を1体生成。
+军队 · 奉系专属	Army · Fengtien only	軍隊 · 奉天派専用
+登场获得 1 枚财富，奉系可将其用于扩军	Gain 1 Wealth on entry. Fengtien can use this for Expand the Army.	登場時に財力を1得る。奉天派は軍拡に使用できる。
+军队 · 滇系专属	Army · Yunnan only	軍隊 · 雲南派専用
+军队 · 旧桂系专属	Army · Old Kwangsi only	軍隊 · 旧広西派専用
+生成两名 1/1 学生，抽 1 张牌	Create two 1/1 Students and draw a card.	1/1の学生を2体生成し1枚引く。
+获得 1 枚财富，生成一名 1/1 学生	Gain 1 Wealth and create a 1/1 Student.	財力を1得て1/1の学生を1体生成。
+学生衍生物	Student token	学生トークン
+民团衍生物	Militia token	民団トークン
+军队 · 扩军衍生物	Army · Expansion token	軍隊 · 軍拡トークン
+军队 · 工兵衍生物	Army · Sapper token	軍隊 · 工兵トークン
+军队 · 直系专属	Army · Chihli only	軍隊 · 直隷派専用
+阻挡时防御 +2	+2 defense while blocking.	ブロック時に防御力＋2。
+军队 · 持有财富时力量 +1	Army · +1 power while you have Wealth.	軍隊 · 財力があればパワー＋1。
+登场获得一枚财富	Gain 1 Wealth on entry.	登場時に財力を1得る。
+登场查看对方手牌，抽一张牌	On entry, inspect your opponent’s hand and draw a card.	登場時に相手の手札を見て1枚引く。
+军队 · 有己方政策时力量 +1，支部影响力 +1	Army · +1 power while you have a policy. The Branch gains 1 Influence.	軍隊 · 政策があればパワー＋1。支部の影響力＋1。
+己方回合花费财富时增长。2 点抽牌，4 点首座设施减费。	Grows when you spend Wealth on your turn. At 2, draw a card. At 4+, your first facility costs less.	自分のターンに財力を使うと成長。2で1枚引く。4以上なら最初の施設のコストが減る。
+非衍生军队入场时增长。2 点生成学员，4 点起北洋步兵与学员进攻 +1。	Grows when a nontoken army enters. At 2, create a Cadet. At 4+, attacking Peiyang Infantry and Cadets get +1 power.	トークンでない軍隊の登場で成長。2で士官候補生を生成。4以上なら北洋歩兵と士官候補生は攻撃時にパワー＋1。
+革命军入场时增长。2 点生成民兵，4 点革命军进攻 +1。	Grows when a Revolutionary Army enters. At 2, create a Volunteer. At 4+, attacking Revolutionary Armies get +1 power.	革命軍の登場で成長。2で民兵を生成。4以上なら革命軍は攻撃時にパワー＋1。
+回合开始生成临时迅捷民兵	At the start of your turn, create a Temporary Volunteer with Haste.	自分のターン開始時、速攻を持つ一時的な民兵を生成。
+回合开始恢复 1 统治力	Restore 1 Authority at the start of your turn.	自分のターン開始時、統治力を1回復。
+回合开始获得一枚财富	Gain 1 Wealth at the start of your turn.	自分のターン開始時、財力を1得る。
+外交 · 恢复 1 统治力。已选「海外筹款」时，额外抽 1 张牌。	Diplomacy · Restore 1 Authority. If you chose Overseas Fundraising, also draw a card.	外交 · 統治力を1回復。海外募金を選択済みなら追加で1枚引く。
+获得两枚财富，抽一张牌	Gain 2 Wealth and draw a card.	財力を2得て1枚引く。
+生成两支护国军。若能废除一张敌方政策，再生成一支。	Create two National Protectors. If you can repeal an enemy policy, create one more.	護国軍を2体生成。敵の政策を1枚廃止できれば、さらに1体生成。
+一支进攻单位本回合力量 +2，获得铁蹄	Give an attacker +2 power and Trample this turn.	攻撃中の1体にターン終了時までパワー＋2とトランプル。
+将一个单位移回持有者手牌。衍生单位则直接离场。	Return a unit to its owner’s hand. Tokens disappear instead.	ユニット1体を持ち主の手札に戻す。トークンは代わりに消滅する。
+一个己方单位本回合获得保护	Give one friendly unit Protection this turn.	味方1体にターン終了時まで保護を与える。
+民兵衍生物	Volunteer token	民兵トークン
+军校衍生物	Academy token	軍学校トークン
+军队 · 衍生物	Army · Token	軍隊 · トークン
+进攻时无须横置。若仍未横置，对方回合可以阻挡。	Attacking does not tap this unit. It can still block next turn if untapped.	攻撃してもタップしない。アンタップ状態なら相手のターンにもブロックできる。
+登场当回合就能进攻，也能立即发动需要横置自身的技能。	Can attack and use abilities that require tapping itself on the turn it enters.	登場したターンから攻撃でき、自身をタップする能力も使える。
+给每支守军分够致命伤害后，余下的可打到原目标。若守军全部离场，全部伤害打到原目标。	After assigning lethal damage to every blocker, you may assign the rest to the original target. If all blockers leave play, all damage goes to the target.	各ブロッカーに致死ダメージを割り振った後、残りを元の対象に与えられる。全員が場を離れた場合はすべて元の対象に与える。
+至少两支己方军队进攻同一目标。确认进攻时生效，分攻政权与组织要分别计数。	Triggers when at least two friendly armies attack the same target. Count the government and organization separately when confirming attacks.	味方の軍隊2体以上が同じ対象を攻撃すると成立。攻撃確定時に政権と組織を別々に数える。
+本回合不受对方《撤军》的影响。仍会受到战斗伤害。	Immune to enemy Recall this turn. Combat damage still applies.	このターン、相手の撤兵を受けない。戦闘ダメージは受ける。
+可以进攻，不能被指派为阻挡者。	Can attack but cannot be assigned to block.	攻撃はできるが、ブロックには参加できない。
+本回合结束时离场，不能留到下回合。	Leaves play at the end of this turn.	このターン終了時に場を離れる。
+阵亡时触发后面的效果。被撤回或牺牲时不会触发。	The following effect triggers on defeat. Recall and sacrifice do not trigger it.	戦死時に後続の効果が発動。撤兵や生け贄では発動しない。
+按牌面条件减少通用费用。手牌直接显示当前费用。	Reduces generic costs under the printed conditions. Your hand shows the current price.	記載された条件で不特定コストが減る。手札には現在のコストを表示。
+先支付较低的费用，在第二个己方回合开始时免费结算。同时只能筹备一张牌。	Pay less now. The card resolves for free at the start of your second turn from now. Only one card may be in preparation at a time.	少ないコストで準備し、自分の2ターン後の開始時に無料で解決する。同時に準備できるのは1枚だけ。
+改付图标旁的总费用，同时获得基础效果和额外效果。	Pay the total shown by this icon instead of the normal cost to get both the base and extra effects.	通常のコストの代わりにアイコン横の総額を支払い、基本効果と追加効果の両方を得る。

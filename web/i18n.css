@@ -1,0 +1,674 @@
+/* The script sets the document language before drawing the table. */
+:root:lang(en) {
+  --serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --lettering: var(--serif);
+}
+:root:lang(ja) {
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
+  --lettering: var(--serif);
+}
+header nav {
+  margin-left: auto;
+}
+#language {
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--gold);
+  border-radius: 3px;
+  background: #111b1a;
+}
+:lang(en) #home {
+  letter-spacing: 0.015em;
+  font-size: clamp(20px, 2.2vw, 29px);
+  line-height: 1.13;
+}
+:lang(en) #home span {
+  writing-mode: horizontal-tb;
+  letter-spacing: 0;
+  font-size: 0.46em;
+  padding: 4px;
+}
+:lang(en) :is(h1, h2, h3, .primary, .middle b, .eyebrow, .inscription) {
+  letter-spacing: 0.02em;
+}
+:lang(en) .lobby {
+  max-width: 1360px;
+}
+:lang(en) .lobby .deck .title {
+  letter-spacing: 0;
+  line-height: 1.16;
+  container-type: inline-size;
+}
+:lang(en) .deck .cost {
+  position: absolute;
+  bottom: 11px;
+  left: 11px;
+  padding: 3px;
+  background: #0d1719c7;
+  border-radius: 2em;
+}
+:lang(en) .deck .style {
+  letter-spacing: 0.025em;
+  line-height: 1.28;
+  margin-bottom: 5px;
+}
+:lang(en) .deck .style::before {
+  display: none;
+}
+:lang(en) .faction-name {
+  text-wrap: balance;
+  font-size: min(1em, 11cqi);
+  overflow-wrap: anywhere;
+}
+:lang(en) :is(.identity b, .notable, .plans-link, .loadout button) {
+  white-space: normal;
+  text-wrap: balance;
+}
+:lang(en) .muster {
+  gap: 9px 13px;
+  max-width: 100%;
+}
+:lang(en) .lobby .actions {
+  flex-wrap: wrap;
+}
+:lang(en) .lobby .actions select {
+  max-width: 32vw;
+}
+:lang(en) .lobby .actions button {
+  white-space: nowrap;
+}
+@media (min-width: 781px) and (min-height: 511px) {
+  :lang(en) .lobby .deck {
+    height: clamp(115px, 16.7vh, 153px);
+  }
+  :lang(en) .lobby .deck .title {
+    font-size: clamp(14px, 1.42vw, 19px);
+  }
+  :lang(en) .lobby .deck .info {
+    padding: 4px 3.6% 4px 40%;
+  }
+  :lang(en) .lobby .deck .face {
+    width: 49%;
+  }
+  :lang(en) .deck::after {
+    background: linear-gradient(
+      90deg,
+      transparent 17%,
+      #10191869 31%,
+      #101918 44%,
+      #172321
+    );
+  }
+  :lang(en) .deck .desc {
+    font-size: clamp(11px, 0.89vw, 13px);
+    line-height: 1.32;
+    margin-top: 5px;
+  }
+}
+@media (min-width: 781px) and (max-width: 1060px),
+  (min-width: 781px) and (max-height: 760px) {
+  :lang(en) .lobby .deck .desc {
+    display: none;
+  }
+  :lang(en) .lobby .deck .style {
+    font-size: 11px;
+  }
+  :lang(en) .lobby .deck .title {
+    font-size: clamp(12px, 1.43vw, 17px);
+  }
+}
+@media (min-width: 781px) and (max-width: 940px) and (min-height: 511px) {
+  :lang(en) .lobby .deck .info {
+    padding-left: 34%;
+  }
+}
+@media (min-width: 781px) and (min-height: 511px) {
+  :lang(ja) .deck .title {
+    font-size: clamp(16px, 1.45vw, 19px);
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  :lang(ja) .deck .desc {
+    text-wrap: balance;
+    line-height: 1.28;
+  }
+}
+@media (max-width: 1000px) {
+  header nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 780px) {
+  header,
+  body:has(.match) header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  #language {
+    font-size: 13px;
+    padding: 5px 4px;
+  }
+  :lang(en) .lobby .deck .title {
+    font-size: clamp(12px, 2.45vw, 17px);
+  }
+  :lang(en) .deck .cost {
+    top: 6px;
+    right: 6px;
+    bottom: auto;
+    left: auto;
+  }
+  :lang(en) .deck:after {
+    background: linear-gradient(
+      transparent 25%,
+      #0c161541 44%,
+      #0a1211da 73%,
+      #0d1817 94%
+    );
+  }
+  :lang(en) .lobby .deck .info {
+    padding: 0 4px 9px;
+  }
+  :lang(en) .muster {
+    gap: 7px;
+  }
+  :lang(en) .muster .notables {
+    gap: 8px;
+    max-width: 100%;
+  }
+  :lang(en) .muster .loadout {
+    max-width: 100%;
+    align-items: stretch;
+  }
+  :lang(en) .loadout button {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.25;
+    padding: 5px 3px;
+  }
+  :lang(en) .lobby .actions select {
+    max-width: 39vw;
+    padding-inline: 5px;
+  }
+  :lang(en) .lobby .actions button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 655px) {
+  header,
+  body:has(.match) header {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  header #home,
+  body:has(.match) header #home {
+    font-size: clamp(15px, 4.6vw, 21px);
+    gap: 4px;
+  }
+  :lang(en) header #home,
+  html:lang(en) body:has(.match) header #home {
+    font-size: clamp(14px, 4.1vw, 19px);
+    max-width: 10em;
+    text-wrap: balance;
+  }
+  :lang(en) #home span {
+    display: none;
+  }
+  header #nav,
+  body:has(.match) #nav {
+    gap: 1px;
+  }
+  #nav button,
+  body:has(.match) #nav button {
+    padding: 0;
+    width: clamp(28px, 8.9vw, 40px);
+    height: 36px;
+  }
+  #nav button svg,
+  body:has(.match) #nav button svg {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  #nav button span {
+    display: none;
+  }
+}
+@media (max-width: 545px) {
+  :lang(en) .lobby .factions {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  :lang(en) .lobby .factions .deck:nth-last-child(3) {
+    grid-column: span 2;
+  }
+  :lang(en) .lobby .factions .deck:nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+  :lang(en) .lobby .deck {
+    height: clamp(90px, min(13svh, 29vw), 136px);
+  }
+  :lang(en) .lobby .deck .title {
+    font-size: clamp(10px, 3.04vw, 15px);
+  }
+  :lang(en) .muster .notable {
+    font-size: 12px;
+    line-height: 1.25;
+    max-width: 31%;
+  }
+  :lang(en) .muster .notable .art {
+    flex: none;
+  }
+  :lang(en) .plans-link {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  :lang(en) .identity {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 370px) {
+  #language {
+    font-size: 12px;
+    padding-inline: 1px;
+  }
+  :lang(en) .plans-link svg {
+    display: none;
+  }
+  :lang(en) .lobby .actions label {
+    font-size: 12px;
+  }
+  :lang(en) .lobby .actions button {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  :lang(en) .lobby .actions select {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 620px) and (max-height: 510px) {
+  :lang(en) .lobby .deck .title {
+    white-space: normal;
+    line-height: 1.12;
+  }
+  :lang(en) .lobby .deck .info {
+    padding: 0 3px 5px;
+  }
+  :is(:lang(en), :lang(ja)) .lobby .deck .cost {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    bottom: auto;
+    left: auto;
+    padding: 2px;
+    border-radius: 20px;
+    background: #0d1719c7;
+  }
+}
+
+/* Latin type runs along the side rail. Allow a second line for long offices. */
+:lang(en) .legend-rail .legend-title {
+  text-orientation: mixed;
+  letter-spacing: 0;
+  text-indent: 0;
+  font-size: clamp(9px, min(8.6cqw, calc(147cqh / (var(--letters) + 2))), 15px);
+  white-space: normal;
+  max-height: 92%;
+  text-wrap: balance;
+  text-align: center;
+  line-height: 1.1;
+  padding: 5px 3px;
+  outline-offset: -2px;
+}
+:lang(en) .print-art .legend-title {
+  font-size: clamp(
+    11px,
+    min(4.5cqw, calc(147cqh / (var(--letters) + 2))),
+    17px
+  );
+  padding: 9px 5px;
+  outline-offset: -4px;
+}
+:lang(en) .print-name h3 {
+  font: 700 clamp(5.8cqw, calc(141cqw / var(--letters)), 9cqw)/1.07 var(--serif);
+  white-space: normal;
+  text-wrap: balance;
+  text-shadow: 0 2px 5px #100c07;
+}
+:lang(en) .print-name b {
+  letter-spacing: 0;
+  font-size: 3.65cqw;
+  line-height: 1.23;
+}
+:lang(en) .print-name:has(strong) b {
+  max-width: 71%;
+}
+:lang(en) .print-name:has(strong) h3 {
+  max-width: 72%;
+  font-size: clamp(5.5cqw, calc(111cqw / var(--letters)), 9cqw);
+}
+:lang(ja) .print-name:has(strong) h3 {
+  font-size: min(12cqw, 17cqh, calc(64cqw / var(--letters)));
+}
+:lang(ja) .print-name:has(strong) b {
+  max-width: 72%;
+  letter-spacing: 0;
+}
+:lang(ja) .gamecard .type {
+  flex-wrap: wrap;
+}
+:lang(ja) .unit .unit-tag {
+  line-height: 1.2;
+}
+:lang(ja) .unit {
+  min-width: 99px;
+}
+:lang(ja) .unit.attacking .unit-tag {
+  font-size: min(11cqi, 12px);
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-width: 545px) {
+  :lang(ja) .lobby .deck .title {
+    font-size: clamp(12px, 3.6vw, 17px);
+  }
+}
+@supports (mask: none) or (-webkit-mask: none) {
+  @media (forced-colors: none) {
+    :lang(en) .cost i[class] {
+      overflow: hidden;
+    }
+  }
+}
+:lang(ja) .print-name h3 {
+  font-weight: 700;
+}
+:lang(en) .inscription .seal {
+  letter-spacing: 0.025em;
+}
+:lang(en) #albumList button {
+  display: grid;
+  grid-template-columns: 46px auto;
+  gap: 0 10px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.2;
+}
+:lang(en) #albumList .art {
+  grid-row: 1 / span 2;
+}
+:lang(en) #albumList small {
+  margin: 1px 0 0;
+  align-self: start;
+}
+:lang(en) #albumList b {
+  align-self: end;
+}
+:lang(en) .log-link {
+  white-space: normal;
+  text-align: inherit;
+  display: inline;
+  max-width: 100%;
+}
+:lang(en) .county-picks {
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+}
+:lang(en) .county-picks b {
+  font-size: 11px;
+}
+:lang(en) .activation .confirm-order {
+  flex-wrap: wrap;
+}
+:lang(en) .activation .confirm-order button {
+  max-width: 100%;
+  white-space: normal;
+}
+:lang(en) .plan-open {
+  white-space: normal;
+  flex-wrap: wrap;
+  line-height: 1.28;
+}
+:lang(en) .path-image h3 {
+  font-size: 16px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+:lang(en) .path-image > div {
+  flex-wrap: wrap;
+}
+:lang(en) .strategy-fx {
+  max-width: min(90vw, 640px);
+  width: max-content;
+  white-space: normal;
+  letter-spacing: 0;
+  text-align: center;
+}
+:lang(en) .gamecard .card-title {
+  font-size: clamp(12px, 1.55vh, 15px);
+  min-height: 2.65em;
+  display: grid;
+  place-items: center;
+  line-height: 1.12;
+  text-wrap: balance;
+  padding: 1px 2px 4px;
+  background: linear-gradient(transparent, #151510cf 28%, #1c1913 85%);
+}
+:lang(en) .gamecard .type {
+  flex-wrap: wrap;
+  white-space: normal;
+  line-height: 1.12;
+  font-size: 11px;
+}
+:lang(en) .unit .uname {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 2px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  white-space: normal;
+  min-height: 2.6em;
+  text-wrap: balance;
+  font-size: clamp(10px, 10.5cqi, 12px);
+}
+:lang(en) .unit .uname span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:lang(en) .unit .uname b,
+:lang(en) .unit:has(.legend-rail) .uname b {
+  position: static;
+  flex: none;
+  padding: 0;
+  background: none;
+  font-size: 12px;
+}
+:lang(en) .unit .unit-tag,
+:lang(en) .unit .skill-badge {
+  white-space: normal;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:lang(en) .unit .unit-tag {
+  font-size: 10.5px;
+}
+:lang(en) .unit .skill-id {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  background: #141513d6;
+  padding: 1px 3px;
+}
+:lang(en) .unit {
+  min-width: 108px;
+}
+:lang(en) .unit:has(.legend-rail) {
+  min-width: 116px;
+}
+:lang(en) .land {
+  min-width: 83px;
+}
+:lang(en) .land-name {
+  font-size: 11px;
+}
+:lang(en) .land-name .county-seal {
+  position: absolute;
+  bottom: 100%;
+  left: 2px;
+  font-size: 9px;
+}
+:lang(en) .side h3 {
+  font-size: 15px;
+  white-space: normal;
+  max-width: 15em;
+  line-height: 1.16;
+}
+:lang(en) .side .leader {
+  gap: 6px;
+}
+:lang(en) .side .banner h3 {
+  text-wrap: balance;
+}
+:lang(en) .side .banner h3 span {
+  max-width: 12em;
+}
+:lang(en) .chips {
+  min-width: 0;
+}
+:lang(en) .side .route-chip {
+  white-space: normal;
+  text-align: left;
+}
+:lang(en) .controls .last .log-link {
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  :lang(en) .side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 5px;
+  }
+  :lang(en) .side .lands,
+  :lang(en) .side .chips {
+    grid-column: 1/-1;
+  }
+  :lang(en) .side .banner {
+    min-width: 0;
+  }
+  :lang(en) .side h3 {
+    font-size: 13px;
+  }
+  :lang(en) .side .leader {
+    gap: 5px;
+    justify-content: space-between;
+  }
+  :lang(en) .side .status,
+  :lang(en) .side .meta {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  :lang(en) .side .meta {
+    gap: 4px;
+  }
+  :lang(en) .wealth {
+    gap: 2px;
+    padding: 4px;
+  }
+  :lang(en) .side .life {
+    font-size: 17px;
+    gap: 1px;
+  }
+  :lang(en) .side .life small {
+    font-size: 10px;
+  }
+  :lang(en) .unit,
+  :lang(en) .unit:has(.legend-rail) {
+    width: 110px;
+    min-width: 110px;
+  }
+  :lang(en) .unit .art {
+    aspect-ratio: 1.25;
+  }
+  :lang(en) .unit .uname {
+    font-size: 10.5px;
+    margin-top: 0;
+  }
+  :lang(en) .unit .unit-tag {
+    font-size: 10px;
+  }
+  :lang(en) .gamecard {
+    min-width: 121px;
+  }
+  :lang(en) .gamecard .card-title {
+    font-size: 12px;
+  }
+  :lang(en) .land {
+    min-width: 79px;
+  }
+  :lang(en) .controls button {
+    font-size: 13px;
+    line-height: 1.15;
+    padding-inline: 7px;
+    white-space: normal;
+  }
+  :lang(en) .controls .row {
+    margin-left: auto;
+    flex-shrink: 1;
+  }
+  :lang(en) .controls .mobile {
+    flex-shrink: 1;
+  }
+  :lang(en) .middle {
+    line-height: 1.28;
+    font-size: 12px;
+  }
+  :lang(en) .strategy-fx {
+    font-size: 15px;
+  }
+}
+@media (max-width: 490px) {
+  :lang(en) .side .life svg,
+  :lang(en) .side .avatar {
+    display: none;
+  }
+  :lang(en) .side .leader .route-chip {
+    font-size: 10px;
+    padding: 2px 3px;
+    line-height: 1.15;
+  }
+  :lang(en) .rival .leader:before {
+    content: "AI";
+    font: 700 10px var(--serif);
+    color: #f6cb94;
+  }
+  :lang(ja) .rival .leader:before {
+    content: "敵";
+  }
+  :lang(en) .side .land {
+    min-width: 75px;
+  }
+  :lang(en) .side .land-name {
+    font-size: 10px;
+  }
+  :lang(en) .controls button {
+    font-size: 12px;
+  }
+  :lang(en) .activation:has(.county-picks) .confirm-order {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  :lang(en) .top h2 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  :lang(en) .path-image h3 {
+    font-size: 14px;
+  }
+  :lang(en) .controls .mobile button {
+    max-width: 27vw;
+  }
+}

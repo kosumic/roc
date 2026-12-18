@@ -48,7 +48,16 @@ const keywords = {
 };
 type Keyword = keyof typeof keywords;
 const keywordNames = Object.keys(keywords) as Keyword[];
-const keywordPattern = new RegExp("《[^》]+》|" + keywordNames.join("|"), "g");
+const keywordLabels = languages.map(
+  (_, index) => new Map(keywordNames.map((k) => [aliases(k)[index], k])),
+);
+const keywordPatterns = keywordLabels.map((labels, index) => {
+  const terms = [...labels.keys()].map(regexLiteral).join("|");
+  return new RegExp(
+    index === 1 ? "\\b(?:" + terms + ")\\b" : "《[^》]+》|「[^」]+」|" + terms,
+    "g",
+  );
+});
 
 function emblem(name: Keyword) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="${keywords[name].path}"/></svg>`;
@@ -57,7 +66,7 @@ function emblem(name: Keyword) {
 // In hand, lineup and deck editor the outer card is already a button. Keep
 // one tab stop there and give keyboard users the whole set on card focus.
 function badge(name: Keyword, embedded = false, source = "") {
-  const attrs = `class="keyword" data-keyword="${name}" title="" aria-label="${name}" aria-description="${keywords[name].tip}"${source ? ` data-source="${source}"` : ""}`;
+  const attrs = `class="keyword" data-keyword="${name}" title="" aria-label="${tr(name)}" aria-description="${tr(keywords[name].tip)}"${source ? ` data-source="${source}"` : ""}`;
   return embedded
     ? `<span role="img" ${attrs}>${emblem(name)}</span>`
     : `<button type="button" ${attrs}>${emblem(name)}</button>`;
@@ -72,25 +81,26 @@ function keywordRow(names: Keyword[], embedded = false, unit?: Unit) {
   return `<span class="keyword-row">${marks.join("")}</span>`;
 }
 function ruleIcons(text: string, embedded = false) {
-  return text
+  return tr(text)
     .replaceAll("遗志 · 阵亡时", "遗志 · ")
-    .replace(keywordPattern, (word) =>
-      word in keywords ? badge(word as Keyword, embedded) : word,
-    )
+    .replace(keywordPatterns[language], (word) => {
+      const key = keywordLabels[language].get(word);
+      return key ? badge(key, embedded) : word;
+    })
     .replaceAll("</button>。", "</button>\u2060。");
 }
 function searchableRules(name: string) {
   const rules = description(name);
   return [
     rules,
-    rules.includes("铁蹄") ? "践踏 突破" : "",
-    rules.includes("迅捷") ? "敏捷 登场即可攻击" : "",
-    rules.includes("警戒") ? "进攻无须横置 攻击无须横置" : "",
+    rules.includes(tr("铁蹄")) ? "践踏 突破" : "",
+    rules.includes(tr("迅捷")) ? "敏捷 登场即可攻击" : "",
+    rules.includes(tr("警戒")) ? "进攻无须横置 攻击无须横置" : "",
   ].join(" ");
 }
 function keywordGuide() {
-  return `<h3>技能图标</h3><p>悬停、点按图标或用 Tab 键聚焦，查看技能说明。</p>
-    <div class="keyword-guide">${keywordNames.map((name) => `<span>${badge(name)}${name}</span>`).join("")}</div>`;
+  return `<h3>${tr("技能图标")}</h3><p>${tr("悬停、点按图标或用 Tab 键聚焦，查看技能说明。")}</p>
+    <div class="keyword-guide">${keywordNames.map((name) => `<span>${badge(name)}${tr(name)}</span>`).join("")}</div>`;
 }
 
 function bindKeywords() {
@@ -122,7 +132,7 @@ function bindKeywords() {
         if (seen.has(name)) return "";
         seen.add(name);
         const source = mark.dataset.source;
-        return `<div><span class="keyword">${emblem(name)}</span><div><b>${name}</b>${source ? `<small>${source}</small>` : ""}<p>${keywords[name].tip}</p></div></div>`;
+        return `<div><span class="keyword">${emblem(name)}</span><div><b>${tr(name)}</b>${source ? `<small>${tr(source)}</small>` : ""}<p>${tr(keywords[name].tip)}</p></div></div>`;
       })
       .join("");
     (item.closest("dialog") ?? document.body).append(tip);
