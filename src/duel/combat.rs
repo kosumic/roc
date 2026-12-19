@@ -3,6 +3,24 @@
 //! Damage can then be divided freely. No instant can interrupt assignment.
 use super::*;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DamageStep {
+    Single,
+    First,
+    Normal,
+}
+
+impl DamageStep {
+    pub(super) fn power(self, player: &Player, unit: &Unit) -> i32 {
+        let power = player.power(unit).max(0);
+        match self {
+            Self::Single => power,
+            Self::First => unit.strikes(power)[0],
+            Self::Normal => unit.strikes(power)[1],
+        }
+    }
+}
+
 impl Unit {
     pub(crate) fn health(&self) -> i32 {
         stats(self.card).1 + self.defense_bonus - self.damage
@@ -25,16 +43,22 @@ impl Player {
         self.units.iter().filter(move |v| v.guarding == attacker)
     }
 
-    // Each blocker must survive even if the attacker concentrates every
-    // point on it. Only then is a combined kill free of casualties.
-    pub(super) fn stops_without_loss(&self, attacker: &Unit, power: i32) -> bool {
-        self.units
-            .iter()
-            .filter(|v| v.can_block())
-            .map(|v| self.block_stats(v))
-            .filter_map(|[counter, hp]| (hp > power).then_some(counter))
-            .sum::<i32>()
-            >= attacker.health()
+    // A blocker that can finish the attacker early only needs to survive
+    // the first strike. Otherwise it must withstand both hits on its own.
+    pub(super) fn stops_without_loss(&self, attacker: &Unit, power: i32, air: bool) -> bool {
+        let [first, normal] = attacker.strikes(power);
+        let (mut early, mut total) = (0, 0);
+        for v in self.units.iter().filter(|v| v.can_block(air)) {
+            let [counter, hp] = self.block_stats(v);
+            let [a, b] = v.strikes(counter);
+            if hp > first {
+                early += a;
+            }
+            if hp > first + normal {
+                total += a + b;
+            }
+        }
+        early >= attacker.health() || total >= attacker.health()
     }
 
     // The defender picker and the AI both need the stats after declaration.
@@ -71,13 +95,13 @@ impl Split {
                 .all(|&(id, n)| n >= defending.unit(id).unwrap().health())
     }
     pub(crate) fn adjustable(&self) -> bool {
-        self.guards.len() > 1 || (self.guards.len() == 1 && self.trample)
+        self.power > 0 && (self.guards.len() > 1 || (self.guards.len() == 1 && self.trample))
     }
 
-    fn new(game: &Duel, unit: &Unit) -> Self {
+    fn new(game: &Duel, unit: &Unit, step: DamageStep) -> Self {
         let attacking = &game.p[game.active];
         let defending = &game.p[1 - game.active];
-        let power = attacking.power(unit).max(0);
+        let power = step.power(attacking, unit);
         let mut split = Split {
             attacker: unit.id,
             power,
@@ -90,16 +114,23 @@ impl Split {
         let mut defense = 0;
         let mut protected = false;
         for v in defending.blockers(unit.id) {
-            split.guards.push((v.id, v.health()));
-            split.counter += defending.power(v).max(0);
+            split
+                .guards
+                .push((v.id, if power > 0 { v.health() } else { 0 }));
+            split.counter += step.power(defending, v);
             defense += v.health();
             protected |= game.prevents_damage(v);
         }
+        if power == 0 {
+            return split; // Surviving blockers can still deal damage this step.
+        }
+        // An organization lost in the first step is no longer a target.
+        let target = unit.attack == 1 || defending.org > 0;
         // Only offer a direct allocation if enough damage exists to deal
         // lethal to every remaining blocker and still have a point left.
-        split.trample = power > defense && attacking.breaks_through(unit);
+        split.trample = target && power > defense && attacking.breaks_through(unit);
         if split.guards.is_empty() {
-            if !unit.blocked || split.trample {
+            if target && (!unit.blocked || split.trample) {
                 split.direct = power;
             }
         } else if split.trample {
@@ -158,8 +189,89 @@ impl Split {
 }
 
 impl Duel {
+    // A replay may stop while declarations are still editable. Withdraw
+    // only the now-illegal selections. Confirmed attacks and blocks stand.
+    pub(crate) fn replay_rules(&mut self, version: u8) {
+        let upgrade = self.rules_version < 12 && version >= 12;
+        self.rules_version = version;
+        if !upgrade {
+            return;
+        }
+        match self.phase {
+            Attack => {
+                let p = &mut self.p[self.active];
+                let withdraw: Vec<_> = p
+                    .units
+                    .iter()
+                    .filter(|u| u.attack != 0 && u.defender(p.org))
+                    .map(|u| u.id)
+                    .collect();
+                for id in withdraw {
+                    p.assign_attack(id, 0);
+                }
+            }
+            Block => {
+                let [a, b] = self.p.each_mut();
+                let (attacking, defending) = if self.active == 0 { (a, b) } else { (b, a) };
+                for v in &mut defending.units {
+                    if let Some(u) = attacking.unit(v.guarding)
+                        && !v.can_block(u.airborne(version))
+                    {
+                        v.guard(0);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
     pub(super) fn prevents_damage(&self, unit: &Unit) -> bool {
         self.rules_version >= 10 && unit.safe
+    }
+
+    /// Counterdamage in each step and overflow assuming no more responses.
+    /// Use the player's allocation if available, otherwise the recommendation.
+    pub(crate) fn strike_preview(&self, attacker: &Unit) -> Option<[i32; 3]> {
+        let a = &self.p[self.active];
+        let d = &self.p[1 - self.active];
+        let [first, normal] = attacker.strikes(a.power(attacker));
+        if self.rules_version < 11
+            || (first == 0
+                && !d
+                    .blockers(attacker.id)
+                    .any(|v| v.strikes(d.power(v))[0] > 0))
+        {
+            return None;
+        }
+        let recommended;
+        let s = if self.phase == Assign {
+            let s = self.splits.iter().find(|s| s.attacker == attacker.id)?;
+            match self.damage_step {
+                DamageStep::Single => return None,
+                DamageStep::Normal => return Some([0, s.counter, s.direct]),
+                DamageStep::First => s,
+            }
+        } else {
+            recommended = Split::new(self, attacker, DamageStep::First);
+            &recommended
+        };
+        let mut counter = 0;
+        let mut spill = s.direct;
+        if self.prevents_damage(attacker) || s.counter < attacker.health() {
+            let mut defense = 0;
+            for &(id, amount) in &s.guards {
+                let v = d.unit(id).unwrap();
+                let hp = v.health() - if self.prevents_damage(v) { 0 } else { amount };
+                if hp > 0 {
+                    defense += hp;
+                    counter += v.strikes(d.power(v))[1];
+                }
+            }
+            if a.breaks_through(attacker) {
+                spill += (normal - defense).max(0);
+            }
+        }
+        Some([s.counter, counter, spill])
     }
 
     pub(super) fn protection_score(&self, unit: &Unit) -> i32 {
@@ -180,7 +292,11 @@ impl Duel {
         }
         let enemy = &self.p[1 - self.actor];
         let incoming = if unit.attack != 0 {
-            enemy.blockers(unit.id).map(|v| enemy.power(v)).sum()
+            if let Some([first, normal, _]) = self.strike_preview(unit) {
+                first + normal
+            } else {
+                enemy.blockers(unit.id).map(|v| enemy.power(v)).sum()
+            }
         } else if let Some(attacker) = enemy.unit(unit.guarding) {
             // The final instant resolves directly into damage assignment.
             let boosts = self
@@ -188,7 +304,17 @@ impl Duel {
                 .iter()
                 .filter(|&&(_, card, id)| card == "穿插突击" && id == attacker.id)
                 .count();
-            enemy.power(attacker) + 2 * boosts as i32
+            let [first, normal] = attacker.strikes(enemy.power(attacker) + 2 * boosts as i32);
+            let defenders = &self.p[self.actor];
+            let early: i32 = defenders
+                .blockers(attacker.id)
+                .map(|v| v.strikes(defenders.power(v))[0])
+                .sum();
+            if early >= attacker.health() && !self.prevents_damage(attacker) {
+                first
+            } else {
+                first + normal
+            }
         } else {
             return -1;
         };
@@ -201,19 +327,38 @@ impl Duel {
         }
     }
 
+    // Do not spend the last ready interceptor before a lethal air raid.
+    // A tapped enemy will normally untap before its next attack.
+    pub(super) fn needs_air_cover(&self, unit: &Unit) -> bool {
+        let p = &self.p[self.actor];
+        let enemy = &self.p[1 - self.actor];
+        unit.can_block(true)
+            && enemy.units.iter().any(|u| {
+                let raid = i32::from(u.card == "东北航空队" && p.org == 0);
+                u.airborne(self.rules_version)
+                    && raid < p.life
+                    && raid + u.total_damage(enemy.power_for(u, true, false)) >= p.life
+            })
+            && !p
+                .units
+                .iter()
+                .any(|v| v.id != unit.id && v.attack == 0 && v.can_block(true))
+    }
+
     pub(super) fn offer_blocks(&self, add: &mut impl FnMut(Card, usize, usize, String, i32)) {
         let p = &self.p[self.actor];
         let e = &self.p[self.active];
         // Keep the original moves (including confirm) at their old indices
         // so a saved one-on-one game can be replayed without guessing ids.
         let mut extra = Vec::new();
-        let available: i32 = p
-            .units
-            .iter()
-            .filter(|v| v.can_block() && v.guarding == 0)
-            .map(|v| p.block_stats(v)[0])
-            .sum();
-        for v in p.units.iter().filter(|v| v.can_block()) {
+        let available = |air| {
+            p.units
+                .iter()
+                .filter(|v| v.guarding == 0 && v.can_block(air))
+                .map(|v| v.total_damage(p.block_stats(v)[0]))
+                .sum::<i32>()
+        };
+        for v in p.units.iter().filter(|v| v.can_block(false)) {
             let [block_power, block_health] = p.block_stats(v);
             if v.guarding != 0 {
                 add("guard", v.id, 0, "取消阻挡".into(), -1);
@@ -223,14 +368,29 @@ impl Duel {
                 .iter()
                 .filter(|u| u.attack != 0 && u.id != v.guarding)
             {
-                let power = e.power(u);
-                let can_survive = block_health > power;
+                let air = u.airborne(self.rules_version);
+                if air && !v.can_block(true) {
+                    continue;
+                }
+                let [first, normal] = u.strikes(e.power(u));
+                let power = first + normal;
+                let [early, late] = v.strikes(block_power);
+                let counter_power = early + if block_health > first { late } else { 0 };
+                let can_survive =
+                    block_health > first && (early >= u.health() || block_health > power);
                 let mut defenders = p.blockers(u.id).peekable();
                 let together = defenders.peek().is_some();
                 if v.guarding == 0 && !together {
+                    // Cover the aircraft first when another blocker can take the ground lane.
+                    let scarce = air
+                        && p.units
+                            .iter()
+                            .any(|g| g.guarding == 0 && g.can_block(false) && !g.can_block(true));
                     let score = power * 5
                         + if can_survive { 9 } else { -p.power(v) }
-                        + if block_power >= u.health() { 8 } else { 0 }
+                        + if counter_power >= u.health() { 8 } else { 0 }
+                        + if v.plunders() { counter_power } else { 0 }
+                        + if scarce { 25 } else { 0 }
                         + if u.attack == 2 && p.org >= 7 { 30 } else { 0 };
                     add("guard", v.id, u.id, format!("阻挡{}", u.card), score);
                     continue;
@@ -240,7 +400,7 @@ impl Duel {
                 if v.guarding == 0 {
                     let (mut counter, mut defense) = (0, 0);
                     for guard in defenders {
-                        counter += p.power(guard);
+                        counter += guard.total_damage(p.power(guard));
                         defense += guard.health();
                     }
                     let need = u.health() - counter;
@@ -251,7 +411,7 @@ impl Duel {
                     };
                     // Cover unblocked attackers first. Commit additional units
                     // for a reachable kill or to absorb overflow, never in a loop.
-                    if (need > 0 && available >= need) || spill > 0 {
+                    if (need > 0 && available(air) >= need) || spill > 0 {
                         score = 3
                             + block_power.min(need.max(0))
                             + if can_survive { 4 } else { 0 }
@@ -307,18 +467,46 @@ impl Duel {
         self.passed = false;
     }
 
-    pub(super) fn prepare_damage(&mut self) {
+    pub(super) fn begin_damage(&mut self) {
+        let a = &self.p[self.active];
+        let d = &self.p[1 - self.active];
+        let early = self.rules_version >= 11
+            && (a
+                .units
+                .iter()
+                .any(|u| u.attack != 0 && u.strikes(a.power(u))[0] > 0)
+                || d.units.iter().any(|v| {
+                    v.guarding != 0 && a.unit(v.guarding).is_some() && v.strikes(d.power(v))[0] > 0
+                }));
+        self.damage_step = if early {
+            DamageStep::First
+        } else {
+            DamageStep::Single
+        };
+        if !self.pause_for_assignment() {
+            self.combat();
+        }
+    }
+
+    pub(super) fn recommend_damage(&mut self) {
         let a = &self.p[self.active];
         self.splits = a
             .units
             .iter()
             .filter(|u| u.attack != 0)
-            .map(|u| Split::new(self, u))
+            .map(|u| Split::new(self, u, self.damage_step))
+            .filter(|s| s.direct > 0 || s.counter > 0 || (!s.guards.is_empty() && s.power > 0))
             .collect();
+    }
+
+    /// Only stop for input when the current step has a real choice.
+    pub(super) fn pause_for_assignment(&mut self) -> bool {
+        self.recommend_damage();
         if self.splits.iter().any(Split::adjustable) {
             self.phase = Assign;
+            true
         } else {
-            self.combat();
+            false
         }
     }
 

@@ -1,7 +1,9 @@
 //! Reproducible, seat-balanced AI play. Each ordered matchup has a designated
 //! deck whose results are counted. Its reverse matchup uses independent deals.
 //! --compare replays each deal with each of that deck's three commitments.
-use roc::duel::{Card, Duel, PRESETS, land, legend, mulligan, preset, preset_name, recommended};
+use roc::duel::{
+    Card, Duel, ORGS, PRESETS, Phase, land, legend, mulligan, preset, preset_name, recommended,
+};
 use std::{collections::BTreeSet, env, thread};
 
 #[derive(Default)]
@@ -9,6 +11,10 @@ struct Stats {
     games: usize,
     wins: usize,
     first_wins: usize,
+    response_available: usize,
+    reply_available: usize,
+    behind: usize,
+    comebacks: usize,
     spent_influence: usize,
     invested: usize,
     ultimate: usize,
@@ -36,8 +42,14 @@ struct Stats {
     people: BTreeSet<Card>,
 }
 
+struct Outcome {
+    won: bool,
+    had_org: bool,
+    suggested: usize,
+}
+
 impl Stats {
-    fn play(&mut self, a: usize, b: usize, run: usize, forced: Option<usize>) {
+    fn play(&mut self, a: usize, b: usize, run: usize, forced: Option<usize>) -> Outcome {
         // Four consecutive games cover each combination of seat and initiative.
         let seat = run % 2;
         let (left, right) = if seat == 0 { (a, b) } else { (b, a) };
@@ -74,12 +86,29 @@ impl Stats {
         let mut second_city = false;
         let mut reused_city = false;
         let mut peace = false;
+        let mut response = false;
+        let mut reply = false;
+        let mut fifth_turn = None;
+        // Deals ending before commitment have identical outcomes on all three
+        // paths. Count them once, with the first path as a placeholder.
+        let (mut had_org, mut suggested) = (false, 0);
         for _ in 0..2500 {
             held_discipline |= game.p[seat].hand.contains(&"严明军纪");
             if game.winner.is_some() {
                 break;
             }
             let moves = game.choices();
+            // Count actual legal opportunities, even when the AI passes.
+            if forced.is_none() {
+                if game.phase == Phase::React && moves.iter().any(|m| m.0 == "play") {
+                    response = true;
+                    reply |= game.stack.last().is_some_and(|m| m.0 != game.actor);
+                }
+                // One snapshot after the draw and start-of-turn triggers.
+                if game.turn == (if first { 9 } else { 10 }) && game.phase == Phase::Main {
+                    fifth_turn.get_or_insert(game.p[1 - seat].life - game.p[seat].life);
+                }
+            }
             let mut action = &moves[recommended(&moves).unwrap_or_else(|| {
                 let player=&game.p[game.actor];
                 panic!("no moves: {left} {right} {seed} route {forced:?}, turn {}, {:?}, hand {}, pile {}, authority {}, last {:?}",game.turn,game.phase,player.hand.len(),player.pile.len(),player.life,game.log.iter().rev().take(4).collect::<Vec<_>>())
@@ -88,6 +117,9 @@ impl Stats {
                 if let Some(k) = forced
                     && action.0 == "route"
                 {
+                    let p = &game.p[seat];
+                    had_org = p.org > 0 || p.hand.contains(&ORGS[p.faction]);
+                    suggested = action.1;
                     action = moves.iter().find(|m| m.0 == "route" && m.1 == k).unwrap();
                 }
                 let p = &game.p[seat];
@@ -144,6 +176,12 @@ impl Stats {
         self.games += 1;
         self.wins += usize::from(won);
         self.first_wins += usize::from(first && won);
+        self.response_available += usize::from(response);
+        self.reply_available += usize::from(reply);
+        if fifth_turn.is_some_and(|gap| gap >= 5) {
+            self.behind += 1;
+            self.comebacks += usize::from(won);
+        }
         assert_eq!(game.p[1 - game.winner.unwrap()].life, 0);
         assert!(game.p[game.winner.unwrap()].life > 0);
         self.invested += usize::from(influence[0]);
@@ -170,6 +208,11 @@ impl Stats {
             self.picks[k] += 1;
             self.names[k] = p.plan_name();
         }
+        Outcome {
+            won,
+            had_org,
+            suggested,
+        }
     }
     fn pct(&self, n: usize) -> f64 {
         100. * n as f64 / self.games as f64
@@ -192,6 +235,25 @@ impl Stats {
     }
 }
 
+// Does knowing the opponent or holding an organization help choose a route?
+// Alternate blocks of four deals to balance seats. Choose on one half, count
+// wins on the other, then swap. Break ties by the same route order throughout.
+fn evaluate_routes(matchups: &[[[usize; 3]; 2]]) -> (usize, usize) {
+    let (mut fixed, mut tailored) = (0, 0);
+    for train in 0..2 {
+        let test = 1 - train;
+        let common = (0..3)
+            .max_by_key(|&k| matchups.iter().map(|m| m[train][k]).sum::<usize>())
+            .unwrap();
+        for wins in matchups {
+            let best = (0..3).max_by_key(|&k| wins[train][k]).unwrap();
+            fixed += wins[test][common];
+            tailored += wins[test][best];
+        }
+    }
+    (fixed, tailored)
+}
+
 fn main() {
     let args = env::args().skip(1).collect::<Vec<_>>();
     let n = args.first().map_or(Some(120), |a| a.parse::<usize>().ok());
@@ -207,27 +269,48 @@ fn main() {
     let jobs: Vec<_> = (0..PRESETS)
         .map(|a| {
             thread::spawn(move || {
-                let mut rows = Vec::new();
-                for k in 0..if compare { 3 } else { 1 } {
-                    let mut stats = Stats::default();
-                    for b in (0..PRESETS).filter(|&b| b != a) {
-                        for run in 0..n {
-                            stats.play(a, b, run, compare.then_some(k));
+                let mut rows =
+                    Vec::from_iter((0..if compare { 3 } else { 1 }).map(|_| Stats::default()));
+                let mut changed = 0usize;
+                let mut matchups = [[[0usize; 3]; 2]; PRESETS];
+                let mut organizations = [[[0usize; 3]; 2]; 2];
+                let mut recommended_wins = 0;
+                for b in (0..PRESETS).filter(|&b| b != a) {
+                    for run in 0..n {
+                        let mut wins = 0;
+                        for (k, stats) in rows.iter_mut().enumerate() {
+                            let result = stats.play(a, b, run, compare.then_some(k));
+                            if result.won {
+                                wins += 1;
+                                matchups[b][run / 4 % 2][k] += 1;
+                                organizations[usize::from(result.had_org)][run / 4 % 2][k] += 1;
+                                recommended_wins += usize::from(result.suggested == k);
+                            }
                         }
+                        // Same seats, opponent and shuffle, only the route changes.
+                        changed += usize::from(wins > 0 && wins < rows.len());
                     }
-                    rows.push(stats);
                 }
-                rows
+                let (fixed, opponent) = evaluate_routes(&matchups);
+                let (_, org) = evaluate_routes(&organizations);
+                (rows, changed, fixed, opponent, org, recommended_wins)
             })
         })
         .collect();
     let mut games = 0;
+    let (mut responses, mut replies, mut behind, mut comebacks, mut changes) = (0, 0, 0, 0, 0);
+    let (mut fixed, mut tailored, mut by_org, mut suggested) = (0, 0, 0, 0);
     let mut cities = BTreeSet::new();
     let mut people = BTreeSet::new();
     let mut routes = BTreeSet::new();
     let mut unused = Vec::new();
     for (a, job) in jobs.into_iter().enumerate() {
-        let rows = job.join().unwrap();
+        let (rows, changed, common, by_opponent, organization, ai) = job.join().unwrap();
+        changes += changed;
+        fixed += common;
+        tailored += by_opponent;
+        by_org += organization;
+        suggested += ai;
         let name = preset_name(a);
         print!("{name}　");
         let mut here = BTreeSet::new();
@@ -277,6 +360,10 @@ fn main() {
                 }
             }
             games += s.games;
+            responses += s.response_available;
+            replies += s.reply_available;
+            behind += s.behind;
+            comebacks += s.comebacks;
             routes.extend(s.names.into_iter().filter(|c| !c.is_empty()));
             here.extend(s.cities.iter().copied());
             people.extend(s.people.iter().copied());
@@ -288,6 +375,18 @@ fn main() {
             }
         }
         cities.extend(here);
+    }
+    if compare {
+        println!("同牌序 {} 组　更换路线改变胜负 {changes} 组", games / 3);
+        if n >= 8 {
+            println!(
+                "交叉验证　每副牌固定路线 {fixed} 胜　按对手选路线 {tailored} 胜　按手中或场上是否有组织选路线 {by_org} 胜"
+            );
+        }
+        println!("电脑原本推荐的路线 {suggested} 胜");
+    } else {
+        println!("任一方可出即时牌回应 {responses} 局　可回应对方栈顶牌 {replies} 局");
+        println!("统计方第五个回合开始落后至少 5 点统治力 {behind} 局　其中获胜 {comebacks} 局");
     }
     println!(
         "{games} 局　选定 {} 条路线　发动 {} 座城市　打出 {} 位传奇",

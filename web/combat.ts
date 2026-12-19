@@ -1,5 +1,5 @@
 // All edits are indexed legal engine choices. No hit points change until
-// every attacker has assigned its full power and the player confirms.
+// every attacker in the current step has assigned its power and the player confirms.
 type Split = {
   attacker: number;
   counter: number;
@@ -11,11 +11,16 @@ type Split = {
 
 function combatLessons() {
   const scenes = [
-    ["议会卫队", "合挡", "调动两支守军，拦住讨逆军。"],
+    ["议会卫队", "合挡", "调动两支部队，拦住讨逆军。"],
     ["敢死队", "分配伤害", "4 点伤害，集中打击徐树铮还是卫戍营？"],
     ["新编旅", "铁蹄", "两支步兵各挡 2 点，剩下 1 点打向政权。"],
     ["第七军", "合攻", "派李宗仁和第七军进攻同一目标，比较合攻前后的力量。"],
     ["严明军纪", "保护", "用《严明军纪》挡下反击，保住北洋步兵。"],
+    ["张宗昌", "掠夺", "张宗昌和新编旅都是 3/3，谁阻挡能恢复统治力？"],
+    ["韩复榘", "先攻", "用 3/2 韩复榘拦住 3/3 野战炮队。"],
+    ["白崇禧", "连击", "白崇禧被两支步兵合挡。第一击要不要集中火力？"],
+    ["东北航空队", "空军", "航空队和装甲车队同时来袭。哪支部队能拦截空军？"],
+    ["地方民团", "守军", "用地方民团挡住炮队，下回合打出广州市政厅再反攻。"],
   ];
   modal(
     "战斗演练",
@@ -38,9 +43,16 @@ function combatLessons() {
 function guardsOf(u: Unit, enemy: Player) {
   return enemy.units.filter((v) => v.guard === u.id);
 }
+function counterForecast([first, normal]: NonNullable<Unit["strikePreview"]>) {
+  return fmt("预计反击 · 先攻 {0} 点，普通 {1} 点", first, normal);
+}
 function counterText(u: Unit, guards: Unit[]) {
-  const power = guards.reduce((n, v) => n + v.atk, 0);
+  const preview = u.strikePreview;
+  const power = preview
+    ? preview[0] + preview[1]
+    : guards.reduce((n, v) => n + v.atk, 0);
   if (u.keywords.includes("保护")) return fmt("防止 {0} 点反击伤害", power);
+  if (preview) return counterForecast(preview);
   return power >= u.hp
     ? fmt("反击 {0} 点，可击败", power)
     : fmt("反击 {0} 点，还差 {1} 点", power, u.hp - power);
@@ -75,9 +87,14 @@ function markFights() {
 }
 function guardHint() {
   const picked = g.p[0].units.filter((v) => v.guard);
+  if (
+    !picked.length &&
+    g.p[1].units.some((u) => u.aim && u.keywords.includes("空军"))
+  )
+    return tr("只有空军和防空单位能拦截空军。");
   if (!picked.length) return tr(hints.Block);
   if (picked.some((v) => v.guard !== picked[0].guard))
-    return fmt("已指派 {0} 支守军，点进攻者调整阻挡。", picked.length);
+    return fmt("已指派 {0} 支部队阻挡，点进攻者调整阻挡。", picked.length);
   const u = g.p[1].units.find((v) => v.id === picked[0].guard)!;
   return fmt(
     picked.length > 1 ? "{0} 支合挡{1}　{2}" : "{0} 支阻挡{1}　{2}",
@@ -109,18 +126,23 @@ function defenseOptions(attacker: Unit) {
             ? "加入合挡"
             : "阻挡";
       return `<button type="button" class="guard-pick" aria-pressed="${guarding}" data-do="cover:${g.moves.indexOf(move)}:${attacker.id}" data-guard="${v.id}">
-    ${art(v.name)}<span><b>${tr(v.name)} #${v.id}</b><small>${bonus ? tr("阻挡时") + " " : ""}${atk}/${hp}${!guarding && v.guard ? "　" + tr("正阻挡") + " #" + v.guard : ""}</small></span>
+    ${art(v.name)}<span><b>${tr(v.name)} #${v.id}</b><small>${bonus ? tr("阻挡时") + " " : ""}${atk}/${hp} ${keywordRow(v.keywords, true, v)}${!guarding && v.guard ? "　" + tr("正阻挡") + " #" + v.guard : ""}</small></span>
     <strong>${guarding ? icon("check") : ""}${tr(label)}</strong></button>`;
     })
     .join("");
-  if (!rows) return `<p>${tr("没有可用的阻挡单位。")}</p>`;
-  const gap = attacker.atk - chosen.reduce((n, v) => n + v.hp, 0);
+  const air = attacker.keywords.includes("空军");
+  if (!rows)
+    return `<p>${tr(air ? "没有可拦截的空军或防空单位。" : "没有可用的阻挡单位。")}</p>`;
+  const gap =
+    attacker.strikePreview?.[2] ??
+    attacker.atk - chosen.reduce((n, v) => n + v.hp, 0);
   const excess =
     attacker.keywords.includes("铁蹄") && chosen.length && gap > 0
       ? `<p class="spill">${fmt("铁蹄最多还能对{0}造成 {1} 点伤害。", tr(attacker.aim === 1 ? "政权" : "组织"), gap)}</p>`
       : "";
   return `<section class="guard-list">
-    <div class="row" aria-live="polite"><b>${tr("指派守军")}</b><span>${chosen.length ? counterText(attacker, chosen) : tr("可选多支")}</span></div>
+    <div class="row" aria-live="polite"><b>${tr("指派阻挡者")}</b><span>${chosen.length ? counterText(attacker, chosen) : tr("可选多支")}</span></div>
+    ${air ? `<small>${tr("只有空军和防空单位能拦截空军。")}</small>` : ""}
     ${rows}${excess}<small>${tr("再次点按可取消。回到战场后，点「完成阻挡」确认所有部署。")}</small>
     ${btn("close", "回到战场", "primary")}</section>`;
 }
@@ -183,13 +205,16 @@ function damageRow(s: Split, id: number, n: number) {
 }
 function damageGroup(s: Split) {
   const u = g.p[0].units.find((v) => v.id === s.attacker)!;
+  const preview =
+    g.damageStep === "First" && !s.remaining ? u.strikePreview : undefined;
+  const total = s.counter + (preview?.[1] ?? 0);
+  const survival =
+    total >= u.hp ? tr("将阵亡") : fmt("余 {0} 防御", u.hp - total);
   const result = u.keywords.includes("保护")
-    ? fmt("防止 {0} 点反击伤害", s.counter)
-    : fmt(
-        "受到 {0} 点反击，{1}",
-        s.counter,
-        s.counter >= u.hp ? tr("将阵亡") : fmt("余 {0} 防御", u.hp - s.counter),
-      );
+    ? fmt("防止 {0} 点反击伤害", total)
+    : preview
+      ? counterForecast(preview) + " · " + survival
+      : fmt("受到 {0} 点反击，{1}", s.counter, survival);
   const through = s.trample ? damageRow(s, 0, s.direct) : "";
   return `<section class="split">
     <div class="split-head">${art(u.name)}
@@ -209,8 +234,12 @@ function damagePanel() {
   const top = dialog.open ? dialog.scrollTop : 0;
   const focus = (document.activeElement as HTMLElement)?.dataset.slot;
   modal(
-    "分配战斗伤害",
-    `<p class="split-intro">${tr("用 − 收回点数，再用 + 分配。所有守军同时反击。")}${trample ? tr("铁蹄须先按每支守军的剩余防御分配伤害，受保护的守军也要计算。") : ""}</p>
+    g.damageStep === "First"
+      ? "分配先攻伤害"
+      : g.damageStep === "Normal"
+        ? "分配普通伤害"
+        : "分配战斗伤害",
+    `<p class="split-intro">${tr("用 − 收回点数，再用 + 分配。")}${g.damageStep === "First" ? tr("先攻和连击单位先出手，阵亡的阻挡者无法再反击。") : ""}${trample ? tr("铁蹄须先按每个阻挡者的剩余防御分配伤害，受保护的阻挡者也要计算。") : ""}</p>
     ${g.splits.map(damageGroup).join("")}
     <div class="split-footer">
       ${command(suggested)}

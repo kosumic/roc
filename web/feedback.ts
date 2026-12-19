@@ -112,12 +112,22 @@ function amount(at: Point, delta: number, delay: number, influence = false) {
   );
 }
 
+// Two automatically resolved steps can arrive in a single action.
+const secondHitDelay = 220;
+function hitDelay(after: State, index: number) {
+  return after.firstStrikes && index >= after.firstStrikes ? secondHitDelay : 0;
+}
+
 // Snapshot attack lines before casualties leave the board.
 function captureCombat(before: State, after: State) {
   const side = before.active;
-  const lines: { from: Point; to: Point }[] = [];
+  const lines: { from: Point; to: Point; delay: number }[] = [];
+  const lastHit = new Map<number, number>();
   const defender = side ? ".mine" : ".rival";
-  for (const [id, guard, aim] of after.strikes) {
+  for (const [i, [id, guard, aim]] of after.strikes.entries()) {
+    const delay = hitDelay(after, i);
+    lastHit.set(id, delay);
+    if (guard) lastHit.set(guard, delay);
     const origin = app.querySelector('[data-do="unit:' + id + '"]');
     const target = app.querySelector(
       guard
@@ -125,7 +135,7 @@ function captureCombat(before: State, after: State) {
         : defender + (aim === 2 ? " .org" : " .life"),
     );
     if (origin && target)
-      lines.push({ from: center(origin), to: center(target) });
+      lines.push({ from: center(origin), to: center(target), delay });
   }
   // Keep the image at the hit location until the stroke reaches it. The
   // departing copy is decorative, so it cannot take clicks from the new row.
@@ -138,13 +148,11 @@ function captureCombat(before: State, after: State) {
         const pos = center(unit);
         const row = unit.parentElement!.getBoundingClientRect();
         if (pos.x < row.left || pos.x > row.right) continue;
-        const hit = after.strikes.some(
-          ([id, guard]) => id === u.id || guard === u.id,
-        );
+        const hit = lastHit.get(u.id);
         const copy = fx(
           pos,
           "depart",
-          hit
+          hit !== undefined
             ? [
                 { opacity: 1, filter: "brightness(1.65)" },
                 {
@@ -161,7 +169,7 @@ function captureCombat(before: State, after: State) {
                 },
               ],
           260,
-          hit ? 150 : 0,
+          hit !== undefined ? 150 + hit : 0,
         );
         const box = unit.getBoundingClientRect();
         copy.style.width = box.width + "px";
@@ -184,20 +192,31 @@ function feedback(
   const animate = motionOn();
   const actor = before.actor;
   const result = after.winner !== 2;
-  const delay = lines.length ? 155 : 45;
+  const delay = lines.length ? 155 + lines[lines.length - 1].delay : 45;
   const stagger = Math.min(45, 130 / Math.max(1, lines.length));
   if (after.strikes.length) {
-    const engaged = new Set(after.strikes.map(([id]) => id));
-    const troops = before.p[before.active].units.filter(
-      (u) => u.army && engaged.has(u.id),
+    const playStep = (hits: State["strikes"], start: number) => {
+      if (!hits.length) return;
+      const engaged = new Set(hits.map(([id]) => id));
+      const troops = before.p
+        .flatMap((p) => p.units)
+        .filter((u) => u.army && engaged.has(u.id));
+      const guns = troops.filter((u) =>
+        ["野战炮队", "山地炮队", "装甲车队"].includes(u.name),
+      ).length;
+      if (troops.length)
+        void sounds.fire(troops.length - guns, guns > 0, start);
+      else sounds.play("strike", 0.05 + start);
+    };
+    playStep(after.strikes.slice(0, after.firstStrikes), 0);
+    playStep(
+      after.strikes.slice(after.firstStrikes),
+      hitDelay(after, after.firstStrikes) / 1000,
     );
-    const guns = troops.filter((u) =>
-      ["野战炮队", "山地炮队", "装甲车队"].includes(u.name),
-    ).length;
-    if (troops.length) void sounds.fire(troops.length - guns, guns > 0);
-    else sounds.play("strike", 0.05);
     if (animate)
-      lines.forEach(({ from, to }, i) => strike(from, to, stagger * i));
+      lines.forEach(({ from, to, delay }, i) =>
+        strike(from, to, delay + stagger * i),
+      );
   }
   if (result)
     sounds.play(after.winner === 0 ? "win" : "loss", lines.length ? 0.34 : 0);

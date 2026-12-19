@@ -57,6 +57,9 @@ const landmarks: Record<string, string> = {
 function localAlbumTarget(term: string) {
   if (term === "践踏" || term === "突破") return "铁蹄";
   if (term === "敏捷") return "迅捷";
+  if (term === "系命") return "掠夺";
+  if (term === "飞行") return "空军";
+  if (term === "延势") return "防空";
   return (
     [
       ...Object.keys(archive.notes),

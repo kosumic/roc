@@ -147,7 +147,7 @@ pub fn org_skills(f: usize) -> [OrgSkill; 3] {
             minus("联乡自保", "生成三支 1/1 民团，恢复 1 点统治力。", Militia),
             ultimate(
                 "八桂出师",
-                "生成四支 1/1 民团。己方民团与地方民团本回合力量 +2，获得迅捷与铁蹄。",
+                "生成四支 1/1 民团。本回合己方民团与地方民团力量 +2，获得迅捷与铁蹄，地方民团失去守军。",
                 Federation,
             ),
         ],
@@ -454,6 +454,7 @@ impl Duel {
                     .iter_mut()
                     .filter(|u| matches!(u.card, "民团" | "地方民团"))
                 {
+                    u.sortie = u.card == "地方民团";
                     u.grant_haste();
                     u.boost += 2;
                     u.breakthrough = true;

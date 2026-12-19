@@ -205,16 +205,22 @@
 本派牌池中没有匹配的牌。	No matching cards in this faction.	この陣営に一致するカードがありません。
 # 战斗
 分配伤害	Assign damage	ダメージ割り振り
-调动两支守军，拦住讨逆军。	Use two blockers to stop the Punitive Army.	2体で討逆軍をブロックする。
+调动两支部队，拦住讨逆军。	Use two blockers to stop the Punitive Army.	2体で討逆軍をブロックする。
 4 点伤害，集中打击徐树铮还是卫戍营？	Deal 4 damage to Hsü Shu-cheng or the Garrison Battalion?	4点を徐樹錚と衛戍営のどちらに集中させる？
 两支步兵各挡 2 点，剩下 1 点打向政权。	Each infantry unit absorbs 2. Send the last point through to the government.	歩兵2体が2点ずつ受け、残る1点を政権に通す。
 派李宗仁和第七军进攻同一目标，比较合攻前后的力量。	Send Li Tsung-jen and the Seventh Army to the same target and compare their power.	李宗仁と第七軍で同じ対象を攻撃し、連携攻撃の前後のパワーを比べる。
 用《严明军纪》挡下反击，保住北洋步兵。	Use Iron Discipline to save the Peiyang Infantry from a counterattack.	「軍紀粛正」で北洋歩兵を反撃から守る。
+张宗昌和新编旅都是 3/3，谁阻挡能恢复统治力？	Chang Tsung-ch’ang and the New Brigade are both 3/3. Which blocker restores Authority?	張宗昌も新編旅団も3/3。どちらでブロックすると統治力が回復する？
+用 3/2 韩复榘拦住 3/3 野战炮队。	Stop the 3/3 Field Artillery with 3/2 Han Fu-chü.	3/2の韓復榘で3/3の野戦砲隊を止める。
+白崇禧被两支步兵合挡。第一击要不要集中火力？	Two infantry units block Pai Ch’ung-hsi. Focus the first hit on one of them?	歩兵2体が白崇禧をブロック。最初の一撃を1体に集中させる？
+航空队和装甲车队同时来袭。哪支部队能拦截空军？	The Air Corps and the Armored Column attack together. Who can block the flier?	航空隊と装甲車隊が同時に攻撃。航空隊をブロックできるのはどの部隊？
+用地方民团挡住炮队，下回合打出广州市政厅再反攻。	Block with Local Militia. Next turn, play Canton City Hall before attacking.	地方民団で砲隊をブロック。次のターンに広州市政庁を出して反撃する。
 接手实战中的一刻。可继续对战，不覆盖普通存档。	Take over mid-battle. Play on without overwriting your saved match.	戦闘の途中から開始します。通常のセーブを上書きせずに続けられます。
 独立残局 · 商会危局与革命再起	Puzzles · Chamber in Crisis and Revolution Renewed	詰め問題・商会の危機と革命再起
 反击 {0} 点，可击败	{0} counterdamage · lethal	反撃{0}点・撃破可能
 反击 {0} 点，还差 {1} 点	{0} counterdamage · {1} short	反撃{0}点・あと{1}点
-已指派 {0} 支守军，点进攻者调整阻挡。	Blockers assigned · {0}. Select an attacker to adjust.	{0}体を指定。攻撃者を選んでブロックを調整。
+预计反击 · 先攻 {0} 点，普通 {1} 点	Expected counterdamage · {0} first, {1} normal	予想反撃ダメージ・先制{0}点、通常{1}点
+已指派 {0} 支部队阻挡，点进攻者调整阻挡。	Blockers assigned · {0}. Select an attacker to adjust.	{0}体を指定。攻撃者を選んでブロックを調整。
 {0} 支合挡{1}　{2}	{0} blocking {1} · {2}	{0}体で{1}を複数ブロック・{2}
 {0} 支阻挡{1}　{2}	{0} blocking {1} · {2}	{0}体で{1}をブロック・{2}
 已阻挡	Blocking	ブロック中
@@ -224,8 +230,11 @@
 阻挡时	Blocking stats	ブロック時
 正阻挡	Blocking	ブロック中
 没有可用的阻挡单位。	No units can block.	ブロックできるユニットがいません。
+只有空军和防空单位能拦截空军。	Only Flying or Reach can block a flier.	飛行をブロックできるのは飛行か到達を持つユニットだけです。
+没有可拦截的空军或防空单位。	No units with Flying or Reach are available to block.	ブロックできる飛行・到達持ちのユニットがいません。
+守军不能进攻。	Units with Defender cannot attack.	防衛を持つユニットは攻撃できません。
 铁蹄最多还能对{0}造成 {1} 点伤害。	Trample can still deal up to {1} damage to {0}.	トランプルで{0}に最大{1}点のダメージが通ります。
-指派守军	Assign blockers	ブロッカーを指定
+指派阻挡者	Assign blockers	ブロッカーを指定
 可选多支	Choose one or more	複数選択可
 再次点按可取消。回到战场后，点「完成阻挡」确认所有部署。	Select again to cancel. Return to the field and choose Confirm blocks to lock in all assignments.	もう一度選ぶと解除。戦場に戻り「ブロック確定」で全配置を確定します。
 回到战场	Back to battle	戦場に戻る
@@ -242,13 +251,16 @@
 待分 {0} 点	{0} left	残り{0}点
 已分 {0} 点	{0} assigned	{0}点配分済み
 分配战斗伤害	Assign combat damage	戦闘ダメージの割り振り
-用 − 收回点数，再用 + 分配。所有守军同时反击。	Use − to take back damage and + to reassign it. All blockers strike back together. 	−で点数を戻し、＋で割り振ります。すべてのブロッカーが同時に反撃します。
-铁蹄须先按每支守军的剩余防御分配伤害，受保护的守军也要计算。	For Trample, first assign damage equal to each blocker’s remaining defense, even if it has Protection.	トランプルでは、保護を持つものも含め、各ブロッカーの残り防御力分のダメージを先に割り振ります。
+分配先攻伤害	Assign first-strike damage	先制攻撃ダメージの割り振り
+分配普通伤害	Assign normal damage	通常ダメージの割り振り
+用 − 收回点数，再用 + 分配。	Use − to take back damage and + to reassign it. 	−で点数を戻し、＋で割り振ります。
+先攻和连击单位先出手，阵亡的阻挡者无法再反击。	First Strike and Double Strike units hit first. Defeated blockers cannot strike back in the normal step. 	先制攻撃と二段攻撃を持つユニットが先に攻撃します。倒れたブロッカーは次のステップに反撃できません。
+铁蹄须先按每个阻挡者的剩余防御分配伤害，受保护的阻挡者也要计算。	For Trample, first assign damage equal to each blocker’s remaining defense, even if it has Protection.	トランプルでは、保護を持つものも含め、各ブロッカーの残り防御力分のダメージを先に割り振ります。
 请分完伤害	Assign all damage	全ダメージを配分
 # 拖拽
 松开选择出牌方式	Release to choose how to play	離して出し方を選択
 拖到对方政权或组织	Drag to the enemy government or organization	相手の政権か組織へドラッグ
-拖到进攻者，可与其他守军合挡	Drag to an attacker to block, alone or together	攻撃者へドラッグ。複数ブロックも可能
+拖到进攻者，可与其他单位合挡	Drag to an attacker to block, alone or together	攻撃者へドラッグ。複数ブロックも可能
 松开保留这张牌	Release to keep	離してキープ
 松开标记换牌	Release to replace	離して交換に指定
 松开弃置这张手牌	Release to discard	離して捨てる
@@ -295,8 +307,8 @@
 点选换牌，长按或右键看牌。建议留 2–3 张地。	Select cards to replace. Hold or right-click to inspect. Keep 2–3 lands.	交換するカードを選択。長押し・右クリックで詳細を表示。土地は2～3枚がおすすめ。
 拖亮起的手牌到战场，或点按查看。	Drag a lit card to the field or select it to inspect.	光る手札を戦場にドラッグするか、タップして詳細を見る。
 拖动单位到敌方政权或组织。	Drag units to the enemy government or organization.	敵の政権か組織にユニットをドラッグ。
-点进攻者选守军，或拖多支守军合挡。	Select an attacker or drag several blockers onto it.	攻撃者を選んでブロックするか、複数の味方をドラッグして加勢。
-分完伤害后，所有部队同时交战。	All units fight together once damage is assigned.	ダメージを割り振ると全部隊が同時に戦います。
+点进攻者选阻挡者，或拖多支部队合挡。	Select an attacker or drag several blockers onto it.	攻撃者を選んでブロックするか、複数の味方をドラッグして加勢。
+分完伤害后，结算本阶段的交战。	Finish assigning damage to resolve this step.	ダメージの割り振りを終えると、このステップの戦闘を解決します。
 将即时牌拖到目标单位，或让对方行动。	Drag an instant to its target or pass.	インスタントを対象にドラッグするか、パス。
 继续出牌，或留资源应对敌方。	Play more cards or save resources to respond.	続けてカードを出すか、相手に備えて資源を残す。
 点击一张手牌弃置。	Choose a card to discard.	手札を1枚選んで捨てる。
@@ -399,11 +411,14 @@
 点按卡牌查看规则与背景。传奇人物的竖签写有别称或代表性职衔。可按牌名、称号、诗句或出处搜索，按左右键或滑动牌面翻页。「文学」摘录诗词、散文和楹联，「史事」根据史料简述人物与事件，「原文」节选书信、演说或文献。引文按简体字排印。点按出处可查阅原文。	Select a card for rules and background. Legendary portraits bear an epithet or office. Search by name, title, quotation or source. Use the arrow keys or swipe to turn pages. Literature and Excerpt entries are translations of Chinese texts. History entries summarize records. Follow the source link to read the original.	カードを選ぶとルールと背景を確認できます。伝説の人物には異名や役職の札が付きます。カード名、異名、詩句、出典で検索し、左右キーかスワイプでページを送れます。「文学訳」は詩文や対聯、「引用訳」は書簡、演説、文献の翻訳です。「史実」は史料に基づく要約です。出典から原文を確認できます。
 财富怎么用	Using Wealth	財力の使い方
 进攻与阻挡	Attacking and blocking	攻撃とブロック
-亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。	Drag a lit card onto the field or its highlighted target. Select a dim card to see why it is unavailable. Hover to preview payment. Drag back to your hand or press Esc to cancel. New units need Haste to attack immediately. The New Kwangsi Clique excels at Joint Attack. Send at least two armies to the same target. Government and organization attacks count separately. Adjust targets to preview bonuses. Once confirmed, bonuses last the turn even if an attacker leaves. Drag attackers to the enemy portrait or organization. To block, drag defenders onto an attacker or select it and choose blockers. Several units can block together. Each blocks one attacker and may switch or cancel before confirmation. Attacking taps a unit unless it has Vigilance. Tapped units cannot block. Both sides deal damage together. Damage equal to defense defeats a unit.	光る手札を戦場か光る対象にドラッグします。暗いカードを選ぶと使えない理由が分かります。カーソルを合わせると支払いを確認でき、手札に戻すかEscで取り消せます。登場直後に攻撃するには速攻が必要です。新広西派は連携攻撃が得意です。同じ対象に軍隊2体以上で攻撃すると成立し、政権と組織は別に数えます。対象変更で効果を確認できます。確定後は誰かが離れてもターン終了まで有効です。相手の肖像か組織へドラッグして攻撃します。防御時は攻撃者に複数の味方をドラッグするか、攻撃者を選びブロッカーを指定します。各ブロッカーが守れるのは1か所で、確定前なら変更や解除が可能です。警戒がなければ攻撃でタップし、タップ状態ではブロックできません。ダメージは同時に与え、防御力以上で撃破します。
+空军、防空与守军	Flying, Reach and Defender	飛行・到達・防衛
+空军只能被空军或防空单位阻挡，也能阻挡地面单位。卫戍营和两种炮队都有防空。守军不能进攻。己方有组织时，地方民团失去守军。「八桂出师」也能让它本回合出战。	Only units with Flying or Reach can block a flier. Fliers can also block ground units. The Garrison Battalion and both artillery units have Reach. Units with Defender cannot attack. Your Local Militia lose Defender while you control an organization or for the turn with Kwangsi Mobilizes.	飛行を持つユニットは飛行か到達を持つユニットにしかブロックされず、地上の敵もブロックできる。守備大隊と両砲隊は到達を持つ。防衛を持つユニットは攻撃できない。地方民団は自分の組織がある間、または「広西出兵」を使ったターンに防衛を失う。
+亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支部队拖到同一进攻者，也可点进攻者勾选阻挡者。每个阻挡者只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。单位累计受到的伤害达到防御时阵亡。	Drag a lit card onto the field or its highlighted target. Select a dim card to see why it is unavailable. Hover to preview payment. Drag back to your hand or press Esc to cancel. New units need Haste to attack immediately. The New Kwangsi Clique excels at Joint Attack. Send at least two armies to the same target. Government and organization attacks count separately. Adjust targets to preview bonuses. Once confirmed, bonuses last the turn even if an attacker leaves. Drag attackers to the enemy portrait or organization. To block, drag defenders onto an attacker or select it and choose blockers. Several units can block together. Each blocks one attacker and may switch or cancel before confirmation. Attacking taps a unit unless it has Vigilance. Tapped units cannot block. A unit falls when the damage marked on it reaches its defense.	光る手札を戦場か光る対象にドラッグします。暗いカードを選ぶと使えない理由が分かります。カーソルを合わせると支払いを確認でき、手札に戻すかEscで取り消せます。登場直後に攻撃するには速攻が必要です。新広西派は連携攻撃が得意です。同じ対象に軍隊2体以上で攻撃すると成立し、政権と組織は別に数えます。対象変更で効果を確認できます。確定後は誰かが離れてもターン終了まで有効です。相手の肖像か組織へドラッグして攻撃します。防御時は攻撃者に複数の味方をドラッグするか、攻撃者を選びブロッカーを指定します。各ブロッカーが守れるのは1か所で、確定前なら変更や解除が可能です。警戒がなければ攻撃でタップし、タップ状態ではブロックできません。受けたダメージの合計が防御力に達したユニットは倒れます。
 即时回应与分配伤害	Responses and damage assignment	対応とダメージの割り振り
 完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。	After blocks, both sides can play instants. The last card played resolves first. The window closes automatically if neither side can respond. An attacker stays blocked even if all its blockers leave.	ブロックの後はインスタントを出せます。後から出したカードから解決します。双方に使えるカードがなければ自動で進みます。ブロッカーが全員場を離れても攻撃者はブロックされたままです。
 《严明军纪》让一个己方单位本回合获得保护。它免受所有伤害，仍照常造成伤害。对方的即时牌不能指定它，已经指定它的《撤军》也会失效。保护不改变铁蹄所需分配的点数。	Iron Discipline gives a friendly unit Protection this turn. It takes no damage and still deals damage normally. Enemy instants can’t target it. A pending Recall targeting it also fails. Protection doesn’t change how much damage Trample requires you to assign.	「軍紀粛正」はターン終了時まで味方1体に保護を与えます。ダメージを受けず、通常どおりダメージを与えます。相手のインスタントの対象にならず、すでにそのユニットを対象にした「撤兵」も無効になります。トランプルで割り振る必要がある点数は変わりません。
-回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。	After responses, the attacker divides each unit’s power among its blockers. Every blocker strikes back at the same time, even those assigned zero damage. Trample lets excess damage reach the original target after each remaining blocker has been assigned lethal damage. If all blockers leave play, all Trample damage goes through.	対応後、攻撃側は各ユニットのパワーをブロッカーに自由に割り振ります。0点を割り振られたブロッカーも含め全員が同時に反撃します。トランプルは場に残る各ブロッカーに致死ダメージを割り振ってから、余りを元の対象に通せます。全員が場を離れれば全ダメージが通ります。
+参战单位有先攻或连击时，先由它们交战。移除阵亡单位，再由存活的普通单位和连击单位交战。每次分伤各算一次，两次之间不能再出牌。掠夺让己方同时恢复等同于实际造成伤害的统治力。	If any combatant has First Strike or Double Strike, those units deal damage first. Remove casualties, then surviving regular and Double Strike units deal damage. Assign damage separately in each step. No cards can be played between steps. Lifelink restores Authority equal to the damage dealt, at the same time.	戦闘に先制攻撃か二段攻撃を持つユニットがいれば、それらが先にダメージを与えます。倒れたユニットを除き、生き残った通常のユニットと二段攻撃を持つユニットが次に攻撃します。ダメージはステップごとに割り振り、間にカードは使えません。絆魂はダメージを与えると同時に、その点数だけ統治力を回復します。
+回应结束后，进攻方按每支部队的力量分配伤害。同一阶段的伤害同时结算，分到 0 点的阻挡者也能反击。铁蹄可以把多余伤害分给原目标，但每个在场的阻挡者都要先分到致命伤害。阻挡者全部离场时，铁蹄的全部伤害打到原目标。	After responses, the attacker divides each unit’s power among its blockers. Damage within each step is simultaneous. A blocker can strike back even if assigned zero damage. Trample lets excess damage reach the original target after each remaining blocker has been assigned lethal damage. If all blockers leave play, all Trample damage goes through.	対応後、攻撃側は各ユニットのパワーをブロッカーに自由に割り振ります。同じステップのダメージは同時に与えます。0点を割り振られたブロッカーも反撃できます。トランプルは場に残る各ブロッカーに致死ダメージを割り振ってから、余りを元の対象に通せます。全員が場を離れれば全ダメージが通ります。
 美术来源	Artwork and sources	イラストと出典
 卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。	AI-generated illustrations place historical portraits in imagined settings. Select the art in the collection to compare it with the reference photo. Photos come from Wikimedia Commons and the Library of Congress. Select a name to view the original.	カードはAI生成のイラストです。伝説の人物は当時の写真を参考にし、背景は場面を想像して描いています。図鑑の絵を選ぶと拡大して写真と比べられます。写真はウィキメディア・コモンズと米国議会図書館から。名前を選ぶと原資料を確認できます。
 徐树铮像由 Georges Chevalier 于 1925 年拍摄，藏于阿尔贝·卡恩博物馆。原文件按 {0} 许可使用，插画参考原照重新绘制。	Georges Chevalier photographed Hsü Shu-cheng in 1925. The original, held by the Musée Albert-Kahn, is licensed under {0}. The illustration was redrawn from the photograph.	徐樹錚の写真は1925年にジョルジュ・シュヴァリエが撮影し、アルベール・カーン博物館が所蔵しています。原資料のライセンスは{0}です。イラストは写真を参考に描き直しました。

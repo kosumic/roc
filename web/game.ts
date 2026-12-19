@@ -96,6 +96,7 @@ type Unit = {
   aim: number;
   guard: number;
   blocking?: [number, number];
+  strikePreview?: [first: number, normal: number, spill: number];
   blocked: boolean;
   keywords: Keyword[];
   generated: boolean;
@@ -143,6 +144,8 @@ type State = {
   log: string[];
   stack: string[];
   strikes: [number, number, number][];
+  firstStrikes: number;
+  damageStep: "Single" | "First" | "Normal";
   splits: Split[];
   revealed: { source: string; hand: string[] } | null;
   draws: [source: string, card: string][];
@@ -159,6 +162,8 @@ type Save = {
   // Cumulative action counts, including any older segments.
   v8Actions?: number;
   v9Actions?: number;
+  v10Actions?: number;
+  v11Actions?: number;
 };
 const engine = new WebAssembly.Instance(
   new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))),
@@ -264,7 +269,7 @@ const effects: Record<string, string> = {
   工兵: "军队 · 工兵衍生物",
   野战炮队: "军队",
   直系混成旅: "军队 · 直系专属",
-  地方民团: "阻挡时防御 +2",
+  地方民团: "阻挡时防御 +2。己方有组织时失去守军。",
   护商队: "军队 · 持有财富时力量 +1",
   筑路工程师: "登场获得一枚财富",
   报社记者: "登场查看对方手牌，抽一张牌",
@@ -544,7 +549,7 @@ let selected = 0,
   lesson: number | null = null,
   timer = 0,
   messageTimer = 0;
-const matchVersion = 10;
+const matchVersion = 12;
 const key = "roc-match-v" + matchVersion;
 // A player's saved list is the first choice for its own faction. Switching
 // between theme decks never changes a saved list or a different faction.
@@ -570,7 +575,7 @@ function load<T>(key: string): T | null {
 // A finished match writes null. Never resurrect an older game then.
 function previousMatch() {
   try {
-    for (const version of [matchVersion, 9, 8, 7, 6, 5]) {
+    for (let version = matchVersion; version >= 5; version--) {
       const slot = "roc-match-v" + version;
       if (localStorage.getItem(slot) === null) continue;
       const match = load<Save>(slot);
@@ -1059,10 +1064,16 @@ function help() {
       "</h3>" +
       "<p>" +
       tr(
-        "亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。",
+        "亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支部队拖到同一进攻者，也可点进攻者勾选阻挡者。每个阻挡者只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。单位累计受到的伤害达到防御时阵亡。",
       ) +
       "</p>" +
       "<h3>" +
+      tr("空军、防空与守军") +
+      "</h3><p>" +
+      tr(
+        "空军只能被空军或防空单位阻挡，也能阻挡地面单位。卫戍营和两种炮队都有防空。守军不能进攻。己方有组织时，地方民团失去守军。「八桂出师」也能让它本回合出战。",
+      ) +
+      "</p><h3>" +
       tr("即时回应与分配伤害") +
       "</h3>" +
       "<p>" +
@@ -1073,10 +1084,13 @@ function help() {
       tr(
         "《严明军纪》让一个己方单位本回合获得保护。它免受所有伤害，仍照常造成伤害。对方的即时牌不能指定它，已经指定它的《撤军》也会失效。保护不改变铁蹄所需分配的点数。",
       ) +
-      "</p>" +
-      "<p>" +
+      "</p><p>" +
       tr(
-        "回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。",
+        "参战单位有先攻或连击时，先由它们交战。移除阵亡单位，再由存活的普通单位和连击单位交战。每次分伤各算一次，两次之间不能再出牌。掠夺让己方同时恢复等同于实际造成伤害的统治力。",
+      ) +
+      "</p><p>" +
+      tr(
+        "回应结束后，进攻方按每支部队的力量分配伤害。同一阶段的伤害同时结算，分到 0 点的阻挡者也能反击。铁蹄可以把多余伤害分给原目标，但每个在场的阻挡者都要先分到致命伤害。阻挡者全部离场时，铁蹄的全部伤害打到原目标。",
       ) +
       "</p>" +
       "<h3>" +
@@ -1114,12 +1128,20 @@ function start(resume: boolean) {
     if (resume) {
       const version =
         saved === previous.match ? previous.version : matchVersion;
-      const v8Count =
-        version < 9 ? saved!.actions.length : (saved!.v8Actions ?? 0);
-      const v9Count =
-        version < 10 ? saved!.actions.length : (saved!.v9Actions ?? 0);
-      if (v9Count) g = read(engine.replay_rules(v8Count ? 8 : 9));
+      // Old combat steps and legal targets affect the recorded move indices.
+      const segments = ([8, 9, 10, 11] as const).map((rules) => {
+        const field = `v${rules}Actions` as const;
+        const end =
+          version <= rules ? saved!.actions.length : (saved![field] ?? 0);
+        return { rules, field, end };
+      });
+      let current = matchVersion;
       for (const [n, action] of saved!.actions.entries()) {
+        const rules = segments.find((s) => n < s.end)?.rules ?? matchVersion;
+        if (rules !== current) {
+          g = read(engine.replay_rules(rules));
+          current = rules;
+        }
         // 陈炯明 was already in the old pool, but did not yet have a
         // paid action. Re-index only the old moves in a legacy replay.
         let index = action;
@@ -1141,15 +1163,10 @@ function start(resume: boolean) {
           next.actions.push(g.best);
           g = read(engine.step(g.best));
         }
-        if (n + 1 === v8Count) {
-          next.v8Actions = next.actions.length;
-          if (v8Count < v9Count) g = read(engine.replay_rules(9));
-        }
-        if (n + 1 === v9Count) {
-          next.v9Actions = next.actions.length;
-          g = read(engine.replay_rules(matchVersion));
-        }
+        for (const { field, end } of segments)
+          if (n + 1 === end) next[field] = next.actions.length;
       }
+      if (current !== matchVersion) g = read(engine.replay_rules(matchVersion));
     }
   } catch {
     toast("无法读取牌组或存档，请恢复预组后开始");
@@ -1187,7 +1204,11 @@ function advance(index: number, origin?: Point) {
   }
   save?.actions.push(index);
   g = read(engine.step(index));
-  if (before.phase === "Assign" && g.phase === "Assign") {
+  if (
+    before.phase === "Assign" &&
+    g.phase === "Assign" &&
+    move.k !== "damage"
+  ) {
     if (save) store(key, save);
     damagePanel();
     return;
@@ -1210,8 +1231,8 @@ const hints: Record<string, string> = {
   Mulligan: "点选换牌，长按或右键看牌。建议留 2–3 张地。",
   Main: "拖亮起的手牌到战场，或点按查看。",
   Attack: "拖动单位到敌方政权或组织。",
-  Block: "点进攻者选守军，或拖多支守军合挡。",
-  Assign: "分完伤害后，所有部队同时交战。",
+  Block: "点进攻者选阻挡者，或拖多支部队合挡。",
+  Assign: "分完伤害后，结算本阶段的交战。",
   React: "将即时牌拖到目标单位，或让对方行动。",
   Second: "继续出牌，或留资源应对敌方。",
   Discard: "点击一张手牌弃置。",
@@ -1232,6 +1253,8 @@ function skillHint(p: Player) {
   return "请在己方主阶段满足发动条件。";
 }
 function attackHint(p: Player) {
+  if (!available("aim").length && p.units.some((u) => u.keywords.includes("守军")))
+    return "守军不能进攻。";
   if (p.f !== 10 && !p.units.some((u) => u.name === "第七军"))
     return hints.Attack;
   const armies = p.units.filter((u) => u.army && u.aim);
@@ -1387,7 +1410,15 @@ function troops(i: number) {
                   : fmt("攻{0}", target)
               : guards
                 ? tr("阻挡") + " #" + guards.id
-                : tr(u.tap ? "横置" : u.fresh ? "新兵" : "就绪");
+                : tr(
+                    u.tap
+                      ? "横置"
+                      : u.keywords.includes("守军")
+                        ? "守军"
+                        : u.fresh
+                          ? "新兵"
+                          : "就绪",
+                  );
             return btn(
               "unit:" + u.id,
               art(u.name, "titled") +
@@ -1828,6 +1859,8 @@ function unitPanel(id: number) {
         ...(u.name === "蒋介石" ? available("command") : []),
       ];
   const guarding = who === 1 ? defenseOptions(u) : "";
+  const defending =
+    !who && g.actor === 0 && g.phase === "Attack" && u.keywords.includes("守军");
   modal(
     tr(u.name) + " #" + id + "　" + u.atk + "/" + u.hp,
     inspect(
@@ -1840,6 +1873,7 @@ function unitPanel(id: number) {
         (u.generated ? " · " + tr("衍生") : "") +
         "</b>" +
         cardRules(u.name, u) +
+        (defending ? `<p>${tr("守军不能进攻。")}</p>` : "") +
         (guarding ? "" : combatDetails(u, g.p[1 - who])),
       guarding || (who ? "" : activationPanel(u)),
     ) +

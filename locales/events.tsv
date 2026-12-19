@@ -18,6 +18,8 @@
 结束回合	End turn	ターン終了
 抽 1 张	Draw a card	1枚引く
 结算伤害	Deal damage	ダメージ解決
+先攻伤害	First-strike damage	先制攻撃ダメージ
+普通伤害	Normal damage	通常ダメージ
 让其结算	Pass priority	パス
 跳过进攻	Skip attack	攻撃しない
 保境安民	Keep the Peace	治安維持

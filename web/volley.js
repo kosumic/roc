@@ -32,13 +32,13 @@ function createBattleAudio(samples) {
   // assistive click can also be the first interaction on a saved duel.
   for (const gesture of ["pointerdown", "pointerup", "keydown", "click"])
     document.addEventListener(gesture, unlock, { capture: true });
-  // Schedule once per combat. Stagger the cracks and bound the mix even if
+  // Schedule once per damage step. Stagger the cracks and bound the mix even if
   // a dozen troops charge or a single attacker hits several blockers.
-  /** @param {number} infantry @param {boolean} artillery */
-  async function fire(infantry, artillery) {
+  /** @param {number} infantry @param {boolean} artillery @param {number} [after] */
+  async function fire(infantry, artillery, after = 0) {
     if (!enabled || !output || (!infantry && !artillery)) return;
     const { ctx, bus, shots } = output;
-    const at = ctx.currentTime + 0.045;
+    const at = ctx.currentTime + 0.045 + after;
     const buffers = await shots;
     if (!enabled || ctx.state === "closed" || !buffers) return;
     const start = Math.max(at, ctx.currentTime);

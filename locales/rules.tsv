@@ -186,7 +186,7 @@
 横置全部敌方单位。对方失去 5 点统治力。	Tap all enemy units. Your opponent loses 5 Authority.	敵全員をタップ。相手の統治力−5。
 恢复 1 点统治力。	Restore 1 Authority.	統治力を1回復。
 生成三支 1/1 民团，恢复 1 点统治力。	Create three 1/1 Militia and restore 1 Authority.	1/1の民団を3体生成し、統治力を1回復。
-生成四支 1/1 民团。己方民团与地方民团本回合力量 +2，获得迅捷与铁蹄。	Create four 1/1 Militia. Your Militia and Local Militia get +2 power, Haste and Trample this turn.	1/1の民団を4体生成。ターン終了時まで味方の民団と地方民団にパワー＋2と速攻とトランプル。
+生成四支 1/1 民团。本回合己方民团与地方民团力量 +2，获得迅捷与铁蹄，地方民团失去守军。	Create four 1/1 Militia. This turn, your Militia and Local Militia get +2 power, Haste and Trample. Your Local Militia also lose Defender this turn.	1/1の民団を4体生成。このターン、味方の民団と地方民団にパワー＋2と速攻とトランプルを付与し、地方民団は防衛を失う。
 恢复 1 点统治力。若有己方政策，改为抽 1 张牌。	Restore 1 Authority. If you have a policy, draw a card instead.	統治力を1回復。政策があれば代わりに1枚引く。
 生成两支 2/3 议会卫队。有己方政策时，它们各有 3 点力量。	Create two 2/3 Assembly Guards. Each has 3 power while you have a policy.	2/3の議会衛兵隊を2体生成。政策がある間、各隊のパワーは3。
 解散对方组织。对方失去 7 点统治力。	Disband the enemy organization. Your opponent loses 7 Authority.	敵組織を解散させる。相手の統治力−7。
@@ -280,7 +280,7 @@
 军队 · 扩军衍生物	Army · Expansion token	軍隊 · 軍拡トークン
 军队 · 工兵衍生物	Army · Sapper token	軍隊 · 工兵トークン
 军队 · 直系专属	Army · Chihli only	軍隊 · 直隷派専用
-阻挡时防御 +2	+2 defense while blocking.	ブロック時に防御力＋2。
+阻挡时防御 +2。己方有组织时失去守军。	+2 defense while blocking. Loses Defender while you control an organization.	ブロック時に防御力＋2。自分の組織がある間、防衛を失う。
 军队 · 持有财富时力量 +1	Army · +1 power while you have Wealth.	軍隊 · 財力があればパワー＋1。
 登场获得一枚财富	Gain 1 Wealth on entry.	登場時に財力を1得る。
 登场查看对方手牌，抽一张牌	On entry, inspect your opponent’s hand and draw a card.	登場時に相手の手札を見て1枚引く。
@@ -301,8 +301,14 @@
 军校衍生物	Academy token	軍学校トークン
 军队 · 衍生物	Army · Token	軍隊 · トークン
 进攻时无须横置。若仍未横置，对方回合可以阻挡。	Attacking does not tap this unit. It can still block next turn if untapped.	攻撃してもタップしない。アンタップ状態なら相手のターンにもブロックできる。
-登场当回合就能进攻，也能立即发动需要横置自身的技能。	Can attack and use abilities that require tapping itself on the turn it enters.	登場したターンから攻撃でき、自身をタップする能力も使える。
-给每支守军分够致命伤害后，余下的可打到原目标。若守军全部离场，全部伤害打到原目标。	After assigning lethal damage to every blocker, you may assign the rest to the original target. If all blockers leave play, all damage goes to the target.	各ブロッカーに致死ダメージを割り振った後、残りを元の対象に与えられる。全員が場を離れた場合はすべて元の対象に与える。
+登场当回合就能进攻，也能立即发动需要横置自身的技能。迅捷不会解除守军。	Can attack and use tap abilities on the turn it enters. Haste does not remove Defender.	登場したターンから攻撃でき、自身をタップする能力も使える。速攻だけでは防衛は失われない。
+进攻时只有空军或防空单位能阻挡。防守时既能拦截空军，也能阻挡地面单位。	Only units with Flying or Reach can block it. It can block both air and ground units.	飛行か到達を持つユニットにしかブロックされない。空と地上のどちらもブロックできる。
+可以阻挡空军和地面单位。自己进攻时仍是地面单位。	Can block units with Flying as well as ground units. Attacks as a ground unit.	飛行を持つユニットも地上のユニットもブロックできる。攻撃時は地上ユニットとして扱う。
+不能进攻，可以正常阻挡和反击。守军本身不能拦截空军。	Cannot attack. Blocks and strikes back as usual. Defender alone cannot block Flying.	攻撃できない。通常どおりブロックして反撃できる。防衛だけでは飛行を持つユニットをブロックできない。
+每造成 1 点战斗伤害，己方同时恢复 1 点统治力。反击也算，被防止的伤害不算。	Each point of combat damage this unit deals restores 1 Authority at the same time. Counterdamage counts. Prevented damage does not.	このユニットが戦闘ダメージを1点与えるたび、同時に統治力を1回復する。反撃も含む。軽減されたダメージは数えない。
+在普通伤害前先打一次。此时阵亡的单位不能再造成普通伤害。	Strikes once before normal damage. Units defeated in this step cannot deal normal damage.	通常のダメージより先に1回攻撃する。この時点で倒れたユニットは通常のダメージを与えない。
+先攻时打一次，存活到普通伤害时再打一次。被挡后即使阻挡者全灭，仍须有铁蹄才能打到原目标。	Strikes in the first step and again in the normal step if it survives. Once blocked, it needs Trample to hit the original target even if all blockers fall.	先制攻撃のときに1回、生き残れば通常の攻撃時にもう1回攻撃する。ブロックされた後は、ブロッカーが全滅してもトランプルがなければ元の対象にダメージを与えられない。
+给每个阻挡者分够致命伤害后，余下的可打到原目标。若阻挡者全部离场，全部伤害打到原目标。	After assigning lethal damage to every blocker, you may assign the rest to the original target. If all blockers leave play, all damage goes to the target.	各ブロッカーに致死ダメージを割り振った後、残りを元の対象に与えられる。全員が場を離れた場合はすべて元の対象に与える。
 至少两支己方军队进攻同一目标。确认进攻时生效，分攻政权与组织要分别计数。	Triggers when at least two friendly armies attack the same target. Count the government and organization separately when confirming attacks.	味方の軍隊2体以上が同じ対象を攻撃すると成立。攻撃確定時に政権と組織を別々に数える。
 本回合免受所有伤害，且不能成为对方即时牌的目标。仍能正常攻击和反击。	This turn, this unit takes no damage and can’t be targeted by enemy instants. It still attacks and strikes back normally.	このターン、このユニットはダメージを受けず、相手のインスタントの対象にならない。攻撃と反撃は通常どおり行う。
 可以进攻，不能被指派为阻挡者。	Can attack but cannot be assigned to block.	攻撃はできるが、ブロックには参加できない。

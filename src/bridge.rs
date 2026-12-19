@@ -40,12 +40,15 @@ fn player(g: &Duel, i: usize) -> String {
     let autonomous: Vec<_> = (0..p.lands.len()).map(|k| p.autonomous(k)).collect();
     let units:Vec<String>=p.units.iter().map(|u|{
         let reason=if hide{String::new()}else{g.ability_block(i,u).unwrap_or_default()};
-        let blocking = if !hide && g.phase == Phase::Block && g.actor == i {
-            format!(r#","blocking":{:?}"#, p.block_stats(u))
-        } else {
-            String::new()
-        };
-        format!(r#"{{"id":{},"name":{:?},"army":{},"atk":{},"hp":{},"tap":{},"fresh":{},"aim":{},"guard":{},"blocked":{},"keywords":{:?},"generated":{},"reason":{reason:?}{blocking}}}"#,
+        let mut preview = String::new();
+        if !hide && g.phase == Phase::Block && g.actor == i {
+            write!(preview, r#","blocking":{:?}"#, p.block_stats(u)).unwrap();
+        }
+        if u.attack != 0 && matches!(g.phase, Phase::Block | Phase::React | Phase::Assign)
+            && let Some(damage) = g.strike_preview(u) {
+            write!(preview, r#","strikePreview":{damage:?}"#).unwrap();
+        }
+        format!(r#"{{"id":{},"name":{:?},"army":{},"atk":{},"hp":{},"tap":{},"fresh":{},"aim":{},"guard":{},"blocked":{},"keywords":{:?},"generated":{},"reason":{reason:?}{preview}}}"#,
         u.id,u.card,army(u.card),p.power(u),u.health(),u.tapped,u.fresh,u.attack,u.guarding,u.blocked,p.keywords(u),u.generated)
     }).collect();
     let lands = p
@@ -155,7 +158,7 @@ fn render(g: &Duel) -> String {
         |(source, hand)| format!(r#"{{"source":{source:?},"hand":{hand:?}}}"#),
     );
     format!(
-        r#"{{"active":{},"actor":{},"turn":{},"phase":"{:?}","winner":{},"why":{:?},"p":[{},{}],"log":{:?},"stack":{:?},"strikes":{:?},"splits":[{splits}],"revealed":{},"draws":{:?},"swaps":{:?},"moves":[{}],"best":{}}}"#,
+        r#"{{"active":{},"actor":{},"turn":{},"phase":"{:?}","winner":{},"why":{:?},"p":[{},{}],"log":{:?},"stack":{:?},"strikes":{:?},"firstStrikes":{},"damageStep":"{:?}","splits":[{splits}],"revealed":{},"draws":{:?},"swaps":{:?},"moves":[{}],"best":{}}}"#,
         g.active,
         g.actor,
         g.turn,
@@ -167,6 +170,8 @@ fn render(g: &Duel) -> String {
         g.log,
         stack,
         g.strikes,
+        g.first_strikes,
+        g.damage_step,
         revealed,
         g.ability_draws,
         g.swaps,
@@ -415,7 +420,7 @@ pub extern "C" fn replay_rules(version: u8) -> *const u8 {
         let Some(g) = s.game.as_mut() else {
             return std::ptr::null();
         };
-        g.rules_version = version;
+        g.replay_rules(version);
         s.output = render(g);
         s.output.as_ptr()
     })

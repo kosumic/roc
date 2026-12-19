@@ -304,10 +304,11 @@ impl Duel {
                 let allies = p
                     .units
                     .iter()
-                    .filter(|v| v.id != u.id && !v.fresh && !v.tapped)
+                    .filter(|v| v.id != u.id && v.can_attack(self.rules_version, p.org))
                     .count();
                 let guards = enemy.units.iter().filter(|v| !v.tapped).count();
                 let count = if u.card == "野战炮队" { 2 } else { 1 };
+                let hold = self.needs_air_cover(u);
                 for (j, ids) in self.firing_targets(u.card).into_iter().enumerate() {
                     let targets = ids
                         .iter()
@@ -322,7 +323,7 @@ impl Duel {
                         .iter()
                         .map(|v| stats(v.card).1 + enemy.power(v))
                         .sum::<i32>();
-                    let score = if allies > 0 && guards < allies + count {
+                    let score = if !hold && allies > 0 && guards < allies + count {
                         3 + value.min(18)
                     } else {
                         -1
@@ -378,7 +379,7 @@ impl Duel {
                     let attackers = p
                         .units
                         .iter()
-                        .filter(|v| army(v.card) && !v.tapped && !v.fresh)
+                        .filter(|v| army(v.card) && v.can_attack(self.rules_version, p.org))
                         .count();
                     if attackers == 0 {
                         -1

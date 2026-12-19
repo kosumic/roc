@@ -539,9 +539,6 @@ impl Effect {
     }
 }
 
-fn active(u: &Unit) -> bool {
-    !u.tapped && !u.fresh
-}
 impl Order {
     fn before_combat(self) -> bool {
         matches!(
@@ -590,7 +587,8 @@ impl Order {
         let enemy = &g.p[1 - g.actor];
         match self.price {
             Enlist => {
-                for u in p.units.iter().filter(|u| active(u)) {
+                // A defender can still volunteer to pay an order's tap cost.
+                for u in p.units.iter().filter(|u| !u.tapped && !u.fresh) {
                     emit(u.id, u.card, 3 - p.power(u));
                 }
                 return;
@@ -646,9 +644,18 @@ impl Order {
                     if match self.effect {
                         Ready => u.tapped,
                         Haste | Expedition | Relay => army(u.card) && u.fresh && !u.tapped,
-                        _ => army(u.card) && active(u),
+                        _ => army(u.card) && u.can_attack(g.rules_version, p.org),
                     } {
-                        emit(u.id, u.card, p.power(u))
+                        // Haste can target a defender, but cannot let it attack.
+                        let bonus = if g.rules_version >= 12
+                            && u.defender(p.org)
+                            && matches!(self.effect, Haste | Expedition | Relay)
+                        {
+                            -100
+                        } else {
+                            p.power(u)
+                        };
+                        emit(u.id, u.card, bonus)
                     }
                 }
             }
@@ -679,7 +686,14 @@ impl Order {
             Grow | Petition if p.growth >= 2 => "本回合组织已增长 2 点",
             Recover if p.discarded_policies.is_empty() => "弃牌堆没有政策",
             Oppose | Debate if g.p[1 - g.actor].org == 0 => "对方没有组织",
-            Rally if !p.units.iter().any(|u| u.generated && active(u)) => "没有可进攻的衍生单位",
+            Rally
+                if !p
+                    .units
+                    .iter()
+                    .any(|u| u.generated && u.can_attack(g.rules_version, p.org)) =>
+            {
+                "没有可进攻的衍生单位"
+            }
             _ => "",
         };
         if !reason.is_empty() {
@@ -1017,10 +1031,11 @@ impl Duel {
             }
             Pin => self.p[1 - i].get(target).unwrap().tapped = true,
             Rally => {
+                let org = self.p[i].org;
                 for u in self.p[i]
                     .units
                     .iter_mut()
-                    .filter(|u| active(u) && u.generated)
+                    .filter(|u| u.generated && u.can_attack(self.rules_version, org))
                 {
                     u.boost += 1
                 }
@@ -1337,7 +1352,13 @@ impl Duel {
             Raid | Haste | Expedition | Relay | Drill(_) | Surge | Rally => {
                 if p.org >= 7 && e.org < 6 { 2 } else { 22 }
             }
-            Pin if !p.units.iter().any(active) => -30,
+            Pin if !p
+                .units
+                .iter()
+                .any(|u| u.can_attack(self.rules_version, p.org)) =>
+            {
+                -30
+            }
             Pin => 25,
             Ready => 18,
             Troops("新编旅", _) | Workshop | Arsenal | Levy => 41,

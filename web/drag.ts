@@ -37,7 +37,7 @@ function dragHint(m: Move) {
     case "aim":
       return "拖到对方政权或组织";
     case "guard":
-      return "拖到进攻者，可与其他守军合挡";
+      return "拖到进攻者，可与其他单位合挡";
     case "swap":
       return g.swaps.includes(m.a) ? "松开保留这张牌" : "松开标记换牌";
     case "discard":

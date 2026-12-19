@@ -8,6 +8,7 @@ mod people;
 mod practice;
 mod strategy;
 pub(crate) use abilities::{ability_phase, unit_ability};
+use combat::DamageStep;
 pub use influence::org_skills;
 pub(crate) use keywords::printed_keywords;
 pub(crate) use mobilize::{alternative, campaign_rule};
@@ -16,7 +17,7 @@ pub(crate) use practice::{BATTLES, COUNCILS, PRACTICE};
 pub(crate) use strategy::{CHOOSE_AT, GOVERN_AT, routes, site};
 
 pub type Card = &'static str;
-pub(crate) const RULES_VERSION: u8 = 10;
+pub(crate) const RULES_VERSION: u8 = 12;
 pub(crate) use crate::deck::FACTIONS;
 pub const DECKS: [&str; FACTIONS.len()] = [
     include_str!("../decks/zhili.txt"),
@@ -268,6 +269,7 @@ pub struct Unit {
     pub card: Card,
     pub fresh: bool,
     granted_haste: bool,
+    sortie: bool,
     rallied: bool,
     joint: bool,
     flanking: bool,
@@ -524,9 +526,12 @@ pub struct Duel {
     pub log: Vec<String>,
     pub stack: Vec<(usize, Card, usize)>,
     /// Actual combat contacts on this step, after instants and before losses.
-    /// Each row holds attacker id, defending unit id (0 for direct), and aim.
+    /// Each row holds source, receiver (0 for direct), and aim (0 for a
+    /// blocker striking on its own). Early contacts precede normal ones.
     pub strikes: Vec<[usize; 3]>,
+    pub(crate) first_strikes: usize,
     pub(crate) splits: Vec<combat::Split>,
+    pub(crate) damage_step: DamageStep,
     /// One action's observations for the human player. An empty hand means the
     /// opponent had no cards when the ability resolved.
     pub revealed: Option<(Card, Vec<Card>)>,
@@ -567,7 +572,9 @@ impl Duel {
             log: vec![],
             stack: vec![],
             strikes: vec![],
+            first_strikes: 0,
             splits: vec![],
+            damage_step: DamageStep::Single,
             revealed: None,
             ability_draws: vec![],
             swaps: vec![],
@@ -865,6 +872,7 @@ impl Duel {
             p.units.retain(|u| !u.temporary);
             for u in &mut p.units {
                 u.granted_haste = false;
+                u.sortie = false;
                 u.safe = false;
                 u.boost = 0;
                 u.breakthrough = false;
@@ -1107,31 +1115,58 @@ impl Duel {
             self.after_event(i)
         }
     }
-    fn combat(&mut self) {
+    fn deal_damage_step(&mut self) {
         let i = self.active;
         let j = 1 - i;
         let mut hit = 0;
         let mut political = 0;
+        let mut plunder = [0; 2];
         let mut casualties = vec![];
         let mut losses = vec![];
+        if self.damage_step != DamageStep::Single && !self.splits.is_empty() {
+            self.note(
+                i,
+                if self.damage_step == DamageStep::First {
+                    "先攻伤害"
+                } else {
+                    "普通伤害"
+                },
+            );
+        }
         for split in std::mem::take(&mut self.splits) {
             let u = self.p[i].unit(split.attacker).unwrap();
             let mut report = Vec::new();
+            let mut dealt = split.direct;
             for &(id, amount) in &split.guards {
                 let v = self.p[j].unit(id).unwrap();
-                self.strikes.push([u.id, id, u.attack]);
+                let counter = self.damage_step.power(&self.p[j], v);
+                if amount == 0 && counter == 0 {
+                    continue;
+                }
+                self.strikes.push(if split.power == 0 {
+                    [id, u.id, 0]
+                } else {
+                    [u.id, id, u.attack]
+                });
+                if self.rules_version >= 11 && v.plunders() && !self.prevents_damage(u) {
+                    plunder[j] += counter;
+                }
                 if amount > 0 && self.prevents_damage(v) {
                     report.push(format!("{}#{} 防止 {} 点伤害", v.card, id, amount));
                     continue;
                 }
-                if split.guards.len() > 1 {
+                dealt += amount;
+                if split.guards.len() > 1 || self.damage_step != DamageStep::Single {
                     report.push(format!("{}#{} 受 {} 点", v.card, id, amount));
                 }
                 if amount >= v.health() {
                     casualties.push((j, v.id));
-                } else {
+                } else if amount > 0 {
                     losses.push((j, v.id, amount));
                 }
+            }
+            if self.rules_version >= 11 && u.plunders() {
+                plunder[i] += dealt;
             }
             if split.direct > 0 {
                 self.strikes.push([u.id, 0, u.attack]);
@@ -1164,14 +1199,24 @@ impl Duel {
                 self.note(i, format!("{}#{} · {}", u.card, u.id, report.join("，")));
             }
         }
+        // The gains and losses are simultaneous. A plundering blocker can
+        // save its government even when the blocker itself falls.
+        for (owner, amount) in plunder.into_iter().enumerate() {
+            if amount > 0 {
+                self.recover_authority(owner, amount);
+                self.note(owner, format!("掠夺 · 恢复 {amount} 点统治力"));
+            }
+        }
         self.lose_authority(j, hit);
         if political > 0 {
             self.weaken(j, political);
         }
-        self.note(
-            i,
-            format!("造成 {hit} 点政权伤害，削减 {political} 点影响力"),
-        );
+        if self.damage_step == DamageStep::Single || hit > 0 || political > 0 {
+            self.note(
+                i,
+                format!("造成 {hit} 点政权伤害，削减 {political} 点影响力"),
+            );
+        }
         for (owner, id, dmg) in losses {
             self.p[owner].get(id).unwrap().damage += dmg;
         }
@@ -1195,6 +1240,22 @@ impl Duel {
                 self.note(owner, format!("{card}离场"))
             }
         }
+    }
+
+    fn combat(&mut self) {
+        self.deal_damage_step();
+        if self.damage_step == DamageStep::First {
+            self.first_strikes = self.strikes.len();
+            if self.winner.is_none() {
+                // Rebuild assignments for survivors without unlocking blocks.
+                self.damage_step = DamageStep::Normal;
+                if self.pause_for_assignment() {
+                    return;
+                }
+                self.deal_damage_step();
+            }
+        }
+        self.damage_step = DamageStep::Single;
         for p in &mut self.p {
             for u in &mut p.units {
                 u.attack = 0;
@@ -1204,7 +1265,7 @@ impl Duel {
             }
         }
         self.phase = Second;
-        self.actor = i;
+        self.actor = self.active;
     }
 
     fn pass(&mut self) {
@@ -1220,7 +1281,7 @@ impl Duel {
         }
         if self.stack.is_empty() {
             if self.return_to == Block {
-                self.prepare_damage()
+                self.begin_damage()
             } else {
                 self.phase = self.return_to
             }
@@ -1229,6 +1290,7 @@ impl Duel {
 
     pub fn apply(&mut self, m: &Choice) {
         self.strikes.clear();
+        self.first_strikes = 0;
         self.revealed = None;
         self.ability_draws.clear();
         let i = self.actor;
@@ -1346,7 +1408,7 @@ impl Duel {
             "defend" => self.declare_blocks(),
             "take" => self.adjust_damage(a, b, -1),
             "assign" => self.adjust_damage(a, b, 1),
-            "suggest" => self.prepare_damage(),
+            "suggest" => self.recommend_damage(),
             "damage" => self.combat(),
             "pass" => self.pass(),
             "end" => self.end(),
@@ -1493,7 +1555,7 @@ impl Duel {
                 let ready = p
                     .units
                     .iter()
-                    .filter(|u| !u.tapped && !u.fresh && army(u.card))
+                    .filter(|u| u.can_attack(self.rules_version, p.org) && army(u.card))
                     .count();
                 if ready >= 2 {
                     add(
@@ -1574,22 +1636,22 @@ impl Duel {
                 let incoming: i32 = e
                     .units
                     .iter()
-                    .filter(|u| !u.tapped)
-                    .map(|u| e.power(u))
+                    .filter(|u| !u.tapped && (self.rules_version < 12 || !u.defender(e.org)))
+                    .map(|u| u.total_damage(e.power(u)))
                     .sum();
                 let danger = incoming >= p.life;
                 let pressure: i32 = p
                     .units
                     .iter()
                     .filter(|u| u.attack == 2)
-                    .map(|u| p.power(u))
+                    .map(|u| u.total_damage(p.power(u)))
                     .sum();
                 let threat = e.org >= 6 && e.org - pressure >= 5;
                 let attack: i32 = p
                     .units
                     .iter()
-                    .filter(|u| !u.tapped && !u.fresh)
-                    .map(|u| p.power(u))
+                    .filter(|u| u.can_attack(self.rules_version, p.org))
+                    .map(|u| u.total_damage(p.power(u)))
                     .sum();
                 let flank = p.pending == Some("分进合击");
                 let rally_target = if flank {
@@ -1600,16 +1662,22 @@ impl Duel {
                 } else {
                     None
                 };
-                for u in p.units.iter().filter(|u| !u.tapped && !u.fresh) {
+                for u in p
+                    .units
+                    .iter()
+                    .filter(|u| u.can_attack(self.rules_version, p.org))
+                {
                     if u.attack != 0 {
                         add("aim", u.id, 0, "取消进攻".into(), -1);
                         continue;
                     }
                     let power = p.power_for(u, true, false);
-                    let blocked = e.stops_without_loss(u, power);
+                    let blocked = e.stops_without_loss(u, power, u.airborne(self.rules_version));
                     let join = flank && army(u.card);
-                    let hold =
-                        !join && (u.card == "上海商人" || (danger && !u.vigilant()) || blocked);
+                    let hold = !join
+                        && (u.card == "上海商人"
+                            || (!u.vigilant() && (danger || self.needs_air_cover(u)))
+                            || blocked);
                     let score = if hold && !threat && attack < e.life {
                         0
                     } else {
