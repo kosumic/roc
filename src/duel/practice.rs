@@ -266,7 +266,7 @@ pub(crate) const PRACTICE: [Opening; PRESETS] = [
         ],
     },
 ];
-pub(crate) const BATTLES: [Opening; 4] = [
+pub(crate) const BATTLES: [Opening; 5] = [
     Opening {
         name: "合挡",
         side: 7,
@@ -307,6 +307,13 @@ pub(crate) const BATTLES: [Opening; 4] = [
             6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 2, 1, 2, 0, 0, 0, 4, 4, 5,
             0, 0, 0, 1, 0, 1, 0, 0, 0, 2, 0, 3, 0, 0, 0, 1, 0, 2, 0, 5, 0, 11, 1, 1, 6, 1, 0,
         ],
+    },
+    Opening {
+        name: "保护",
+        side: 0,
+        enemy: 4,
+        seed: 1084,
+        actions: &[6, 2, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 4, 2, 0, 1, 0, 1],
     },
 ];
 pub(crate) const COUNCILS: [Opening; ORGS.len()] = [

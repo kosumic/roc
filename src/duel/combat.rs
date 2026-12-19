@@ -74,7 +74,9 @@ impl Split {
         self.guards.len() > 1 || (self.guards.len() == 1 && self.trample)
     }
 
-    fn new(attacking: &Player, unit: &Unit, defending: &Player) -> Self {
+    fn new(game: &Duel, unit: &Unit) -> Self {
+        let attacking = &game.p[game.active];
+        let defending = &game.p[1 - game.active];
         let power = attacking.power(unit).max(0);
         let mut split = Split {
             attacker: unit.id,
@@ -84,11 +86,14 @@ impl Split {
             direct: 0,
             trample: false,
         };
+        // Trample checks the amount assigned, before Protection prevents it.
         let mut defense = 0;
+        let mut protected = false;
         for v in defending.blockers(unit.id) {
             split.guards.push((v.id, v.health()));
             split.counter += defending.power(v).max(0);
             defense += v.health();
+            protected |= game.prevents_damage(v);
         }
         // Only offer a direct allocation if enough damage exists to deal
         // lethal to every remaining blocker and still have a point left.
@@ -99,21 +104,27 @@ impl Split {
             }
         } else if split.trample {
             split.direct = power - defense;
-        } else if split.guards.len() == 1 || power >= defense {
+        } else if split.guards.len() == 1 || (power >= defense && !protected) {
             split.guards[0].1 += power - defense;
         } else {
-            split.recommend(defending);
+            split.recommend(game);
         }
         split
     }
 
     // A small knapsack over the attacker's power avoids enumerating all
     // partitions. Use only public information. The human can change every point.
-    fn recommend(&mut self, defending: &Player) {
+    fn recommend(&mut self, game: &Duel) {
+        let defending = &game.p[1 - game.active];
         let budget = self.power as usize;
         let mut best = vec![(0, Vec::new()); budget + 1];
+        let mut fallback = None;
         for (k, &(id, health)) in self.guards.iter().enumerate() {
             let v = defending.unit(id).unwrap();
+            if game.prevents_damage(v) {
+                continue;
+            }
+            fallback.get_or_insert(k);
             let value = 2 * defending.power(v)
                 + health
                 + if legend(v.card) { 6 } else { 0 }
@@ -134,13 +145,62 @@ impl Split {
             }
         }
         let rest = self.remaining();
-        if let Some((_, amount)) = self.guards.iter_mut().find(|x| x.1 == 0) {
-            *amount = rest;
-        }
+        let extra = self
+            .guards
+            .iter()
+            .position(|&(id, damage)| {
+                damage == 0 && !game.prevents_damage(defending.unit(id).unwrap())
+            })
+            .or(fallback)
+            .unwrap_or(0);
+        self.guards[extra].1 += rest;
     }
 }
 
 impl Duel {
+    pub(super) fn prevents_damage(&self, unit: &Unit) -> bool {
+        self.rules_version >= 10 && unit.safe
+    }
+
+    pub(super) fn protection_score(&self, unit: &Unit) -> i32 {
+        // Check the latest response first. Do not spend a second copy unless
+        // an opponent has targeted this unit above the pending Protection.
+        for &(owner, card, target) in self.stack.iter().rev() {
+            if target == unit.id {
+                if owner != self.actor {
+                    return 50;
+                }
+                if card == "严明军纪" {
+                    return -1;
+                }
+            }
+        }
+        if self.return_to != Block || self.rules_version < 10 {
+            return -1;
+        }
+        let enemy = &self.p[1 - self.actor];
+        let incoming = if unit.attack != 0 {
+            enemy.blockers(unit.id).map(|v| enemy.power(v)).sum()
+        } else if let Some(attacker) = enemy.unit(unit.guarding) {
+            // The final instant resolves directly into damage assignment.
+            let boosts = self
+                .stack
+                .iter()
+                .filter(|&&(_, card, id)| card == "穿插突击" && id == attacker.id)
+                .count();
+            enemy.power(attacker) + 2 * boosts as i32
+        } else {
+            return -1;
+        };
+        if incoming >= unit.health() {
+            25 + self.p[self.actor].power(unit)
+                + unit.health()
+                + if legend(unit.card) { 6 } else { 0 }
+        } else {
+            -1
+        }
+    }
+
     pub(super) fn offer_blocks(&self, add: &mut impl FnMut(Card, usize, usize, String, i32)) {
         let p = &self.p[self.actor];
         let e = &self.p[self.active];
@@ -249,12 +309,11 @@ impl Duel {
 
     pub(super) fn prepare_damage(&mut self) {
         let a = &self.p[self.active];
-        let d = &self.p[1 - self.active];
         self.splits = a
             .units
             .iter()
             .filter(|u| u.attack != 0)
-            .map(|u| Split::new(a, u, d))
+            .map(|u| Split::new(self, u))
             .collect();
         if self.splits.iter().any(Split::adjustable) {
             self.phase = Assign;

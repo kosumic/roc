@@ -57,6 +57,8 @@
 ~{0} 受 {1} 点	{0} takes {1}	{0}に{1}点
 ~{0}受 {1} 点	{0} takes {1}	{0}に{1}点
 ~反击 {0} 点	Counterdamage {0}	反撃{0}点
+~{0} 防止 {1} 点伤害	{0} prevents {1} damage	{0}はダメージを{1}点軽減
+~防止 {0} 点反击伤害	Prevent {0} counterdamage	反撃ダメージを{0}点軽減
 ~造成 {0} 点政权伤害，削减 {1} 点影响力	{0} damage to government, {1} Influence lost	政権に{0}点、影響力を{1}削った
 ~{0} 支军队获得铁蹄	Armies gaining Trample · {0}	軍隊{0}体がトランプルを得た
 ~{0}失去目标	{0} lost its target	{0}は対象を失った

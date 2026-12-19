@@ -16,6 +16,7 @@ pub(crate) use practice::{BATTLES, COUNCILS, PRACTICE};
 pub(crate) use strategy::{CHOOSE_AT, GOVERN_AT, routes, site};
 
 pub type Card = &'static str;
+pub(crate) const RULES_VERSION: u8 = 10;
 pub(crate) use crate::deck::FACTIONS;
 pub const DECKS: [&str; FACTIONS.len()] = [
     include_str!("../decks/zhili.txt"),
@@ -537,8 +538,8 @@ pub struct Duel {
     seed: u32,
     next: usize,
     passed: bool,
-    // Only true while reconstructing actions already taken before county autonomy.
-    pub(crate) replaying_v8: bool,
+    /// Old saves replay completed actions under the rules that produced them.
+    pub(crate) rules_version: u8,
 }
 impl Duel {
     fn random(&mut self) -> usize {
@@ -575,7 +576,7 @@ impl Duel {
             seed: seed.max(1),
             next: 1,
             passed: false,
-            replaying_v8: false,
+            rules_version: RULES_VERSION,
         };
         g.active = g.random() % 2;
         g.p[0].pile = cards;
@@ -832,7 +833,7 @@ impl Duel {
     /// Would ending the active player's turn now trigger 保境安民?
     pub fn peace_bonus(&self) -> bool {
         let p = &self.p[self.active];
-        !self.replaying_v8
+        self.rules_version >= 9
             && self.phase != Discard
             && p.sites_used == 2
             && !p.attacked
@@ -890,7 +891,7 @@ impl Duel {
         let u = self.p[t].get(id).unwrap();
         let name = u.card;
         if t != i && u.safe {
-            self.note(i, "目标受保护，撤军失效");
+            self.note(i, format!("目标受保护，{c}失效"));
             return;
         }
         match c {
@@ -1119,6 +1120,10 @@ impl Duel {
             for &(id, amount) in &split.guards {
                 let v = self.p[j].unit(id).unwrap();
                 self.strikes.push([u.id, id, u.attack]);
+                if amount > 0 && self.prevents_damage(v) {
+                    report.push(format!("{}#{} 防止 {} 点伤害", v.card, id, amount));
+                    continue;
+                }
                 if split.guards.len() > 1 {
                     report.push(format!("{}#{} 受 {} 点", v.card, id, amount));
                 }
@@ -1127,11 +1132,6 @@ impl Duel {
                 } else {
                     losses.push((j, v.id, amount));
                 }
-            }
-            if split.counter >= u.health() {
-                casualties.push((i, u.id));
-            } else if split.counter > 0 {
-                losses.push((i, u.id, split.counter));
             }
             if split.direct > 0 {
                 self.strikes.push([u.id, 0, u.attack]);
@@ -1148,17 +1148,20 @@ impl Duel {
                     split.direct
                 ));
             }
+            if split.counter > 0 && self.prevents_damage(u) {
+                report.push(format!("防止 {} 点反击伤害", split.counter));
+            } else {
+                if split.counter >= u.health() {
+                    casualties.push((i, u.id));
+                } else if split.counter > 0 {
+                    losses.push((i, u.id, split.counter));
+                }
+                if !report.is_empty() {
+                    report.push(format!("反击 {} 点", split.counter));
+                }
+            }
             if !report.is_empty() {
-                self.note(
-                    i,
-                    format!(
-                        "{}#{} · {}，反击 {} 点",
-                        u.card,
-                        u.id,
-                        report.join("，"),
-                        split.counter
-                    ),
-                );
+                self.note(i, format!("{}#{} · {}", u.card, u.id, report.join("，")));
             }
         }
         self.lose_authority(j, hit);
@@ -1683,16 +1686,12 @@ impl Duel {
                         }
                         "严明军纪" if !main => {
                             for u in p.units.iter().filter(|u| !u.safe) {
-                                let threat = self
-                                    .stack
-                                    .iter()
-                                    .any(|s| s.0 != i && s.2 == u.id && s.1 == "撤军");
                                 add(
                                     "play",
                                     k,
                                     u.id,
                                     format!("保护 · {}", u.card),
-                                    if threat { 50 } else { -1 },
+                                    self.protection_score(u),
                                 )
                             }
                         }

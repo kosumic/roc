@@ -632,7 +632,12 @@ impl Order {
         }
         match self.effect {
             Pin => {
-                for u in enemy.units.iter().filter(|v| !v.tapped && !v.safe) {
+                // Only opposing instants lose their target to Protection.
+                for u in enemy
+                    .units
+                    .iter()
+                    .filter(|v| !v.tapped && (g.rules_version >= 10 || !v.safe))
+                {
                     emit(u.id, u.card, enemy.power(u));
                 }
             }
@@ -846,7 +851,7 @@ impl Duel {
         let mut score = self.order_score(order);
         if kind == "site" {
             let p = &self.p[self.actor];
-            if p.sites_used == 1 && !p.attacked && !self.replaying_v8 {
+            if p.sites_used == 1 && !p.attacked && self.rules_version >= 9 {
                 if p.pile.len() <= 1 {
                     score = -90;
                 } else if score > 0 && p.hand.len() < 7 {

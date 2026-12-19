@@ -304,7 +304,7 @@
 登场当回合就能进攻，也能立即发动需要横置自身的技能。	Can attack and use abilities that require tapping itself on the turn it enters.	登場したターンから攻撃でき、自身をタップする能力も使える。
 给每支守军分够致命伤害后，余下的可打到原目标。若守军全部离场，全部伤害打到原目标。	After assigning lethal damage to every blocker, you may assign the rest to the original target. If all blockers leave play, all damage goes to the target.	各ブロッカーに致死ダメージを割り振った後、残りを元の対象に与えられる。全員が場を離れた場合はすべて元の対象に与える。
 至少两支己方军队进攻同一目标。确认进攻时生效，分攻政权与组织要分别计数。	Triggers when at least two friendly armies attack the same target. Count the government and organization separately when confirming attacks.	味方の軍隊2体以上が同じ対象を攻撃すると成立。攻撃確定時に政権と組織を別々に数える。
-本回合不受对方《撤军》的影响。仍会受到战斗伤害。	Immune to enemy Recall this turn. Combat damage still applies.	このターン、相手の撤兵を受けない。戦闘ダメージは受ける。
+本回合免受所有伤害，且不能成为对方即时牌的目标。仍能正常攻击和反击。	This turn, this unit takes no damage and can’t be targeted by enemy instants. It still attacks and strikes back normally.	このターン、このユニットはダメージを受けず、相手のインスタントの対象にならない。攻撃と反撃は通常どおり行う。
 可以进攻，不能被指派为阻挡者。	Can attack but cannot be assigned to block.	攻撃はできるが、ブロックには参加できない。
 本回合结束时离场，不能留到下回合。	Leaves play at the end of this turn.	このターン終了時に場を離れる。
 阵亡时触发后面的效果。被撤回或牺牲时不会触发。	The following effect triggers on defeat. Recall and sacrifice do not trigger it.	戦死時に後続の効果が発動。撤兵や生け贄では発動しない。

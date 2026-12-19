@@ -31,7 +31,9 @@
 对方可用　上海商人 1/1　·　撤军 × 1	Opponent has a 1/1 Shanghai Merchant and one Recall	相手は上海商人1/1と撤兵1枚を使用可能
 · 即时	· Instant	・インスタント
 一支进攻部队力量 +2，获得铁蹄。	An attacking unit gets +2 power and Trample.	攻撃部隊1体にパワー＋2とトランプル。
-保护一支部队，使对方指定它的《撤军》失效。	Protect a unit from the opponent’s Recall.	部隊1体を保護し、相手の「撤兵」を無効にする。
+保护一支部队。本回合它免受所有伤害，对方的《撤军》也对它无效。	Protect a unit from all damage and the opponent’s Recall this turn.	このターン、部隊1体をすべてのダメージと相手の「撤兵」から守る。
+受到 {0} 点反击伤害	Took {0} counterdamage	反撃で{0}点のダメージ
+免受反击伤害	Counterdamage prevented	反撃ダメージを軽減
 本局卡牌背景	Cards in this puzzle	この問題のカードの背景
 战斗规则与对手行动顺序	Combat rules and enemy priorities	戦闘ルールと相手の行動順
 单位的两个数字是力量和防御。双方同时造成等于力量的伤害。上海商人可以挡住一支部队。被阻挡的部队通常不会伤害原目标。这道残局会自动把铁蹄超出阻挡者防御的伤害打到原目标。	A unit’s numbers are power and defense. Both sides deal damage equal to their power simultaneously. Shanghai Merchant can block one attacker. A blocked unit usually deals no damage to the original target. In this puzzle, Trample sends any damage beyond the blocker’s defense to the original target automatically.	数値はパワーと防御力です。両軍が同時にパワー分のダメージを与えます。上海商人は1体をブロックできます。ブロックされた部隊のダメージは通常、元の対象に届きません。この問題ではトランプルで防御力を上回るダメージが自動的に元の対象に通ります。

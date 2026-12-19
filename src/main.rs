@@ -11,6 +11,7 @@ const UNITS: [&str; 3] = ["直系混成旅", "野战炮队", "北洋步兵"];
 const POWER: [u8; 3] = [4, 3, 2];
 const AUTHORITY: u8 = 7;
 const INFLUENCE: u8 = 8;
+const MERCHANT_POWER: u8 = 1;
 const MERCHANT_DEFENSE: u8 = 1;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -40,6 +41,7 @@ struct Outcome {
     player: u8,
     influence: u8,
     damage: [u8; 3],
+    counter: u8,
     returned: Option<usize>,
 }
 
@@ -74,9 +76,13 @@ impl Combat {
 
     fn resolve(&self, response: Response) -> Outcome {
         // Our order resolves before Recall, which resolves before combat damage.
-        let returned = self
-            .recalled
-            .filter(|&i| !matches!(response, Protect(j) if i == j));
+        let unprotected = |&i: &usize| !matches!(response, Protect(j) if i == j);
+        let returned = self.recalled.filter(unprotected);
+        let counter = if self.blocked.filter(unprotected).is_some() {
+            MERCHANT_POWER
+        } else {
+            0
+        };
         let mut authority = AUTHORITY;
         let mut influence = INFLUENCE;
         let mut damage = [0; 3];
@@ -111,6 +117,7 @@ impl Combat {
             player,
             influence,
             damage,
+            counter,
             returned,
         }
     }
@@ -197,13 +204,13 @@ fn render(lang: Option<Language>) {
                 replies.push((format!("穿插突击 · {unit}"), Breakthrough(i)));
             }
         }
-        if let Some(i) = battle.recalled {
+        for i in [battle.recalled, battle.blocked].into_iter().flatten() {
             replies.push((format!("严明军纪 · {}", UNITS[i]), Protect(i)));
         }
         for (label, response) in replies {
             let out = battle.resolve(response);
-            write!(data, "{{label:{label:?},result:{:?},authority:{},player:{},influence:{},damage:{:?},returned:{}}},",
-                out.verdict(), out.authority, out.player, out.influence, out.damage, index(out.returned)).unwrap();
+            write!(data, "{{label:{label:?},result:{:?},authority:{},player:{},influence:{},damage:{:?},counter:{},returned:{}}},",
+                out.verdict(), out.authority, out.player, out.influence, out.damage, out.counter, index(out.returned)).unwrap();
         }
         data.push_str("]},\n");
     }
@@ -292,6 +299,16 @@ mod tests {
         assert_eq!(out.damage, [0, 3, 2]);
         assert_eq!((out.authority, out.influence), (5, 5));
         assert_eq!(out.verdict(), "封锁被阻止");
+    }
+
+    #[test]
+    fn protection_stops_the_merchant_but_does_not_save_a_different_attacker() {
+        let fight = Combat::new([Government; 3]);
+        let out = fight.resolve(Protect(0));
+        assert_eq!(fight.resolve(Pass).counter, 1);
+        assert_eq!(out.counter, 0);
+        assert_eq!(out.returned, Some(1));
+        assert_eq!(out.damage, [0, 0, 2]);
     }
 
     #[test]

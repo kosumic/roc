@@ -15,6 +15,7 @@ function combatLessons() {
     ["敢死队", "分配伤害", "4 点伤害，集中打击徐树铮还是卫戍营？"],
     ["新编旅", "铁蹄", "两支步兵各挡 2 点，剩下 1 点打向政权。"],
     ["第七军", "合攻", "派李宗仁和第七军进攻同一目标，比较合攻前后的力量。"],
+    ["严明军纪", "保护", "用《严明军纪》挡下反击，保住北洋步兵。"],
   ];
   modal(
     "战斗演练",
@@ -39,6 +40,7 @@ function guardsOf(u: Unit, enemy: Player) {
 }
 function counterText(u: Unit, guards: Unit[]) {
   const power = guards.reduce((n, v) => n + v.atk, 0);
+  if (u.keywords.includes("保护")) return fmt("防止 {0} 点反击伤害", power);
   return power >= u.hp
     ? fmt("反击 {0} 点，可击败", power)
     : fmt("反击 {0} 点，还差 {1} 点", power, u.hp - power);
@@ -160,13 +162,18 @@ function damageRow(s: Split, id: number, n: number) {
     const op = kind === "take" ? "{0}，收回 1 点伤害" : "{0}，分配 1 点伤害";
     return `<button type="button" data-slot="${kind}-${u.id}-${id}" aria-label="${fmt(op, label)}" ${m ? 'data-do="do:' + g.moves.indexOf(m) + '"' : "disabled"}>${symbol}</button>`;
   };
-  const down = unit && n >= unit.hp;
+  const safe = unit?.keywords.includes("保护");
+  const down = unit && !safe && n >= unit.hp;
   const result = unit
     ? unit.atk +
       "/" +
       unit.hp +
       "　" +
-      (down ? tr("将阵亡") : fmt("余 {0} 防御", unit.hp - n))
+      (safe
+        ? tr("受保护，伤害为 0")
+        : down
+          ? tr("将阵亡")
+          : fmt("余 {0} 防御", unit.hp - n))
     : tr(u.aim === 1 ? "统治力" : "影响力") + " −" + n;
   return `<div class="damage-row${unit ? "" : " direct"}${down ? " lethal" : ""}">
     ${unit ? art(unit.name) : badge("铁蹄")}
@@ -176,12 +183,17 @@ function damageRow(s: Split, id: number, n: number) {
 }
 function damageGroup(s: Split) {
   const u = g.p[0].units.find((v) => v.id === s.attacker)!;
-  const result =
-    s.counter >= u.hp ? tr("将阵亡") : fmt("余 {0} 防御", u.hp - s.counter);
+  const result = u.keywords.includes("保护")
+    ? fmt("防止 {0} 点反击伤害", s.counter)
+    : fmt(
+        "受到 {0} 点反击，{1}",
+        s.counter,
+        s.counter >= u.hp ? tr("将阵亡") : fmt("余 {0} 防御", u.hp - s.counter),
+      );
   const through = s.trample ? damageRow(s, 0, s.direct) : "";
   return `<section class="split">
     <div class="split-head">${art(u.name)}
-      <span><b>${tr(u.name)} #${u.id}　${u.atk}/${u.hp}</b><small>${fmt("受到 {0} 点反击，{1}", s.counter, result)}</small></span>
+      <span><b>${tr(u.name)} #${u.id}　${u.atk}/${u.hp}</b><small>${result}</small></span>
       <strong class="${s.remaining ? "waiting" : ""}" aria-live="polite">${s.remaining ? fmt("待分 {0} 点", s.remaining) : fmt("已分 {0} 点", u.atk)}</strong>
     </div>
     ${s.guards.map(([id, n]) => damageRow(s, id, n)).join("")}
@@ -198,7 +210,7 @@ function damagePanel() {
   const focus = (document.activeElement as HTMLElement)?.dataset.slot;
   modal(
     "分配战斗伤害",
-    `<p class="split-intro">${tr("用 − 收回点数，再用 + 分配。所有守军同时反击。")}${trample ? tr("铁蹄须给每支守军分够致命伤害，才能打到原目标。") : ""}</p>
+    `<p class="split-intro">${tr("用 − 收回点数，再用 + 分配。所有守军同时反击。")}${trample ? tr("铁蹄须先按每支守军的剩余防御分配伤害，受保护的守军也要计算。") : ""}</p>
     ${g.splits.map(damageGroup).join("")}
     <div class="split-footer">
       ${command(suggested)}

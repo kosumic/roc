@@ -16,6 +16,8 @@ struct Stats {
     used_order: usize,
     joint_defense: usize,
     damage_choice: usize,
+    held_discipline: usize,
+    played_discipline: usize,
     used_ability: usize,
     used_wealth: usize,
     prepared: usize,
@@ -60,6 +62,8 @@ impl Stats {
         let mut influence = [false; 3];
         let mut blocked_together = false;
         let mut split_damage = false;
+        let mut held_discipline = false;
+        let mut played_discipline = false;
         let mut activated = false;
         let mut paid = false;
         let mut prepared = false;
@@ -71,6 +75,7 @@ impl Stats {
         let mut reused_city = false;
         let mut peace = false;
         for _ in 0..2500 {
+            held_discipline |= game.p[seat].hand.contains(&"严明军纪");
             if game.winner.is_some() {
                 break;
             }
@@ -112,6 +117,7 @@ impl Stats {
                     }
                     "play" | "prepare" | "reinforce" => {
                         let c = p.hand[action.1];
+                        played_discipline |= c == "严明军纪";
                         chen_played |= c == "陈炯明";
                         if legend(c) {
                             self.people.insert(c);
@@ -147,6 +153,8 @@ impl Stats {
         self.used_order += usize::from(used);
         self.joint_defense += usize::from(blocked_together);
         self.damage_choice += usize::from(split_damage);
+        self.held_discipline += usize::from(held_discipline);
+        self.played_discipline += usize::from(played_discipline);
         self.used_ability += usize::from(activated);
         self.used_wealth += usize::from(paid);
         self.prepared += usize::from(prepared);
@@ -248,6 +256,12 @@ fn main() {
                     s.pct(s.reinforced)
                 );
                 print!("合挡 {}　分伤 {}　", s.joint_defense, s.damage_choice);
+                if s.held_discipline > 0 {
+                    print!(
+                        "严明军纪入手 {}　打出 {}　",
+                        s.held_discipline, s.played_discipline
+                    );
+                }
                 print!(
                     "提升影响力 {}　终极技能 {}　空库抽牌 {}　",
                     s.invested, s.ultimate, s.fatigue

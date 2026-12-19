@@ -410,12 +410,12 @@ pub extern "C" fn preview(index: usize) -> *const u8 {
 // Keep the original action order and effects while replaying an old save.
 // At the boundary, render the same position with the current legal actions.
 #[unsafe(no_mangle)]
-pub extern "C" fn replay_v8(enabled: bool) -> *const u8 {
+pub extern "C" fn replay_rules(version: u8) -> *const u8 {
     SESSION.with_borrow_mut(|s| {
         let Some(g) = s.game.as_mut() else {
             return std::ptr::null();
         };
-        g.replaying_v8 = enabled;
+        g.rules_version = version;
         s.output = render(g);
         s.output.as_ptr()
     })

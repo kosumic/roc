@@ -209,6 +209,7 @@
 4 点伤害，集中打击徐树铮还是卫戍营？	Deal 4 damage to Hsü Shu-cheng or the Garrison Battalion?	4点を徐樹錚と衛戍営のどちらに集中させる？
 两支步兵各挡 2 点，剩下 1 点打向政权。	Each infantry unit absorbs 2. Send the last point through to the government.	歩兵2体が2点ずつ受け、残る1点を政権に通す。
 派李宗仁和第七军进攻同一目标，比较合攻前后的力量。	Send Li Tsung-jen and the Seventh Army to the same target and compare their power.	李宗仁と第七軍で同じ対象を攻撃し、連携攻撃の前後のパワーを比べる。
+用《严明军纪》挡下反击，保住北洋步兵。	Use Iron Discipline to save the Peiyang Infantry from a counterattack.	「軍紀粛正」で北洋歩兵を反撃から守る。
 接手实战中的一刻。可继续对战，不覆盖普通存档。	Take over mid-battle. Play on without overwriting your saved match.	戦闘の途中から開始します。通常のセーブを上書きせずに続けられます。
 独立残局 · 商会危局与革命再起	Puzzles · Chamber in Crisis and Revolution Renewed	詰め問題・商会の危機と革命再起
 反击 {0} 点，可击败	{0} counterdamage · lethal	反撃{0}点・撃破可能
@@ -235,13 +236,14 @@
 {0}，收回 1 点伤害	{0}, remove 1 damage	{0}へのダメージを1点戻す
 {0}，分配 1 点伤害	{0}, assign 1 damage	{0}にダメージを1点割り振る
 将阵亡	Lethal	撃破
+受保护，伤害为 0	Protected · 0 damage taken	保護中・受けるダメージは0
 余 {0} 防御	{0} defense left	防御力が{0}残る
 受到 {0} 点反击，{1}	{0} counterdamage · {1}	反撃{0}点・{1}
 待分 {0} 点	{0} left	残り{0}点
 已分 {0} 点	{0} assigned	{0}点配分済み
 分配战斗伤害	Assign combat damage	戦闘ダメージの割り振り
 用 − 收回点数，再用 + 分配。所有守军同时反击。	Use − to take back damage and + to reassign it. All blockers strike back together. 	−で点数を戻し、＋で割り振ります。すべてのブロッカーが同時に反撃します。
-铁蹄须给每支守军分够致命伤害，才能打到原目标。	Trample reaches the original target only after each blocker has been assigned lethal damage.	トランプルは各ブロッカーに致死ダメージを割り振った後で元の対象に通ります。
+铁蹄须先按每支守军的剩余防御分配伤害，受保护的守军也要计算。	For Trample, first assign damage equal to each blocker’s remaining defense, even if it has Protection.	トランプルでは、保護を持つものも含め、各ブロッカーの残り防御力分のダメージを先に割り振ります。
 请分完伤害	Assign all damage	全ダメージを配分
 # 拖拽
 松开选择出牌方式	Release to choose how to play	離して出し方を選択
@@ -400,6 +402,7 @@
 亮起的手牌可拖到战场使用，暗牌可点按查看原因。指定目标的牌请直接拖到高亮单位。悬停可预览将横置的地牌。拖回手牌或按 Esc 取消。新单位要等一回合才能攻击，迅捷除外。新桂系擅长合攻。至少两支军队进攻同一目标才算合攻，分攻政权和组织要分别计数。更改目标可预览加成，确认后即使有人撤离也保留本回合的加成。可将己方单位拖到对方头像或组织发起进攻，防守时可把多支守军拖到同一进攻者，也可点进攻者勾选守军。每支守军只能挡一路，可改挡或取消。进攻时单位会横置，有警戒的单位除外。已横置的单位不能阻挡。力量达到对方防御就能击败它，攻防同时造成伤害。	Drag a lit card onto the field or its highlighted target. Select a dim card to see why it is unavailable. Hover to preview payment. Drag back to your hand or press Esc to cancel. New units need Haste to attack immediately. The New Kwangsi Clique excels at Joint Attack. Send at least two armies to the same target. Government and organization attacks count separately. Adjust targets to preview bonuses. Once confirmed, bonuses last the turn even if an attacker leaves. Drag attackers to the enemy portrait or organization. To block, drag defenders onto an attacker or select it and choose blockers. Several units can block together. Each blocks one attacker and may switch or cancel before confirmation. Attacking taps a unit unless it has Vigilance. Tapped units cannot block. Both sides deal damage together. Damage equal to defense defeats a unit.	光る手札を戦場か光る対象にドラッグします。暗いカードを選ぶと使えない理由が分かります。カーソルを合わせると支払いを確認でき、手札に戻すかEscで取り消せます。登場直後に攻撃するには速攻が必要です。新広西派は連携攻撃が得意です。同じ対象に軍隊2体以上で攻撃すると成立し、政権と組織は別に数えます。対象変更で効果を確認できます。確定後は誰かが離れてもターン終了まで有効です。相手の肖像か組織へドラッグして攻撃します。防御時は攻撃者に複数の味方をドラッグするか、攻撃者を選びブロッカーを指定します。各ブロッカーが守れるのは1か所で、確定前なら変更や解除が可能です。警戒がなければ攻撃でタップし、タップ状態ではブロックできません。ダメージは同時に与え、防御力以上で撃破します。
 即时回应与分配伤害	Responses and damage assignment	対応とダメージの割り振り
 完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。	After blocks, both sides can play instants. The last card played resolves first. The window closes automatically if neither side can respond. An attacker stays blocked even if all its blockers leave.	ブロックの後はインスタントを出せます。後から出したカードから解決します。双方に使えるカードがなければ自動で進みます。ブロッカーが全員場を離れても攻撃者はブロックされたままです。
+《严明军纪》让一个己方单位本回合获得保护。它免受所有伤害，仍照常造成伤害。对方的即时牌不能指定它，已经指定它的《撤军》也会失效。保护不改变铁蹄所需分配的点数。	Iron Discipline gives a friendly unit Protection this turn. It takes no damage and still deals damage normally. Enemy instants can’t target it. A pending Recall targeting it also fails. Protection doesn’t change how much damage Trample requires you to assign.	「軍紀粛正」はターン終了時まで味方1体に保護を与えます。ダメージを受けず、通常どおりダメージを与えます。相手のインスタントの対象にならず、すでにそのユニットを対象にした「撤兵」も無効になります。トランプルで割り振る必要がある点数は変わりません。
 回应结束后，进攻方可以把每支部队的力量自由分给阻挡它的守军。守军同时反击，分到 0 点伤害的守军也能反击。铁蹄可以把多余伤害分给原目标，但每支在场守军都要先分到致命伤害。守军全部离场时，铁蹄的全部伤害打到原目标。	After responses, the attacker divides each unit’s power among its blockers. Every blocker strikes back at the same time, even those assigned zero damage. Trample lets excess damage reach the original target after each remaining blocker has been assigned lethal damage. If all blockers leave play, all Trample damage goes through.	対応後、攻撃側は各ユニットのパワーをブロッカーに自由に割り振ります。0点を割り振られたブロッカーも含め全員が同時に反撃します。トランプルは場に残る各ブロッカーに致死ダメージを割り振ってから、余りを元の対象に通せます。全員が場を離れれば全ダメージが通ります。
 美术来源	Artwork and sources	イラストと出典
 卡牌插画由 AI 生成。传奇人物参考历史照片绘制，背景为场景演绎。图鉴中点插画可放大并对照原照。照片来自维基共享资源和美国国会图书馆，点姓名查看原件。	AI-generated illustrations place historical portraits in imagined settings. Select the art in the collection to compare it with the reference photo. Photos come from Wikimedia Commons and the Library of Congress. Select a name to view the original.	カードはAI生成のイラストです。伝説の人物は当時の写真を参考にし、背景は場面を想像して描いています。図鑑の絵を選ぶと拡大して写真と比べられます。写真はウィキメディア・コモンズと米国議会図書館から。名前を選ぶと原資料を確認できます。

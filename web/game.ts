@@ -22,7 +22,7 @@ type Engine = {
   start(f: number, e: number, seed: number): number;
   practice(preset: number): number;
   preview(index: number): number;
-  replay_v8(enabled: boolean): number;
+  replay_rules(version: number): number;
   step(index: number): number;
 };
 type Card = {
@@ -156,8 +156,9 @@ type Save = {
   seed: number;
   cards: number[];
   actions: number[];
-  // Number of already resolved actions to replay under the previous rules.
+  // Cumulative action counts, including any older segments.
   v8Actions?: number;
+  v9Actions?: number;
 };
 const engine = new WebAssembly.Instance(
   new WebAssembly.Module(Uint8Array.from(atob(WASM), (c) => c.charCodeAt(0))),
@@ -543,7 +544,7 @@ let selected = 0,
   lesson: number | null = null,
   timer = 0,
   messageTimer = 0;
-const matchVersion = 9;
+const matchVersion = 10;
 const key = "roc-match-v" + matchVersion;
 // A player's saved list is the first choice for its own faction. Switching
 // between theme decks never changes a saved list or a different faction.
@@ -569,7 +570,7 @@ function load<T>(key: string): T | null {
 // A finished match writes null. Never resurrect an older game then.
 function previousMatch() {
   try {
-    for (const version of [matchVersion, 8, 7, 6, 5]) {
+    for (const version of [matchVersion, 9, 8, 7, 6, 5]) {
       const slot = "roc-match-v" + version;
       if (localStorage.getItem(slot) === null) continue;
       const match = load<Save>(slot);
@@ -1068,6 +1069,10 @@ function help() {
       tr(
         "完成阻挡后可以出即时牌，后出的牌先结算。双方没有可用牌时自动跳过。即使所有阻挡者都被撤回，进攻者仍算被阻挡。",
       ) +
+      "</p><p>" +
+      tr(
+        "《严明军纪》让一个己方单位本回合获得保护。它免受所有伤害，仍照常造成伤害。对方的即时牌不能指定它，已经指定它的《撤军》也会失效。保护不改变铁蹄所需分配的点数。",
+      ) +
       "</p>" +
       "<p>" +
       tr(
@@ -1109,9 +1114,11 @@ function start(resume: boolean) {
     if (resume) {
       const version =
         saved === previous.match ? previous.version : matchVersion;
-      const oldCount =
+      const v8Count =
         version < 9 ? saved!.actions.length : (saved!.v8Actions ?? 0);
-      if (oldCount) g = read(engine.replay_v8(true));
+      const v9Count =
+        version < 10 ? saved!.actions.length : (saved!.v9Actions ?? 0);
+      if (v9Count) g = read(engine.replay_rules(v8Count ? 8 : 9));
       for (const [n, action] of saved!.actions.entries()) {
         // 陈炯明 was already in the old pool, but did not yet have a
         // paid action. Re-index only the old moves in a legacy replay.
@@ -1134,9 +1141,13 @@ function start(resume: boolean) {
           next.actions.push(g.best);
           g = read(engine.step(g.best));
         }
-        if (n + 1 === oldCount) {
+        if (n + 1 === v8Count) {
           next.v8Actions = next.actions.length;
-          g = read(engine.replay_v8(false));
+          if (v8Count < v9Count) g = read(engine.replay_rules(9));
+        }
+        if (n + 1 === v9Count) {
+          next.v9Actions = next.actions.length;
+          g = read(engine.replay_rules(matchVersion));
         }
       }
     }

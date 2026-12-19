@@ -286,7 +286,7 @@ article h3,article b{font-size:16px;letter-spacing:0}
 <div class="orders" id="troops"></div>
 <div class="inventory">
 <div><b>穿插突击</b>　<small><span class="cost"><i>1</i><i class="红" title="红色资源">红</i></span> · 即时</small><p>一支进攻部队力量 +2，获得铁蹄。</p></div>
-<div><b>严明军纪</b>　<small><span class="cost"><i>1</i><i class="白" title="白色资源">白</i></span> · 即时</small><p>保护一支部队，使对方指定它的《撤军》失效。</p></div>
+<div><b>严明军纪</b>　<small><span class="cost"><i>1</i><i class="白" title="白色资源">白</i></span> · 即时</small><p>保护一支部队。本回合它免受所有伤害，对方的《撤军》也对它无效。</p></div>
 </div>
 <section id="panel" aria-live="polite"></section>
 <details id="battleNotes"><summary>本局卡牌背景</summary><div class="compact-notes"></div></details>
@@ -422,6 +422,7 @@ function finish(out,play=true){
  el('player').textContent=out.player;el('life').textContent=out.authority;el('influence').textContent=out.influence;
  cards((card,i,state)=>{
   state.textContent=i===out.returned?tr('撤回手牌'):orders[i]===0?tr('待命'):tr(targets[orders[i]])+' −'+out.damage[i]+(i===battle().block?' · '+tr('商人离场'):'');
+  if(i===battle().block)state.textContent+=' · '+(out.counter?fmt('受到 {0} 点反击伤害',out.counter):tr('免受反击伤害'));
  });
  const note=out.authority===0?'对方统治力归零，商会来不及发动技能。':out.player===0?'商会花费 7 点影响力发动金融封锁。对方恢复 6 点统治力，我方统治力归零。':'商会影响力不足 7 点，无法发动金融封锁。双方尚有统治力，演练结束。';
  stage('<div class="row"><div><h2>'+tr(out.result)+'</h2><p>'+reportText(out.label)+'　／　'+reportText(note)+'</p></div></div>');

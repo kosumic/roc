@@ -31,10 +31,144 @@ fn both_pass(g: &mut Duel) {
     act(g, "pass", 0, 0);
     act(g, "pass", 0, 0);
 }
+fn ai_move(g: &mut Duel) {
+    let moves = g.choices();
+    g.apply(&moves[recommended(&moves).unwrap()]);
+}
 fn reclaim(g: &mut Duel, a: usize, d: usize) {
     while offered(g, "take", a, d) {
         act(g, "take", a, d);
     }
+}
+
+#[test]
+fn the_protection_drill_saves_the_attacker_until_end_of_turn() {
+    let lesson = BATTLES.iter().position(|b| b.name == "保护").unwrap();
+    let mut g = Duel::practice(PRESETS + lesson).unwrap();
+    let mut pass = g.clone();
+    both_pass(&mut pass);
+    assert!(pass.p.iter().all(|p| p.units.is_empty()));
+
+    ai_move(&mut g);
+    let mut legacy = g.clone();
+    legacy.rules_version = 9;
+    both_pass(&mut legacy);
+    assert!(legacy.p.iter().all(|p| p.units.is_empty()));
+
+    both_pass(&mut g);
+    let survivor = &g.p[0].units[0];
+    assert_eq!((survivor.card, survivor.health()), ("北洋步兵", 2));
+    assert!(g.p[1].units.is_empty());
+    assert_eq!(g.p[1].life, 20); // A protected attacker is still blocked.
+    let id = survivor.id;
+    act(&mut g, "end", 0, 0);
+    g.p[1].hand = vec!["撤军"];
+    g.p[1].wealth = 2;
+    act(&mut g, "play", 0, id);
+    both_pass(&mut g);
+    assert!(g.p[0].units.is_empty());
+}
+
+#[test]
+fn protection_prevents_nonlethal_damage_without_stopping_the_units_own_strike() {
+    let (mut g, a, d) = attacking(&["北洋步兵"], &["民兵"]);
+    act(&mut g, "guard", d[0], a[0]);
+    act(&mut g, "defend", 0, 0);
+    g.p[0].hand = vec!["严明军纪"];
+    let mut hold = g.clone();
+    ai_move(&mut hold);
+    act(&mut hold, "pass", 0, 0);
+    assert_eq!(hold.p[0].unit(a[0]).unwrap().health(), 1);
+    assert_eq!(hold.p[0].hand, ["严明军纪"]);
+
+    act(&mut g, "play", 0, a[0]);
+    both_pass(&mut g);
+    assert_eq!(g.p[0].unit(a[0]).unwrap().health(), 2);
+    assert!(g.p[1].units.is_empty());
+}
+
+#[test]
+fn protection_in_response_to_main_phase_recall_does_not_stop_city_orders() {
+    let mut g = scenario(0, vec!["撤军", "威海"]);
+    g.spawn(0, "北洋步兵", false);
+    g.spawn(1, "警卫", false);
+    let guard = g.p[1].units[0].id;
+    g.p[1].hand = vec!["严明军纪"];
+    g.p[1].wealth = 2;
+    act(&mut g, "play", 0, guard);
+    act(&mut g, "play", 0, guard);
+    both_pass(&mut g);
+    both_pass(&mut g);
+    act(&mut g, "play", 0, 0);
+    act(&mut g, "site", 0, guard);
+    assert!(g.p[1].unit(guard).unwrap().tapped);
+}
+
+#[test]
+fn protection_foils_pending_and_future_enemy_instants_but_allows_friendly_trample() {
+    let (mut g, a, d) = attacking(&["直系混成旅"], &["警卫", "北洋步兵"]);
+    for &id in &d {
+        act(&mut g, "guard", id, a[0]);
+    }
+    act(&mut g, "defend", 0, 0);
+    g.p[0].hand = vec!["严明军纪", "穿插突击"];
+    g.p[1].hand = vec!["撤军", "撤军"];
+    g.p[1].wealth = 4;
+    act(&mut g, "pass", 0, 0);
+    act(&mut g, "play", 0, a[0]);
+    act(&mut g, "play", 0, a[0]);
+    both_pass(&mut g);
+    act(&mut g, "play", 0, a[0]); // Friendly 穿插突击 after Protection resolved.
+    assert!(!offered(&g, "play", 0, a[0]));
+    assert!(offered(&g, "play", 0, d[0]));
+    both_pass(&mut g);
+    both_pass(&mut g);
+    act(&mut g, "damage", 0, 0);
+    assert_eq!(g.p[0].unit(a[0]).unwrap().health(), 4);
+    assert!(g.p[1].units.is_empty());
+    assert_eq!(g.p[1].life, 18);
+}
+
+#[test]
+fn a_protected_blocker_still_requires_full_assignment_before_trample_and_hits_back() {
+    let (mut g, a, d) = attacking(&["新编旅"], &["北洋步兵"]);
+    act(&mut g, "guard", d[0], a[0]);
+    act(&mut g, "defend", 0, 0);
+    g.p[0].hand = vec!["穿插突击"];
+    g.p[1].hand = vec!["严明军纪"];
+    g.p[1].wealth = 2;
+    act(&mut g, "play", 0, a[0]);
+    ai_move(&mut g);
+    both_pass(&mut g);
+    both_pass(&mut g);
+    act(&mut g, "take", a[0], d[0]);
+    assert!(!offered(&g, "assign", a[0], 0));
+    act(&mut g, "assign", a[0], d[0]);
+    for _ in 0..3 {
+        act(&mut g, "assign", a[0], 0);
+    }
+    act(&mut g, "damage", 0, 0);
+    assert_eq!(g.p[1].life, 17);
+    assert_eq!(g.p[1].unit(d[0]).unwrap().health(), 2);
+    assert_eq!(g.p[0].unit(a[0]).unwrap().health(), 1);
+}
+
+#[test]
+fn the_recommended_split_defeats_an_exposed_blocker_beside_a_protected_legend() {
+    let (mut g, a, d) = attacking(&["新编旅"], &["黄兴", "警卫"]);
+    for &id in &d {
+        act(&mut g, "guard", id, a[0]);
+    }
+    act(&mut g, "defend", 0, 0);
+    g.p[1].hand = vec!["严明军纪"];
+    g.p[1].wealth = 2;
+    act(&mut g, "pass", 0, 0);
+    act(&mut g, "play", 0, d[0]);
+    both_pass(&mut g);
+    ai_move(&mut g);
+    assert_eq!(g.p[1].units.len(), 1);
+    assert_eq!(g.p[1].unit(d[0]).unwrap().health(), 3);
+    assert!(g.p[0].units.is_empty());
 }
 
 #[test]
@@ -241,8 +375,7 @@ fn ai_can_assemble_a_lethal_defense_and_finish_without_reassigning() {
         if g.phase == Second {
             break;
         }
-        let moves = g.choices();
-        g.apply(&moves[recommended(&moves).unwrap()]);
+        ai_move(&mut g);
     }
     assert_eq!(g.phase, Second);
     assert!(g.p[0].unit(a[0]).is_none());

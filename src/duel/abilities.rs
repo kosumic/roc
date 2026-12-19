@@ -191,7 +191,7 @@ impl Duel {
     // payments and hand changes only for moves that have already happened.
     fn activation(&self, c: Card) -> Option<Ability> {
         let mut a = unit_ability(c)?;
-        if self.replaying_v8 && c == "陈炯明" {
+        if self.rules_version < 9 && c == "陈炯明" {
             a.fee = "1绿";
         }
         Some(a)
@@ -226,7 +226,7 @@ impl Duel {
             }
         }
         let reason = match u.card {
-            "陈炯明" if self.replaying_v8 && p.sites_used == 0 => "本回合尚未发动城市能力",
+            "陈炯明" if self.rules_version < 9 && p.sites_used == 0 => "本回合尚未发动城市能力",
             "陈炯明" if (0..p.lands.len()).all(|k| p.autonomous(k)) => "没有尚未自治的己方城市",
             "袁世凯" if p.org == 0 => "需要己方组织的 1 点影响力",
             "张宗昌" if p.life <= 2 => "统治力须超过 2",
@@ -348,7 +348,7 @@ impl Duel {
                 _ if p.faction == 1 && p.org > 0 => max,
                 _ => min,
             };
-            if u.card == "陈炯明" && !self.replaying_v8 {
+            if u.card == "陈炯明" && self.rules_version >= 9 {
                 for (k, &(city, _)) in p.lands.iter().enumerate() {
                     if p.autonomous(k) {
                         continue;
@@ -682,7 +682,7 @@ impl Duel {
                 self.find_card(i, c, "事件", event);
                 ("学生", 1)
             }
-            "陈炯明" if self.replaying_v8 => {
+            "陈炯明" if self.rules_version < 9 => {
                 self.draw(i, Some(c));
                 if self.winner.is_some() || self.p[i].sites_used < 2 {
                     return;
